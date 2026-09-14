@@ -1,5 +1,7 @@
 # NomadX: Backpack Smarter | Gen-Z Travel Planner
 
+**Live app:** [x-nomade.vercel.app](https://x-nomade.vercel.app)
+
 ## 🌍 Project Overview
 
 NomadX is the ultimate travel planning application built for Gen-Z budget adventurers. It allows users to plan faster and go further by leveraging AI for comprehensive trip generation, real-time collaboration with friends, and integrated budget tracking.
