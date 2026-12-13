@@ -10,12 +10,13 @@ import {
 } from "@/components/ui/card";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { Plus, Trash2, Search, UserPlus, UserCheck, Users, Minus } from "lucide-react";
+import { Plus, Trash2, Search, UserPlus, UserCheck, Users, Minus, Link2, Copy, RefreshCw } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
 import {
     useRemoveTripMember,
     useInviteTripMember,
     useSetTotalTravelers,
+    useTripInviteCode,
     TripMemberWithUser,
     TripWithOwner,
 } from "@/services/trip.service";
@@ -123,6 +124,25 @@ const MembersTab: React.FC<MembersTabProps> = ({
     const setTotalTravelersMutation = useSetTotalTravelers(tripId);
 
     const isOwner = trip.ownerId === user?.id;
+    const invite = useTripInviteCode(tripId, isOwner);
+    const inviteLink = invite.code ? `${window.location.origin}/join/${invite.code}` : "";
+
+    const copyInviteLink = async () => {
+        try {
+            await navigator.clipboard.writeText(inviteLink);
+            toast({ title: "Invite link copied", description: "Paste it in your group chat." });
+        } catch {
+            toast({ title: "Couldn't copy", description: inviteLink, variant: "destructive" });
+        }
+    };
+
+    const resetInviteLink = () => {
+        if (!confirm("Reset the invite link? The old link will stop working.")) return;
+        invite.reset.mutate(undefined, {
+            onSuccess: () => toast({ title: "New invite link created" }),
+            onError: (e) => toast({ title: "Error", description: e.message, variant: "destructive" }),
+        });
+    };
     const totalTravelers = trip.totalTravelers ?? 1;
 
     const handleSetTravelers = (next: number) => {
@@ -298,6 +318,52 @@ const MembersTab: React.FC<MembersTabProps> = ({
                     )}
                 </CardHeader>
                 <CardContent className="space-y-5">
+                    {isOwner && (
+                        <div className="rounded-lg border border-primary/20 bg-primary/5 p-4 space-y-3">
+                            <div className="flex items-center gap-2">
+                                <Link2 className="w-4 h-4 text-primary" />
+                                <p className="text-sm font-medium">Invite link</p>
+                            </div>
+                            <p className="text-xs text-muted-foreground">
+                                Anyone with this link can join as an editor after signing in. No need to find them by username.
+                            </p>
+                            <div className="flex flex-col sm:flex-row gap-2">
+                                <Input
+                                    readOnly
+                                    value={invite.isLoading ? "Creating link..." : inviteLink}
+                                    onFocus={(e) => e.currentTarget.select()}
+                                    className="text-xs"
+                                    aria-label="Invite link"
+                                />
+                                <div className="flex gap-2">
+                                    <Button size="sm" onClick={copyInviteLink} disabled={!inviteLink}>
+                                        <Copy className="w-4 h-4 mr-1.5" />
+                                        Copy
+                                    </Button>
+                                    <Button size="sm" variant="outline" asChild disabled={!inviteLink}>
+                                        <a
+                                            href={`https://wa.me/?text=${encodeURIComponent(`Join our trip "${trip.title}" on NomadX: ${inviteLink}`)}`}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                        >
+                                            WhatsApp
+                                        </a>
+                                    </Button>
+                                    <Button
+                                        size="icon"
+                                        variant="ghost"
+                                        className="h-9 w-9"
+                                        title="Reset link"
+                                        aria-label="Reset invite link"
+                                        onClick={resetInviteLink}
+                                        disabled={!inviteLink || invite.reset.isPending}
+                                    >
+                                        <RefreshCw className="w-4 h-4" />
+                                    </Button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
                     {isOwner && (
                         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-lg bg-muted/30 p-4">
                             <div className="flex items-center space-x-3">

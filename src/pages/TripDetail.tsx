@@ -58,6 +58,7 @@ import BudgetTab from "@/components/trip-details/BudgetTab";
 import MembersTab from "@/components/trip-details/MembersTab";
 import StaysTab from "@/components/trip-details/StaysTab";
 import TransportTab from "@/components/trip-details/TransportTab";
+import { useTripBudget } from "@/hooks/useTripBudget";
 
 const TripDetail = () => {
   // Route is /my-trips/:tripId, so the param is always present.
@@ -80,6 +81,8 @@ const TripDetail = () => {
   const { data: transportOptions, isLoading: isLoadingTransport } =
     useTripTransport(tripId);
   const { data: cityStops } = useTripCityStops(tripId);
+  // Same numbers as the Budget tab, so the headline and the tab never disagree.
+  const { budgetData } = useTripBudget(tripId, trip, itinerary || [], cityStops || []);
 
   // --- Realtime collaboration (phase 6) ---
   const { isLive } = useTripRealtime(tripId);
@@ -157,6 +160,7 @@ const TripDetail = () => {
   const startDate = new Date(trip.startDate);
   const endDate = new Date(trip.endDate);
   const duration = differenceInDays(endDate, startDate) + 1;
+  const travelers = Math.max(1, trip.totalTravelers || 1);
 
   return (
     <div className="min-h-screen bg-background">
@@ -192,6 +196,20 @@ const TripDetail = () => {
                   </span>
                 </div>
               </div>
+              {budgetData.totalSpent > 0 && (
+                <div className="mt-3 inline-flex flex-wrap items-baseline gap-x-2 gap-y-1 rounded-lg bg-primary/10 px-3 py-2">
+                  <span className="text-xl sm:text-2xl font-black text-primary">
+                    {trip.currency}{" "}
+                    {Math.round(budgetData.totalSpent / travelers).toLocaleString()}
+                  </span>
+                  <span className="text-sm font-medium">per person</span>
+                  <span className="text-xs text-muted-foreground">
+                    est. for {travelers} {travelers === 1 ? "traveler" : "travelers"} · {duration} days
+                    {" · "}{trip.currency} {Math.round(budgetData.totalSpent).toLocaleString()} total
+                    {trip.budgetCap ? (budgetData.totalSpent > trip.budgetCap ? " · over budget" : " · within budget") : ""}
+                  </span>
+                </div>
+              )}
             </div>
             {!readOnly && (
               <Button

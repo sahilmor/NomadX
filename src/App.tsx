@@ -17,6 +17,7 @@ import Footer from "./components/Footer";
 // Route-level code splitting: the landing/login pages ship without Leaflet
 // and the trip screens, which load on demand.
 const Dashboard = lazy(() => import("./pages/Dashboard"));
+const JoinTrip = lazy(() => import("./pages/JoinTrip"));
 const TripCreator = lazy(() => import("./pages/TripCreator"));
 const Notifications = lazy(() => import("./pages/Notifications"));
 const PrintSummary = lazy(() => import("./pages/PrintSummary"));
@@ -62,6 +63,7 @@ const App = () => (
                 <Route path="/my-trips/:tripId/summary" element={<PrintSummary />} />
                 <Route path="/my-trips/:tripId" element={<TripDetail />} />
                 <Route path="/friends" element={<Friends />} />
+                <Route path="/join/:code" element={<JoinTrip />} />
               </Route>
 
               {/* Public share links — no auth, but still branded */}

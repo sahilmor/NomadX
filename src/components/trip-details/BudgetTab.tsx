@@ -2,10 +2,11 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
-import { format, differenceInDays } from "date-fns";
+import { format } from "date-fns";
 import { ShoppingBag, Receipt, Users } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { useTripExpenses, useUpdateExpense } from "@/services/expense.service";
+import { useUpdateExpense } from "@/services/expense.service";
+import { useTripBudget, type Category, type UnifiedExpenseRow } from "@/hooks/useTripBudget";
 import {
   useTripSplits,
   useReplaceSplits,
@@ -14,11 +15,7 @@ import {
 } from "@/services/split.service";
 import type { TripMemberWithUser } from "@/services/trip.service";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
-import {
-  useTripTransport,
-  type TransportOption,
-  type CityStopInfo,
-} from "@/services/stays-transport.service";
+import type { CityStopInfo } from "@/services/stays-transport.service";
 import { Tables, TablesInsert, TablesUpdate } from "@/integrations/supabase/types";
 import {
   Card,
@@ -479,25 +476,6 @@ interface BudgetTabProps {
   readOnly?: boolean;
 }
 
-// One canonical category model shared by the summary cards and the log badges.
-type Category = "Stay" | "Food" | "Transport" | "Activities" | "Shopping" | "Other";
-
-// A unified budget row. `expenseId` is set when a real Expense row backs this
-// row (pick rows directly; plan-estimate rows via a hidden "Split anchor"
-// expense created on demand so they can be split too).
-type UnifiedExpenseRow = {
-  key: string;
-  date: Date | null;
-  title: string;
-  category: Category;
-  amount: number;
-  source: "pick" | "manual";
-  raw: ItineraryItem | null;
-  expenseId: string | null;
-  isPerPerson?: boolean;
-  baseAmount?: number;
-  peopleMultiplier?: number;
-};
 
 // canonical category -> Expense.category enum value (for split anchors)
 const categoryToExpenseEnum: Record<Category, "TRANSPORT" | "STAY" | "FOOD" | "ENTERTAINMENT" | "SHOPPING" | "MISC" | "OTHER"> = {
@@ -518,16 +496,6 @@ const categoryMeta: Record<Category, { icon: typeof Home; color: string; badgeCl
   Other: { icon: Receipt, color: "text-muted-foreground", badgeClass: "bg-muted text-muted-foreground" },
 };
 
-const normalizeCategory = (raw: string): Category => {
-  switch (raw) {
-    case "STAY": return "Stay";
-    case "FOOD": return "Food";
-    case "TRANSPORT": case "MOVE": return "Transport";
-    case "SIGHT": case "ACTIVITY": case "ENTERTAINMENT": return "Activities";
-    case "SHOPPING": return "Shopping";
-    default: return "Other";
-  }
-};
 
 const BudgetTab: React.FC<BudgetTabProps> = ({
   tripId,
@@ -540,8 +508,12 @@ const BudgetTab: React.FC<BudgetTabProps> = ({
 }) => {
   const { user } = useAuth();
   const { toast } = useToast();
-  const { data: expenseRows, isLoading: isLoadingExpenses } = useTripExpenses(tripId);
-  const { data: transportOptions } = useTripTransport(tripId);
+  const { budgetData, expenseRows, isLoadingExpenses } = useTripBudget(
+    tripId,
+    trip,
+    itinerary,
+    cityStops
+  );
   const updateExpenseMutation = useUpdateExpense(tripId);
   const { data: splitRows } = useTripSplits(tripId);
   const replaceSplitsMutation = useReplaceSplits(tripId);
@@ -570,24 +542,6 @@ const BudgetTab: React.FC<BudgetTabProps> = ({
       queryClient.invalidateQueries({ queryKey: ["expenses", tripId] }),
   });
 
-  // Nights available per city — used to multiply per-day local transport costs.
-  const cityNightsByName = useMemo(() => {
-    const map: Record<string, number> = {};
-    cityStops.forEach((cs) => {
-      try {
-        map[cs.name.toLowerCase()] = Math.max(1, differenceInDays(new Date(cs.departure), new Date(cs.arrival)));
-      } catch {
-        map[cs.name.toLowerCase()] = 1;
-      }
-    });
-    return map;
-  }, [cityStops]);
-
-  const optionById = useMemo(() => {
-    const m = new Map<string, TransportOption>();
-    (transportOptions || []).forEach((o) => m.set(o.id, o));
-    return m;
-  }, [transportOptions]);
 
   // People eligible for splits: owner + invited members.
   const people = useMemo(() => {
@@ -632,103 +586,6 @@ const BudgetTab: React.FC<BudgetTabProps> = ({
     return net;
   }, [splitRows, trip, user]);
 
-  const budgetData = useMemo(() => {
-    const items: UnifiedExpenseRow[] = [];
-
-    // Hidden anchor expenses created so plan-estimate rows can be split.
-    // They carry the same money as their itinerary row, so they are excluded
-    // from all budget math — they exist only to hang SplitShare rows on.
-    const anchorByItinId = new Map<string, { id: string; payerId: string | null }>();
-    for (const e of expenseRows || []) {
-      const m = (e.notes || "").match(/^Split anchor (\S+)/);
-      if (m) anchorByItinId.set(m[1], { id: e.id, payerId: e.payerId });
-    }
-
-    // 1) Exact picks from the Expense table (stays + transport the user chose).
-    //    Stay amounts are already costPerNight x nights. LOCAL transport picks
-    //    are per-day, so they are multiplied by the nights in that city.
-    //    Per-person costs (hostel beds, bus/train tickets) are then multiplied
-    //    by the trip's traveler count to reflect the real group cost.
-    const travelers = Math.max(1, trip?.totalTravelers || 1);
-    for (const e of expenseRows || []) {
-      if ((e.notes || "").startsWith("Split anchor")) continue;
-      let amount = e.amount || 0;
-      let title = (e.notes || e.category).replace(/^Stay pick \S+ \u2014 /, "").replace(/^Transport pick \S+ \u2014 /, "");
-      let peopleMultiplier = 1;
-
-      const pickMatch = (e.notes || "").match(/^Transport pick (\S+)/);
-      if (pickMatch) {
-        const opt = optionById.get(pickMatch[1]);
-        if (opt && opt.scope === "LOCAL") {
-          const nights = cityNightsByName[(opt.fromCity || "").toLowerCase()];
-          if (nights && nights > 1 && opt.cost != null) {
-            amount = opt.cost * nights;
-            title = `${title} \u00d7 ${nights} days`;
-          }
-        }
-      }
-
-      if (e.isPerPerson && travelers > 1) {
-        peopleMultiplier = travelers;
-        amount = amount * travelers;
-        title = `${title} \u00d7 ${travelers} travelers`;
-      }
-
-      items.push({
-        key: `exp-${e.id}`,
-        date: e.createdAt ? new Date(e.createdAt) : null,
-        title,
-        category: normalizeCategory(e.category),
-        amount,
-        source: "pick",
-        raw: null,
-        expenseId: e.id,
-        isPerPerson: !!e.isPerPerson,
-        baseAmount: e.amount || 0,
-        peopleMultiplier,
-      });
-    }
-
-    // 2) Plan estimates from the itinerary — but ONLY food and activities.
-    //    Stay and Move costs come from the user's picks instead, so they are
-    //    excluded here to avoid double counting.
-    for (const item of itinerary || []) {
-      if (!item.cost || item.cost <= 0) continue;
-      if (item.kind === "STAY" || item.kind === "MOVE") continue;
-      items.push({
-        key: `itin-${item.id}`,
-        date: item.day ? new Date(item.day) : null,
-        title: item.title,
-        category: normalizeCategory(item.kind),
-        amount: item.cost,
-        source: "manual",
-        raw: item,
-        expenseId: anchorByItinId.get(item.id)?.id ?? null,
-      });
-    }
-
-    const totals: Record<Category, number> = {
-      Stay: 0, Food: 0, Transport: 0, Activities: 0, Shopping: 0, Other: 0,
-    };
-    let totalSpent = 0;
-    for (const it of items) {
-      totals[it.category] += it.amount;
-      totalSpent += it.amount;
-    }
-
-    items.sort(
-      (a, b) => (b.date?.getTime() || 0) - (a.date?.getTime() || 0)
-    );
-
-    const totalBudget = trip?.budgetCap || 0;
-    return {
-      items,
-      totals,
-      totalSpent,
-      budgetRemaining: totalBudget - totalSpent,
-      budgetProgress: totalBudget > 0 ? (totalSpent / totalBudget) * 100 : 0,
-    };
-  }, [expenseRows, itinerary, trip, cityNightsByName, optionById]);
 
   if (isLoadingItinerary || isLoadingExpenses) {
     return <LoadingSpinner text="Loading budget..." />;

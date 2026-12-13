@@ -661,6 +661,26 @@ export type Database = {
           image: string | null
         }[]
       }
+      trip_invite_code: {
+        Args: { t: string; reset?: boolean }
+        Returns: string
+      }
+      trip_invite_preview: {
+        Args: { c: string }
+        Returns: {
+          trip_id: string
+          title: string
+          start_date: string
+          end_date: string
+          owner_name: string | null
+          member_count: number
+          is_member: boolean
+        }[]
+      }
+      join_trip: {
+        Args: { c: string }
+        Returns: string
+      }
     }
     Enums: {
       ExpenseCategory:

@@ -457,6 +457,44 @@ export const useSetTotalTravelers = (tripId: string) => {
   });
 };
 
+// ---- Invite links (migration 017) ----
+
+/** Owner only. Created on first call; `reset` invalidates the old link. */
+export const useTripInviteCode = (tripId: string, enabled: boolean) => {
+  const queryClient = useQueryClient();
+  const query = useQuery({
+    queryKey: ['tripInvite', tripId],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('trip_invite_code', { t: tripId });
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!tripId && enabled,
+    staleTime: Infinity,
+  });
+  const reset = useMutation({
+    mutationFn: async () => {
+      const { data, error } = await supabase.rpc('trip_invite_code', { t: tripId, reset: true });
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: (code) => queryClient.setQueryData(['tripInvite', tripId], code),
+  });
+  return { code: query.data, isLoading: query.isLoading, reset };
+};
+
+export const getTripInvitePreview = async (code: string) => {
+  const { data, error } = await supabase.rpc('trip_invite_preview', { c: code });
+  if (error) throw error;
+  return data?.[0] ?? null;
+};
+
+export const joinTripByCode = async (code: string) => {
+  const { data, error } = await supabase.rpc('join_trip', { c: code });
+  if (error) throw error;
+  return data;
+};
+
 /**
  * Optional: React Query hook for "My Trips" page
  */
