@@ -28,23 +28,11 @@ import {
   NotificationWithActor,
   useMarkNotificationAsRead,
   useNotifications,
+  describeNotification,
 } from "@/services/notification.service";
 
-const getNotificationText = (notification: NotificationWithActor): string => {
-  const actorName =
-    notification.actor?.name || notification.actor?.username || "Someone";
-
-  switch (notification.type) {
-    case "FRIEND_ADDED":
-      return `${actorName} sent you a friend request.`;
-    case "TRIP_INVITE":
-      return `${actorName} invited you to a trip.`;
-    case "PLAN_READY":
-      return `Your AI plan is ready to view.`;
-    default:
-      return "You have a new notification.";
-  }
-};
+const getNotificationText = (notification: NotificationWithActor): string =>
+  describeNotification(notification).text;
 
 const NotificationBell = ({ isMobile = false }: { isMobile?: boolean }) => {
   const { user } = useAuth();
@@ -61,14 +49,8 @@ const NotificationBell = ({ isMobile = false }: { isMobile?: boolean }) => {
       markAsRead.mutate(notification.id);
     }
 
-    if (notification.type === "FRIEND_ADDED") {
-      navigate("/friends");
-    } else if (
-      notification.type === "TRIP_INVITE" &&
-      notification.related_entity_id
-    ) {
-      navigate(`/my-trips/${notification.related_entity_id}`);
-    }
+    const { href } = describeNotification(notification);
+    if (href) navigate(href);
   };
 
   if (!user) return null;

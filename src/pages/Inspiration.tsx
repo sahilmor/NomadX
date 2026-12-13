@@ -10,62 +10,11 @@ import {
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Calendar, DollarSign, MapPin, Compass, ArrowRight } from "lucide-react";
-
-// Mock data for pre-built travel plans
-const inspirationPlans = [
-  {
-    id: "1",
-    title: "Thai Island Hopper",
-    locations: "Bangkok, Chiang Mai, Krabi, Koh Phi Phi",
-    duration: 14, // days
-    budget: 1500,
-    currency: "INR",
-    tags: ["Famous", "Beach", "Budget", "Nightlife"],
-    imageUrl: "/placeholder-thailand.jpg",
-    description:
-      "The classic Southeast Asia route. Temples, street food, and perfect beaches.",
-  },
-  {
-    id: "2",
-    title: "Italian Renaissance",
-    locations: "Rome, Florence, Venice",
-    duration: 10,
-    budget: 2500,
-    currency: "EUR",
-    tags: ["Famous", "Cultural", "Food", "History"],
-    imageUrl: "/placeholder-italy.jpg",
-    description:
-      "Immerse yourself in art, history, and the world's best pasta.",
-  },
-  {
-    id: "3",
-    title: "Patagonia's W-Trek",
-    locations: "Torres del Paine National Park, Chile",
-    duration: 7,
-    budget: 2000,
-    currency: "INR",
-    tags: ["Off-beat", "Adventure", "Hiking", "Nature"],
-    imageUrl: "/placeholder-patagonia.jpg",
-    description:
-      "A challenging but rewarding trek with breathtaking mountain views.",
-  },
-  {
-    id: "4",
-    title: "Japan: Ancient & Modern",
-    locations: "Tokyo, Kyoto, Osaka",
-    duration: 12,
-    budget: 300000,
-    currency: "JPY",
-    tags: ["Famous", "City Break", "Food", "Cultural"],
-    imageUrl: "/placeholder-japan.jpg",
-    description:
-      "Experience the bustling future of Tokyo and the serene history of Kyoto.",
-  },
-];
+import { Calendar, IndianRupee, MapPin, Compass, ArrowRight } from "lucide-react";
+import { tripTemplates, type TripTemplate } from "@/data/tripTemplates";
 
 type InspirationCardProps = {
-  plan: (typeof inspirationPlans)[0];
+  plan: TripTemplate;
 };
 
 const InspirationCard: React.FC<InspirationCardProps> = ({ plan }) => {
@@ -123,9 +72,9 @@ const InspirationCard: React.FC<InspirationCardProps> = ({ plan }) => {
             <span className="font-medium">{plan.duration} Days</span>
           </div>
           <div className="flex items-center space-x-2 text-sm text-foreground">
-            <DollarSign className="w-4 h-4 text-success" />
+            <IndianRupee className="w-4 h-4 text-success" />
             <span className="font-medium">
-              ~{plan.budget.toLocaleString()} {plan.currency}
+              ~{plan.budgetPerPerson.toLocaleString("en-IN")} / person
             </span>
           </div>
         </div>
@@ -134,7 +83,7 @@ const InspirationCard: React.FC<InspirationCardProps> = ({ plan }) => {
       <CardFooter className="pt-3 sm:pt-4">
         <Button asChild className="w-full btn-hero text-sm sm:text-base">
           <Link to={`/inspirations/${plan.id}`}>
-            View Full Plan
+            View Plan
             <ArrowRight className="w-4 h-4 ml-2" />
           </Link>
         </Button>
@@ -151,10 +100,11 @@ const Inspirations = () => {
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 sm:gap-4">
           <div>
             <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black text-gradient-hero mb-1 sm:mb-2">
-              Find Your Next Adventure
+              Trip Templates
             </h1>
             <p className="text-sm sm:text-base text-muted-foreground max-w-2xl">
-              Browse our pre-built travel plans for inspiration.
+              Popular group trips from Indian metros. Pick one and the AI tailors it
+              to your dates, budget and crew.
             </p>
           </div>
         </div>
@@ -162,7 +112,7 @@ const Inspirations = () => {
 
       {/* Inspirations Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5 sm:gap-6 xl:gap-8">
-        {inspirationPlans.map((plan) => (
+        {tripTemplates.map((plan) => (
           <InspirationCard key={plan.id} plan={plan} />
         ))}
       </div>

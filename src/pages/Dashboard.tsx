@@ -17,12 +17,10 @@ const Dashboard = () => {
     user?.id || ""
   );
   const [loading, setLoading] = useState(true);
-  const [trips, setTrips] = useState<any[]>([]);
   const [upcomingTrips, setUpcomingTrips] = useState<any[]>([]);
   const [stats, setStats] = useState({
     activeTrips: 0,
-    totalSaved: 0,
-    countriesPlanned: 0,
+    totalSpent: 0,
   });
   const [userName, setUserName] = useState("");
 
@@ -54,25 +52,19 @@ const Dashboard = () => {
         ]);
 
         if (allTripsResult.data) {
-          setTrips(allTripsResult.data);
           setUpcomingTrips(upcomingTripsResult.data || []);
         }
 
         const allTrips = allTripsResult.data || [];
         const activeTrips = allTrips.length;
 
+        // What this user personally paid across all trips. (Previously this
+        // showed budget minus spend under a "Total Spent" label, with a "$".)
         const expensesResult = await getUserTotalExpenses(user.id);
-        const totalExpenses = expensesResult.total || 0;
-        const totalBudget = allTrips.reduce(
-          (sum, trip) => sum + (trip.budgetCap || 0),
-          0
-        );
-        const totalSaved = Math.max(0, totalBudget - totalExpenses);
 
         setStats({
           activeTrips,
-          totalSaved,
-          countriesPlanned: activeTrips,
+          totalSpent: expensesResult.total || 0,
         });
       } catch (error) {
         console.error("Error fetching dashboard data:", error);
@@ -108,8 +100,8 @@ const Dashboard = () => {
       gradient: "from-primary to-primary-light",
     },
     {
-      title: "Total Spent",
-      value: `$${stats.totalSaved.toLocaleString()}`,
+      title: "You've Paid",
+      value: `₹${Math.round(stats.totalSpent).toLocaleString("en-IN")}`,
       change: "",
       icon: DollarSign,
       gradient: "from-coral to-coral-light",

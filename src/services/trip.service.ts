@@ -47,22 +47,14 @@ export const generateTripPlan = async (
   try {
     
     const session = await supabase.auth.getSession();
-    if (!session) throw new Error("No session");
     const accessToken = session.data.session?.access_token;
-    console.log("TOKEN:", accessToken);
-    
+
     if (!accessToken) {
       throw new Error('No active session');
     }
 
     const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || 'https://dyekefcanonoatowbeyl.supabase.co';
     const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || `${supabaseUrl}/functions/v1`;
-    
-    console.log('Calling AI plan generation:', {
-      url: `${apiBaseUrl}/generate-trip-plan`,
-      tripId,
-      tripData
-    });
     
     const response = await fetch(`${apiBaseUrl}/generate-trip-plan`, {
       method: 'POST',
@@ -82,6 +74,9 @@ export const generateTripPlan = async (
       try {
         const errorData = await response.json();
         errorMessage = errorData.error || errorData.message || errorData.details || errorMessage;
+        if (response.status === 429) {
+          return { data: null, error: errorMessage, code: 'QUOTA_EXCEEDED' as const };
+        }
         console.error('API Error Response:', {
           status: response.status,
           statusText: response.statusText,
@@ -372,7 +367,8 @@ export const addTripMembers = async (tripId: string, memberIds: string[]) => {
     id: crypto.randomUUID(),
     tripId: tripId,
     userId: userId,
-    role: 'VIEWER',
+    // Group trips are collaborative: people you bring along can edit the plan.
+    role: 'EDITOR',
     status: 'ACCEPTED'
   }));
 
@@ -424,7 +420,7 @@ export const inviteTripMember = async (payload: TripMemberInsert) => {
   const { data, error } = await supabase
     .from("TripMember")
     .insert(payload)
-    .select("*, User(*)")
+    .select("*, User(id, name, username, image)")
     .single();
 
   if (error) {
@@ -476,5 +472,49 @@ export const useUserTrips = (userId: string) => {
       return data;
     },
     enabled: !!userId,
+  });
+};
+
+// ---------------------------------------------------------------------------
+// Invite links (migration 012)
+// ---------------------------------------------------------------------------
+
+export type TripInvitePreview = {
+  trip_id: string;
+  title: string;
+  start_date: string;
+  end_date: string;
+  owner_name: string | null;
+  member_count: number;
+  already_member: boolean;
+};
+
+export const inviteLinkFor = (inviteCode: string) =>
+  `${window.location.origin}/join/${inviteCode}`;
+
+export const getTripInvite = async (code: string) => {
+  const { data, error } = await supabase.rpc('get_trip_invite', { p_code: code });
+  if (error) return { data: null, error };
+  const row = (data as TripInvitePreview[] | null)?.[0] ?? null;
+  return { data: row, error: null };
+};
+
+export const joinTripByCode = async (code: string) => {
+  const { data, error } = await supabase.rpc('join_trip_by_code', { p_code: code });
+  if (error) throw error;
+  return data as string; // trip id
+};
+
+export const useResetInviteCode = (tripId: string) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      const { data, error } = await supabase.rpc('reset_trip_invite_code', { p_trip_id: tripId });
+      if (error) throw error;
+      return data as string;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['trip', tripId] });
+    },
   });
 };

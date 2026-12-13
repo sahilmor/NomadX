@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { safeNextPath, withNext } from "@/lib/redirect";
 import { Mail, KeyRound, User as UserIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -19,15 +20,17 @@ const Signup = () => {
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
   const { toast } = useToast();
+  const [searchParams] = useSearchParams();
+  const nextPath = safeNextPath(searchParams.get("next"));
 
   useEffect(() => {
     if (!isLoading && user) {
       if (window.location.hash) {
         window.history.replaceState(null, "", window.location.pathname);
       }
-      navigate("/dashboard", { replace: true });
+      navigate(nextPath, { replace: true });
     }
-  }, [user, isLoading, navigate]);
+  }, [user, isLoading, navigate, nextPath]);
 
   if (isLoading) {
     return <LoadingSpinner fullscreen text="Checking authentication..." />;
@@ -35,7 +38,7 @@ const Signup = () => {
 
   const handleGoogleSignIn = async () => {
     setLoading(true);
-    const { error } = await signInWithGoogle();
+    const { error } = await signInWithGoogle(nextPath);
     if (error) {
       toast({
         title: "Error signing in",
@@ -54,6 +57,9 @@ const Signup = () => {
       email,
       password,
       options: {
+        // after clicking the confirmation email, land where they were heading
+        // (e.g. a trip invite) instead of the dashboard
+        emailRedirectTo: `${window.location.origin}${nextPath}`,
         data: {
           full_name: username,
           username: username,
@@ -81,7 +87,7 @@ const Signup = () => {
         title: "Success!",
         description: "Account created. Please check your email to verify.",
       });
-      navigate("/dashboard");
+      navigate(nextPath);
     }
     setLoading(false);
   };
@@ -203,7 +209,7 @@ const Signup = () => {
           <p className="mt-6 sm:mt-8 text-center text-sm sm:text-base text-gray-600 dark:text-gray-300">
             Already have an account?{" "}
             <Link
-              to="/login"
+              to={withNext("/login", nextPath)}
               className="font-semibold text-blue-600 hover:underline"
             >
               Login

@@ -1,22 +1,21 @@
-import { useAuth } from '@/contexts/AuthContext'; // Make sure to uncomment this
-import { Navigate, Outlet } from 'react-router-dom';
+import { useAuth } from '@/contexts/AuthContext';
+import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import LoadingSpinner from './LoadingSpinner';
-// Remove the 'useEffect' and 'useState' for the fake auth
 
 const ProtectedRoute = () => {
-  // Use the real user and loading state from your AuthContext
-  const { user, isLoading } = useAuth(); 
+  const { user, isLoading } = useAuth();
+  const location = useLocation();
 
   if (isLoading) {
     return <LoadingSpinner text="Loading profile..." />;
   }
 
   if (!user) {
-    // If not loading and no user, redirect to login
-    return <Navigate to="/login" replace />;
+    // Remember where they were going (e.g. a trip link) and come back after login.
+    const next = encodeURIComponent(location.pathname + location.search);
+    return <Navigate to={`/login?next=${next}`} replace />;
   }
 
-  // If user exists, render the child routes (e.g., Dashboard)
   return <Outlet />;
 };
 

@@ -10,6 +10,7 @@ import {
   useAllNotifications,
   useMarkAllNotificationsAsRead,
   useMarkNotificationAsRead,
+  describeNotification,
   type NotificationWithActor,
 } from "@/services/notification.service";
 import { Card, CardContent } from "@/components/ui/card";
@@ -20,46 +21,16 @@ import { cn } from "@/lib/utils";
 const typeIcons: Record<string, { icon: typeof Bell; classes: string }> = {
   FRIEND_ADDED: { icon: UserPlus, classes: "bg-primary/10 text-primary" },
   TRIP_INVITE: { icon: CalendarPlus, classes: "bg-mustard/10 text-mustard" },
+  TRIP_JOINED: { icon: UserPlus, classes: "bg-mustard/10 text-mustard" },
   PLAN_READY: { icon: Sparkles, classes: "bg-coral/10 text-coral" },
   WELCOME: { icon: Bell, classes: "bg-success/10 text-success" },
 };
 
-const getNotificationText = (notification: NotificationWithActor): string => {
-  const actorName =
-    notification.actor?.name || notification.actor?.username || "Someone";
+const getNotificationText = (notification: NotificationWithActor): string =>
+  describeNotification(notification).text;
 
-  switch (notification.type) {
-    case "FRIEND_ADDED":
-      return `${actorName} sent you a friend request.`;
-    case "TRIP_INVITE":
-      return `${actorName} invited you to a trip.`;
-    case "PLAN_READY":
-      return "Your AI plan is ready to view.";
-    case "WELCOME":
-      return "Welcome to NomadX! Create your first trip to get started.";
-    default:
-      return "You have a new notification.";
-  }
-};
-
-const navigateFor = (notification: NotificationWithActor): string | null => {
-  switch (notification.type) {
-    case "FRIEND_ADDED":
-      return notification.related_entity_id
-        ? `/friends`
-        : null;
-    case "TRIP_INVITE":
-      return notification.related_entity_id
-        ? `/my-trips/${notification.related_entity_id}`
-        : null;
-    case "PLAN_READY":
-      return notification.related_entity_id
-        ? `/my-trips/${notification.related_entity_id}`
-        : null;
-    default:
-      return null;
-  }
-};
+const navigateFor = (notification: NotificationWithActor): string | null =>
+  describeNotification(notification).href;
 
 const Notifications = () => {
   const { user } = useAuth();

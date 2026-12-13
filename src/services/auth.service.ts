@@ -1,6 +1,5 @@
 import { supabase } from '@/integrations/supabase/client';
 import type { SignUpWithPasswordCredentials, SignInWithPasswordCredentials } from '@supabase/supabase-js';
-import { ensureUserExists } from './user.service';
 
 // Sign up with email and password
 export const signUpWithPassword = async (credentials: SignUpWithPasswordCredentials) => {
@@ -21,11 +20,11 @@ export const signInWithPassword = (credentials: SignInWithPasswordCredentials) =
 };
 
 // Sign in with Google OAuth
-export const signInWithGoogle = async () => {
+export const signInWithGoogle = async (nextPath = '/dashboard') => {
   const result = await supabase.auth.signInWithOAuth({
     provider: 'google',
     options: {
-      redirectTo: `${window.location.origin}/dashboard`,
+      redirectTo: `${window.location.origin}${nextPath}`,
       queryParams: {
         prompt: 'select_account',
       }
@@ -40,30 +39,14 @@ export const signOut = () => {
   return supabase.auth.signOut();
 };
 
-// Get the current session
-export const getSession = () => {
-  return supabase.auth.getSession();
+// Password reset: emails a link that lands on /reset-password with a
+// recovery session, where the user picks a new password.
+export const sendPasswordReset = (email: string) => {
+  return supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: `${window.location.origin}/reset-password`,
+  });
 };
 
-// Listen for authentication state changes
-export const onAuthStateChange = (callback: (session: any) => void) => {
-  const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
-    // When user signs in (including OAuth), ensure they exist in database
-    if (session?.user && (event === 'SIGNED_IN' || event === 'USER_UPDATED')) {
-      try {
-        // Pass details as an object. 
-        // For Google Sign-In, `userName` will be undefined, so ensureUserExists will create one.
-        await ensureUserExists({
-          userId: session.user.id,
-          email: session.user.email || '',
-          name: session.user.user_metadata?.full_name,
-          userName: session.user.user_metadata?.username, // Will be undefined for Google, which is fine
-        });
-      } catch (error) {
-        console.error('Error ensuring user exists:', error);
-      }
-    }
-    callback(session);
-  });
-  return subscription;
+export const updatePassword = (password: string) => {
+  return supabase.auth.updateUser({ password });
 };

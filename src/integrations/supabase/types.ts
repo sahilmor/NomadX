@@ -47,6 +47,39 @@ export type Database = {
         }
         Relationships: []
       }
+      AiGeneration: {
+        Row: {
+          createdAt: string
+          durationMs: number | null
+          error: string | null
+          id: string
+          model: string | null
+          status: string
+          tripId: string | null
+          userId: string
+        }
+        Insert: {
+          createdAt?: string
+          durationMs?: number | null
+          error?: string | null
+          id?: string
+          model?: string | null
+          status?: string
+          tripId?: string | null
+          userId: string
+        }
+        Update: {
+          createdAt?: string
+          durationMs?: number | null
+          error?: string | null
+          id?: string
+          model?: string | null
+          status?: string
+          tripId?: string | null
+          userId?: string
+        }
+        Relationships: []
+      }
       Account: {
         Row: {
           access_token: string | null
@@ -155,15 +188,14 @@ export type Database = {
           notes: string | null
           payerId: string
           tripId: string
-          isPerPerson: boolean
         }
         Insert: {
           amount: number
           category: Database["public"]["Enums"]["ExpenseCategory"]
           createdAt?: string
           currency: string
-          isPerPerson: boolean
-          id: string
+          isPerPerson?: boolean
+          id?: string
           notes?: string | null
           payerId: string
           tripId: string
@@ -519,6 +551,7 @@ export type Database = {
           id: string
           ownerId: string
           publicId: string | null
+          inviteCode: string | null
           startDate: string
           title: string
           updatedAt: string
@@ -533,6 +566,7 @@ export type Database = {
           id: string
           ownerId: string
           publicId?: string | null
+          inviteCode?: string | null
           startDate: string
           title: string
           updatedAt: string
@@ -547,6 +581,7 @@ export type Database = {
           id?: string
           ownerId?: string
           publicId?: string | null
+          inviteCode?: string | null
           startDate?: string
           title?: string
           updatedAt?: string
@@ -753,7 +788,26 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      search_users: {
+        Args: { q: string }
+        Returns: { id: string; username: string | null; name: string | null; image: string | null }[]
+      }
+      get_trip_invite: {
+        Args: { p_code: string }
+        Returns: {
+          trip_id: string
+          title: string
+          start_date: string
+          end_date: string
+          owner_name: string | null
+          member_count: number
+          already_member: boolean
+        }[]
+      }
+      join_trip_by_code: { Args: { p_code: string }; Returns: string }
+      reset_trip_invite_code: { Args: { p_trip_id: string }; Returns: string }
+      is_trip_member: { Args: { p_trip_id: string }; Returns: boolean }
+      can_edit_trip: { Args: { p_trip_id: string }; Returns: boolean }
     }
     Enums: {
       ExpenseCategory:
@@ -776,6 +830,7 @@ export type Database = {
         | "TRIP_INVITE"
         | "PLAN_READY"
         | "WELCOME"
+        | "TRIP_JOINED"
       SubscriptionProvider: "STRIPE" | "RAZORPAY"
       SubscriptionTier: "FREE" | "PREMIUM"
       TripRole: "OWNER" | "EDITOR" | "VIEWER"
@@ -923,6 +978,7 @@ export const Constants = {
         "TRIP_INVITE",
         "PLAN_READY",
         "WELCOME",
+        "TRIP_JOINED",
       ],
       SubscriptionProvider: ["STRIPE", "RAZORPAY"],
       SubscriptionTier: ["FREE", "PREMIUM"],

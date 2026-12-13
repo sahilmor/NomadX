@@ -22,7 +22,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { findTemplate, templateToCreatorState } from "@/data/tripTemplates";
 import { useAuth } from "@/contexts/AuthContext";
 import {
   createTrip,
@@ -36,6 +37,7 @@ import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { Tables } from "@/integrations/supabase/types";
+import { addDays, format } from "date-fns";
 
 type SearchUser = Pick<Tables<"User">, "id" | "username" | "name" | "image">;
 
@@ -54,14 +56,28 @@ const TripCreator = () => {
   const [searchResults, setSearchResults] = useState<SearchUser[]>([]);
   const [isSearching, setIsSearching] = useState(false);
 
+  // Pre-fill from the landing search box or a trip template.
+  const [searchParams] = useSearchParams();
+  const template = findTemplate(searchParams.get("template") ?? undefined);
+  const prefill = (template ? templateToCreatorState(template) : location.state || {}) as {
+    title?: string;
+    description?: string;
+    days?: number;
+    budgetPerPerson?: number;
+  };
+  const defaultStart = prefill.days ? addDays(new Date(), 30) : null;
+
   const [tripData, setTripData] = useState({
-    title: (location.state as any)?.title || "",
-    startDate: "",
-    endDate: "",
+    title: prefill.title || "",
+    startDate: defaultStart ? format(defaultStart, "yyyy-MM-dd") : "",
+    endDate:
+      defaultStart && prefill.days
+        ? format(addDays(defaultStart, prefill.days - 1), "yyyy-MM-dd")
+        : "",
     currency: "INR",
-    budget: "",
+    budget: prefill.budgetPerPerson ? String(prefill.budgetPerPerson) : "",
     travelers: 1,
-    description: "",
+    description: prefill.description || "",
     invitedFriends: [] as { id: string; username: string | null }[],
   });
 
@@ -159,6 +175,16 @@ const TripCreator = () => {
       return;
     }
 
+    if (tripData.endDate < tripData.startDate) {
+      toast({
+        title: "Check your dates",
+        description: "The return date is before the departure date.",
+        variant: "destructive",
+      });
+      setCurrentStep(2);
+      return;
+    }
+
     setCreating(true);
     try {
       const tripId = crypto.randomUUID();
@@ -217,7 +243,12 @@ const TripCreator = () => {
             travelers: tripData.travelers,
           });
 
-          if (planResult.error) {
+          if (planResult.error && "code" in planResult && planResult.code === "QUOTA_EXCEEDED") {
+            toast({
+              title: "Trip created, AI limit reached",
+              description: planResult.error,
+            });
+          } else if (planResult.error) {
             console.error("Error generating plan:", planResult.error);
             const errorMessage = planResult.error.includes("404")
               ? "AI service not deployed. Please deploy the Edge Function first."
@@ -253,7 +284,8 @@ const TripCreator = () => {
         }
       }
 
-      navigate("/dashboard");
+      // Straight into the new trip: that's where the value is.
+      navigate(`/my-trips/${tripId}`);
     } catch (error: any) {
       console.error("Error creating trip:", error);
       toast({
@@ -347,6 +379,7 @@ const TripCreator = () => {
                 <Input
                   id="startDate"
                   type="date"
+                  min={format(new Date(), "yyyy-MM-dd")}
                   value={tripData.startDate}
                   onChange={(e) =>
                     handleInputChange("startDate", e.target.value)
@@ -364,6 +397,7 @@ const TripCreator = () => {
                 <Input
                   id="endDate"
                   type="date"
+                  min={tripData.startDate || format(new Date(), "yyyy-MM-dd")}
                   value={tripData.endDate}
                   onChange={(e) =>
                     handleInputChange("endDate", e.target.value)

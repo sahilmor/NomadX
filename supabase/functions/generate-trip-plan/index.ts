@@ -3,10 +3,16 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 // @ts-ignore - Deno runtime imports
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-const ALLOWED_ORIGINS = [
+// Comma-separated override via `supabase secrets set ALLOWED_ORIGINS=...`
+const DEFAULT_ORIGINS = [
+  "https://x-nomade.vercel.app",
   "https://x-nomad.vercel.app",
   "http://localhost:8080",
+  "http://localhost:5173",
 ];
+
+// Free plan generations per rolling 30 days (Gemini calls cost money).
+const DEFAULT_FREE_PLANS_PER_MONTH = 5;
 
 declare const Deno: {
   env: {
@@ -17,9 +23,6 @@ declare const Deno: {
 declare const crypto: {
   randomUUID(): string;
 };
-
-const GEMINI_API_URL =
-  "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent";
 
 interface GeneratePlanRequest {
   tripId: string;
@@ -41,6 +44,14 @@ serve(async (req: {
   const GEMINI_API_KEY = Deno.env.get("GEMINI_API_KEY");
   const SUPABASE_URL = Deno.env.get("SUPABASE_URL") || "";
   const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+
+  const ALLOWED_ORIGINS = (Deno.env.get("ALLOWED_ORIGINS") || "")
+    .split(",")
+    .map((o) => o.trim())
+    .filter(Boolean);
+  if (ALLOWED_ORIGINS.length === 0) ALLOWED_ORIGINS.push(...DEFAULT_ORIGINS);
+  const FREE_PLANS_PER_MONTH =
+    Number(Deno.env.get("AI_FREE_PLANS_PER_MONTH")) || DEFAULT_FREE_PLANS_PER_MONTH;
 
   // Basic CORS handling
   const origin = req.headers.get("Origin") || "";
@@ -131,6 +142,83 @@ serve(async (req: {
         { status: 400, headers: { "Content-Type": "application/json", ...corsHeaders } }
       );
     }
+
+    const json = (status: number, body: unknown) =>
+      new Response(JSON.stringify(body), {
+        status,
+        headers: { "Content-Type": "application/json", ...corsHeaders },
+      });
+
+    // --- AUTHORIZATION: the caller must be able to edit this trip ---
+    // (the service-role client bypasses RLS, so this check is the only guard)
+    const { data: trip } = await supabase
+      .from("Trip")
+      .select("id, ownerId")
+      .eq("id", planRequest.tripId)
+      .maybeSingle();
+    if (!trip) return json(404, { error: "Trip not found" });
+
+    if (trip.ownerId !== user.id) {
+      const { data: membership } = await supabase
+        .from("TripMember")
+        .select("role")
+        .eq("tripId", trip.id)
+        .eq("userId", user.id)
+        .maybeSingle();
+      if (!membership || !["OWNER", "EDITOR"].includes(membership.role)) {
+        return json(403, { error: "You don't have permission to plan this trip" });
+      }
+    }
+
+    // --- IDEMPOTENCY: don't stack a second AI plan on top of the first ---
+    const { count: existingStops } = await supabase
+      .from("CityStop")
+      .select("id", { count: "exact", head: true })
+      .eq("tripId", trip.id);
+    if ((existingStops || 0) > 0) {
+      return json(409, { error: "This trip already has an AI plan." });
+    }
+
+    // --- QUOTA: free tier gets N generations per rolling 30 days ---
+    const { data: sub } = await supabase
+      .from("Subscription")
+      .select("tier, active, currentPeriodEnd")
+      .eq("userId", user.id)
+      .eq("active", true)
+      .eq("tier", "PREMIUM")
+      .maybeSingle();
+    const isPremium =
+      !!sub && (!sub.currentPeriodEnd || new Date(sub.currentPeriodEnd) > new Date());
+
+    if (!isPremium) {
+      const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
+      const { count: used } = await supabase
+        .from("AiGeneration")
+        .select("id", { count: "exact", head: true })
+        .eq("userId", user.id)
+        .neq("status", "FAILED")
+        .gte("createdAt", since);
+      if ((used || 0) >= FREE_PLANS_PER_MONTH) {
+        return json(429, {
+          error: `You've used all ${FREE_PLANS_PER_MONTH} free AI plans for this month. Upgrade to Pro for unlimited plans.`,
+          code: "QUOTA_EXCEEDED",
+        });
+      }
+    }
+
+    const startedAt = Date.now();
+    const { data: usageRow } = await supabase
+      .from("AiGeneration")
+      .insert({ userId: user.id, tripId: trip.id, status: "STARTED" })
+      .select("id")
+      .single();
+    const finishUsage = async (status: "SUCCEEDED" | "FAILED", model?: string, error?: string) => {
+      if (!usageRow?.id) return;
+      await supabase
+        .from("AiGeneration")
+        .update({ status, model: model || null, error: error?.slice(0, 500) || null, durationMs: Date.now() - startedAt })
+        .eq("id", usageRow.id);
+    };
 
     // compute days (inclusive)
     const start = new Date(planRequest.startDate);
@@ -327,6 +415,7 @@ IMPORTANT:
     ];
 
     let geminiResponse: Response | null = null;
+    let usedModel = "";
     let lastGeminiError = "";
     for (const model of GEMINI_MODELS) {
       const generationConfig: Record<string, unknown> = {
@@ -336,39 +425,47 @@ IMPORTANT:
         maxOutputTokens: 8192,
         responseMimeType: "application/json",
       };
-      const attempt = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${GEMINI_API_KEY}`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }],
-            generationConfig,
-          }),
-        }
-      );
+      let attempt: Response;
+      try {
+        attempt = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              // header, not ?key= query string, so the key never lands in URL logs
+              "x-goog-api-key": GEMINI_API_KEY,
+            },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig,
+            }),
+            signal: AbortSignal.timeout(90_000),
+          }
+        );
+      } catch (e: any) {
+        lastGeminiError = `${model}: ${e?.name === "TimeoutError" ? "timed out" : e?.message}`;
+        console.error("Gemini request failed:", lastGeminiError);
+        continue;
+      }
       if (attempt.ok) {
         geminiResponse = attempt;
+        usedModel = model;
         break;
       }
       lastGeminiError = await attempt.text();
-      console.error(`Gemini model ${model} failed:`, lastGeminiError);
-      // Only fall through to the next model on transient/server errors
-      if (attempt.status !== 503 && attempt.status !== 429 && attempt.status >= 500) break;
+      console.error(`Gemini model ${model} failed (${attempt.status}):`, lastGeminiError);
+      // Try the next model on "not available / overloaded / server" errors only.
+      // Auth or bad-request errors will fail the same way on every model.
+      if (![404, 429].includes(attempt.status) && attempt.status < 500) break;
     }
 
     if (!geminiResponse) {
-      const errText = lastGeminiError;
-      console.error("Gemini API error:", errText);
-      return new Response(
-        JSON.stringify({
-          error: "Failed to generate travel plan",
-          details: errText,
-        }),
-        { status: 500, headers: { "Content-Type": "application/json", ...corsHeaders } }
-      );
+      await finishUsage("FAILED", undefined, lastGeminiError);
+      return json(502, {
+        error: "The AI planner is busy right now. Please try again in a minute.",
+        details: lastGeminiError.slice(0, 300),
+      });
     }
 
     const geminiData = await geminiResponse.json();
@@ -395,6 +492,7 @@ IMPORTANT:
       
     } catch (e: any) {
       console.error("Error parsing AI response:", e.message);
+      await finishUsage("FAILED", usedModel, `parse: ${e.message}`);
       return new Response(
         JSON.stringify({
           error: "Failed to parse AI response",
@@ -639,6 +737,8 @@ IMPORTANT:
     }
 
     // NOTE: no auto expense estimates — expenses come only from user picks.
+
+    await finishUsage("SUCCEEDED", usedModel);
 
     // Return the generated plan and saved DB records
     return new Response(

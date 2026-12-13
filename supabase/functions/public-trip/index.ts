@@ -81,7 +81,7 @@ serve(async (req: Request) => {
       .order("day"),
     supabase
       .from("Poi")
-      .select("id, name, lat, lng, city, style, category, description")
+      .select("id, name, lat, lng, cityStopId, tags, description, duration")
       .eq("tripId", trip.id),
     supabase
       .from("Stay")

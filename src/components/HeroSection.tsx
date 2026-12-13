@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Search, Users, ArrowRight } from "lucide-react";
+import { Search, Compass, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -33,7 +33,7 @@ const HeroSection = () => {
           {/* Badge */}
           <div className="inline-flex items-center space-x-2 bg-white/20 backdrop-blur-sm rounded-full px-3 sm:px-4 py-1.5 sm:py-2 text-white text-xs sm:text-sm">
             <span className="w-2 h-2 bg-coral rounded-full animate-pulse" />
-            <span className="font-medium">Trusted by 50k+ backpackers</span>
+            <span className="font-medium">AI group-trip planner, built for India</span>
           </div>
 
           {/* Headline */}
@@ -44,7 +44,8 @@ const HeroSection = () => {
               <span className="text-gradient-sunset">smarter.</span>
             </h1>
             <p className="text-base sm:text-lg md:text-xl text-white/90 max-w-xl sm:max-w-2xl mx-auto leading-relaxed">
-              Plan faster. Go further. The only travel app built for Gen-Z budget adventurers.
+              Describe the trip. Get a day-by-day plan with real stays, bus and train
+              fares in 60 seconds. Invite your group, decide together, split every rupee.
             </p>
           </div>
 
@@ -59,7 +60,7 @@ const HeroSection = () => {
               </div>
               <Input
                 type="text"
-                placeholder="Where do you want to go? (e.g., Southeast Asia, Europe...)"
+                placeholder="Where do you want to go? (e.g., Manali with 5 friends, Goa long weekend...)"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="pl-11 pr-24 sm:pr-32 py-3 sm:py-4 text-base sm:text-lg rounded-2xl border-0 bg-white/95 backdrop-blur-sm shadow-lg focus:ring-2 focus:ring-white w-full"
@@ -82,28 +83,31 @@ const HeroSection = () => {
               Start Your First Trip
             </Link>
             <Button
+              asChild
               size="lg"
               variant="outline"
               className="w-full sm:w-auto bg-white/10 border-white/30 text-white hover:bg-white/20 text-base sm:text-lg px-6 sm:px-8 py-3 sm:py-4"
             >
-              <Users className="w-5 h-5 mr-2" />
-              Join Community
+              <Link to="/inspirations">
+                <Compass className="w-5 h-5 mr-2" />
+                Browse trip templates
+              </Link>
             </Button>
           </div>
 
-          {/* Quick Stats */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-8 max-w-md mx-auto pt-6 sm:pt-8">
+          {/* What you get (no vanity numbers until we have real ones) */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-8 max-w-2xl mx-auto pt-6 sm:pt-8">
             <div className="text-center">
-              <div className="text-2xl md:text-3xl font-bold text-white">50k+</div>
-              <div className="text-white/70 text-sm">Travelers</div>
+              <div className="text-2xl md:text-3xl font-bold text-white">~60s</div>
+              <div className="text-white/70 text-sm">to a full AI itinerary</div>
             </div>
             <div className="text-center">
-              <div className="text-2xl md:text-3xl font-bold text-white">150+</div>
-              <div className="text-white/70 text-sm">Countries</div>
+              <div className="text-2xl md:text-3xl font-bold text-white">1 link</div>
+              <div className="text-white/70 text-sm">to bring the whole group in</div>
             </div>
             <div className="text-center">
-              <div className="text-2xl md:text-3xl font-bold text-white">$2M+</div>
-              <div className="text-white/70 text-sm">Saved</div>
+              <div className="text-2xl md:text-3xl font-bold text-white">₹0</div>
+              <div className="text-white/70 text-sm">to start planning</div>
             </div>
           </div>
         </div>

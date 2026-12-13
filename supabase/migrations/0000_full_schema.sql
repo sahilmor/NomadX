@@ -16,9 +16,9 @@ CREATE TYPE public."UserRole" AS ENUM ('USER','ADMIN');
 CREATE TABLE public."User" (
   id text PRIMARY KEY,
   email text,
-  emailVerified timestamp(3),
-  homeCity text,
-  homeCurrency text NOT NULL DEFAULT 'INR',
+  "emailVerified" timestamp(3),
+  "homeCity" text,
+  "homeCurrency" text NOT NULL DEFAULT 'INR',
   image text,
   interests text[],
   name text,
@@ -30,15 +30,15 @@ CREATE UNIQUE INDEX "User_email_key" ON public."User"(email);
 -- ============ TRIP ============
 CREATE TABLE public."Trip" (
   id text PRIMARY KEY,
-  budgetCap double precision,
-  createdAt timestamp(3) NOT NULL DEFAULT now(),
+  "budgetCap" double precision,
+  "createdAt" timestamp(3) NOT NULL DEFAULT now(),
   currency text NOT NULL DEFAULT 'INR',
-  endDate timestamp(3) NOT NULL,
+  "endDate" timestamp(3) NOT NULL,
   "ownerId" text NOT NULL,
-  publicId text,
-  startDate timestamp(3) NOT NULL,
+  "publicId" text,
+  "startDate" timestamp(3) NOT NULL,
   title text NOT NULL,
-  updatedAt timestamp(3) NOT NULL DEFAULT now(),
+  "updatedAt" timestamp(3) NOT NULL DEFAULT now(),
   visibility public."TripVisibility" NOT NULL DEFAULT 'PRIVATE',
   CONSTRAINT "Trip_ownerId_fkey" FOREIGN KEY ("ownerId") REFERENCES public."User"(id) ON DELETE RESTRICT ON UPDATE CASCADE
 );
@@ -62,7 +62,7 @@ CREATE TABLE public."Expense" (
   id text PRIMARY KEY,
   amount double precision NOT NULL,
   category public."ExpenseCategory" NOT NULL,
-  createdAt timestamp(3) NOT NULL DEFAULT now(),
+  "createdAt" timestamp(3) NOT NULL DEFAULT now(),
   currency text NOT NULL,
   notes text,
   "payerId" text NOT NULL,

@@ -59,8 +59,7 @@ export const useNotifications = (userId: string) => {
       .on(
         'postgres_changes',
         { event: 'INSERT', schema: 'public', table: 'notifications', filter: `user_id=eq.${userId}` },
-        (payload) => {
-          console.log('New notification received!', payload);
+        () => {
           // When a new notification comes in, refetch the list
           queryClient.invalidateQueries({ queryKey: ['notifications', userId] });
         }
@@ -260,4 +259,34 @@ export const useAllNotifications = (userId: string) => {
     },
     enabled: !!userId,
   });
+};
+
+
+/**
+ * Single source of truth for how a notification reads and where it links.
+ * Used by both the header bell and the /notifications page.
+ */
+export const describeNotification = (
+  notification: NotificationWithActor
+): { text: string; href: string | null } => {
+  const actorName =
+    notification.actor?.name || notification.actor?.username || "Someone";
+  const tripHref = notification.related_entity_id
+    ? `/my-trips/${notification.related_entity_id}`
+    : null;
+
+  switch (notification.type) {
+    case "FRIEND_ADDED":
+      return { text: `${actorName} sent you a friend request.`, href: "/friends" };
+    case "TRIP_INVITE":
+      return { text: `${actorName} added you to a trip.`, href: tripHref };
+    case "TRIP_JOINED":
+      return { text: `${actorName} joined your trip via invite link.`, href: tripHref };
+    case "PLAN_READY":
+      return { text: "Your AI plan is ready to view.", href: tripHref };
+    case "WELCOME":
+      return { text: "Welcome to NomadX! Create your first trip to get started.", href: "/trip/new" };
+    default:
+      return { text: "You have a new notification.", href: null };
+  }
 };

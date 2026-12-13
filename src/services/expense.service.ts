@@ -38,22 +38,6 @@ export const useTripExpenses = (tripId: string) => {
   });
 };
 
-export const getTripTotalExpenses = async (tripId: string) => {
-  try {
-    const { data, error } = await getTripExpenses(tripId);
-
-    if (error || !data) {
-      return { total: 0, error };
-    }
-
-    const total = data.reduce((sum, expense) => sum + expense.amount, 0);
-    return { total, error: null };
-  } catch (error: any) {
-    console.error('Error in getTripTotalExpenses:', error);
-    return { total: 0, error };
-  }
-};
-
 export const getUserTotalExpenses = async (userId: string) => {
   try {
     const { data, error } = await supabase

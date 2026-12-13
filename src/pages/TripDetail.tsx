@@ -23,7 +23,6 @@ import {
   BedDouble,
   BusFront,
   Share2,
-  Link2,
   Copy,
   Check,
   FileText,
@@ -65,31 +64,22 @@ const TripDetail = () => {
   const navigate = useNavigate();
   const { isLoading: isAuthLoading } = useAuth();
 
-  if (!tripId) {
-    return (
-      <div className="min-h-screen bg-background text-foreground flex items-center justify-center px-4">
-        <p className="text-center text-sm sm:text-base">
-          Error: No Trip ID provided.
-        </p>
-      </div>
-    );
-  }
-
+  // The route always provides :tripId; hooks must run unconditionally.
   const { data: trip, isLoading: isLoadingTrip } =
-    useTrip(tripId) as { data: TripWithOwner | null; isLoading: boolean };
+    useTrip(tripId ?? "") as { data: TripWithOwner | null; isLoading: boolean };
 
   const { data: itinerary, isLoading: isLoadingItinerary } =
-    useTripItinerary(tripId);
+    useTripItinerary(tripId ?? "");
 
-  const { data: pois, isLoading: isLoadingPOIs } = useTripPOIs(tripId);
+  const { data: pois, isLoading: isLoadingPOIs } = useTripPOIs(tripId ?? "");
 
   const { data: members, isLoading: isLoadingMembers } =
-    useTripMembers(tripId);
+    useTripMembers(tripId ?? "");
 
-  const { data: stays, isLoading: isLoadingStays } = useTripStays(tripId);
+  const { data: stays, isLoading: isLoadingStays } = useTripStays(tripId ?? "");
   const { data: transportOptions, isLoading: isLoadingTransport } =
-    useTripTransport(tripId);
-  const { data: cityStops } = useTripCityStops(tripId);
+    useTripTransport(tripId ?? "");
+  const { data: cityStops } = useTripCityStops(tripId ?? "");
 
   // --- Realtime collaboration (phase 6) ---
   const { isLive } = useTripRealtime(tripId);
@@ -109,7 +99,7 @@ const TripDetail = () => {
   const [copied, setCopied] = useState(false);
   const shareMutation = useMutation({
     mutationFn: async (updates: {
-      visibility: string;
+      visibility: "PRIVATE" | "LINK" | "PUBLIC";
       publicId?: string;
     }) => {
       const { error } = await supabase
@@ -137,6 +127,16 @@ const TripDetail = () => {
     isLoadingMembers ||
     isLoadingStays ||
     isLoadingTransport;
+
+  if (!tripId) {
+    return (
+      <div className="min-h-screen bg-background text-foreground flex items-center justify-center px-4">
+        <p className="text-center text-sm sm:text-base">
+          Error: No Trip ID provided.
+        </p>
+      </div>
+    );
+  }
 
   if (isLoading) {
     return (

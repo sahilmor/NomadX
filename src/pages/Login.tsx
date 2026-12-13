@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { safeNextPath, withNext } from "@/lib/redirect";
 import { Mail, KeyRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -18,6 +19,8 @@ const Login = () => {
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
   const { toast } = useToast();
+  const [searchParams] = useSearchParams();
+  const nextPath = safeNextPath(searchParams.get("next"));
 
   // Redirect if already logged in (handles OAuth callback)
   useEffect(() => {
@@ -25,9 +28,9 @@ const Login = () => {
       if (window.location.hash) {
         window.history.replaceState(null, "", window.location.pathname);
       }
-      navigate("/dashboard", { replace: true });
+      navigate(nextPath, { replace: true });
     }
-  }, [user, isLoading, navigate]);
+  }, [user, isLoading, navigate, nextPath]);
 
   // Show loading spinner while checking auth state
   if (isLoading) {
@@ -36,7 +39,7 @@ const Login = () => {
 
   const handleGoogleSignIn = async () => {
     setLoading(true);
-    const { error } = await signInWithGoogle();
+    const { error } = await signInWithGoogle(nextPath);
     if (error) {
       toast({
         title: "Error signing in",
@@ -62,7 +65,7 @@ const Login = () => {
         title: "Success!",
         description: "You've been logged in.",
       });
-      navigate("/dashboard");
+      navigate(nextPath);
     }
     setLoading(false);
   };
@@ -107,7 +110,7 @@ const Login = () => {
                   Password
                 </Label>
                 <Link
-                  to="#"
+                  to="/forgot-password"
                   className="text-xs sm:text-sm font-medium text-blue-600 hover:underline"
                 >
                   Forgot password?
@@ -183,7 +186,7 @@ const Login = () => {
           <p className="mt-6 sm:mt-8 text-center text-sm sm:text-base text-gray-600 dark:text-gray-300">
             Don't have an account?{" "}
             <Link
-              to="/signup"
+              to={withNext("/signup", nextPath)}
               className="font-semibold text-blue-600 hover:underline"
             >
               Sign up

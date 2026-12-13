@@ -1,6 +1,7 @@
 // src/components/trip-details/MembersTab.tsx
 
 import React, { useMemo, useState, useEffect } from "react";
+import InviteLinkCard from "./InviteLinkCard";
 import {
     Card,
     CardHeader,
@@ -10,7 +11,8 @@ import {
 } from "@/components/ui/card";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { Plus, Trash2, Search, UserPlus, UserCheck, Users, Minus } from "lucide-react";
+import { Plus, Trash2, Search, UserPlus, UserCheck, Users, Minus, LogOut } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import { useToast } from "@/components/ui/use-toast";
 import {
     useRemoveTripMember,
@@ -123,6 +125,23 @@ const MembersTab: React.FC<MembersTabProps> = ({
     const setTotalTravelersMutation = useSetTotalTravelers(tripId);
 
     const isOwner = trip.ownerId === user?.id;
+    const navigate = useNavigate();
+
+    const handleLeaveTrip = () => {
+        if (!user || isOwner) return;
+        if (!window.confirm(`Leave "${trip.title}"? You'll need a new invite to rejoin.`)) return;
+        removeMemberMutation.mutate(
+            { tripId, userId: user.id },
+            {
+                onSuccess: () => {
+                    toast({ title: "You left the trip" });
+                    navigate("/my-trips", { replace: true });
+                },
+                onError: (e) =>
+                    toast({ title: "Error", description: e.message, variant: "destructive" }),
+            }
+        );
+    };
     const totalTravelers = trip.totalTravelers ?? 1;
 
     const handleSetTravelers = (next: number) => {
@@ -244,7 +263,7 @@ const MembersTab: React.FC<MembersTabProps> = ({
                 tripId,
                 userId: userIdToInvite,
                 role,
-                status: "ACTIVE",
+                status: "ACCEPTED",
             },
             {
                 onSuccess: () => {
@@ -285,16 +304,38 @@ const MembersTab: React.FC<MembersTabProps> = ({
                             Other members invited to this trip.
                         </CardDescription>
                     </div>
-                    <Button
-                        size="sm"
-                        className="btn-hero w-full md:w-auto"
-                        onClick={() => setIsInviteOpen(true)}
-                    >
-                        <Plus className="w-4 h-4 mr-2" />
-                        Invite
-                    </Button>
+                    {isOwner && (
+                        <Button
+                            size="sm"
+                            className="btn-hero w-full md:w-auto"
+                            onClick={() => setIsInviteOpen(true)}
+                        >
+                            <Plus className="w-4 h-4 mr-2" />
+                            Add a NomadX user
+                        </Button>
+                    )}
                 </CardHeader>
                 <CardContent className="space-y-5">
+                    <InviteLinkCard
+                        tripId={tripId}
+                        tripTitle={trip.title}
+                        inviteCode={trip.inviteCode ?? null}
+                        isOwner={isOwner}
+                    />
+                    {!isOwner && (
+                        <div className="flex justify-end">
+                            <Button
+                                size="sm"
+                                variant="ghost"
+                                className="text-destructive hover:text-destructive"
+                                onClick={handleLeaveTrip}
+                                disabled={removeMemberMutation.isPending}
+                            >
+                                <LogOut className="w-4 h-4 mr-2" />
+                                Leave trip
+                            </Button>
+                        </div>
+                    )}
                     {isOwner && (
                         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-lg bg-muted/30 p-4">
                             <div className="flex items-center space-x-3">

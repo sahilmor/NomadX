@@ -1,48 +1,49 @@
-import { MapPin, DollarSign, Users, Calendar, Compass, Shield } from "lucide-react";
+import { MapPin, DollarSign, Users, Sparkles, BedDouble, Share2 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 
 const FeatureSection = () => {
+  // Only claim what the product actually does today.
   const features = [
     {
-      icon: MapPin,
-      title: "Smart Route Planning",
+      icon: Sparkles,
+      title: "AI Plan in a Minute",
       description:
-        "Drag & drop cities on our interactive map. AI optimizes your route for time and budget.",
+        "Tell us where, when and your budget. Get cities, places, a timed day-by-day plan and realistic Indian fares.",
       gradient: "from-primary to-primary-light",
     },
     {
-      icon: DollarSign,
-      title: "Budget Tracker",
+      icon: BedDouble,
+      title: "Pick Stays & Transport",
       description:
-        "Set daily caps, track expenses in real-time, and split costs with friends effortlessly.",
+        "Compare budget, mid-range and unique stays plus bus, train, cab and rental options. Every pick updates the budget.",
       gradient: "from-coral to-coral-light",
     },
     {
       icon: Users,
-      title: "Group Planning",
+      title: "Plan Together, Live",
       description:
-        "Invite friends, collaborate live, and make decisions together with built-in chat.",
+        "Share one invite link in the group chat. Everyone edits the same plan and sees changes instantly.",
       gradient: "from-mustard to-mustard-light",
     },
     {
-      icon: Calendar,
-      title: "Day-by-Day Itinerary",
+      icon: DollarSign,
+      title: "Split & Settle",
       description:
-        "Organize your trip with timeline views and drag-drop scheduling for perfect days.",
+        "Log who paid, split equally, by percent or custom, and see exactly who owes whom at the end.",
       gradient: "from-primary to-coral",
     },
     {
-      icon: Compass,
-      title: "Local Discoveries",
+      icon: MapPin,
+      title: "Day-by-Day Map",
       description:
-        "Find hidden gems, local favorites, and budget-friendly spots curated by travelers.",
+        "See each day's stops on a map so you're not zig-zagging across the city.",
       gradient: "from-coral to-mustard",
     },
     {
-      icon: Shield,
-      title: "Offline Ready",
+      icon: Share2,
+      title: "Share & Export",
       description:
-        "Download maps and itineraries. Stay connected even without internet access.",
+        "Send a read-only link to family or download a printable PDF itinerary. Costs stay private.",
       gradient: "from-mustard to-primary",
     },
   ];
@@ -100,7 +101,7 @@ const FeatureSection = () => {
           <div className="inline-flex items-center space-x-2 bg-primary/5 rounded-full px-4 sm:px-6 py-2.5 sm:py-3 mb-4 sm:mb-6">
             <div className="w-2 h-2 bg-primary rounded-full animate-pulse" />
             <span className="text-xs sm:text-sm text-primary font-medium">
-              Join thousands of happy travelers
+              Free while in beta
             </span>
           </div>
           <div className="space-y-2 sm:space-y-4">
@@ -108,7 +109,7 @@ const FeatureSection = () => {
               Ready to start your adventure?
             </h3>
             <p className="text-sm sm:text-base text-muted-foreground">
-              Create your first trip in under 5 minutes. No credit card required.
+              Create your first trip in under 5 minutes. No credit card needed.
             </p>
           </div>
         </div>
