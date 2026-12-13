@@ -137,15 +137,20 @@ export const useTripBudget = (
     for (const item of itinerary || []) {
       if (!item.cost || item.cost <= 0) continue;
       if (item.kind === "STAY" || item.kind === "MOVE") continue;
+      // AI estimates are one traveler's price; logged expenses are group totals.
+      const perPerson = item.isPerPerson && travelers > 1;
       items.push({
         key: `itin-${item.id}`,
         date: item.day ? new Date(item.day) : null,
-        title: item.title,
+        title: perPerson ? `${item.title} \u00d7 ${travelers} travelers` : item.title,
         category: normalizeCategory(item.kind),
-        amount: item.cost,
+        amount: perPerson ? item.cost * travelers : item.cost,
         source: "manual",
         raw: item,
         expenseId: anchorByItinId.get(item.id)?.id ?? null,
+        isPerPerson: item.isPerPerson,
+        baseAmount: item.cost,
+        peopleMultiplier: perPerson ? travelers : 1,
       });
     }
 

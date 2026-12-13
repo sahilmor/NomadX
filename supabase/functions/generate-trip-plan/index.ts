@@ -356,6 +356,7 @@ IMPORTANT:
 - Generate AT LEAST 12 POIs total (for a multi-day trip, aim for 5-8 per day) — a plan with only a handful of places is a failure
 - Include a mix of famous AND off-beat locations (at least 30% off-beat/hidden gems)
 - Every day in the itinerary MUST have 4-7 scheduled items with specific times
+- ITINERARY ITEM cost is PER PERSON: what ONE traveler pays for that meal, ticket, entry fee or activity. Never the group total; the app multiplies by the number of travelers. Use 0 for free things.
 - For accommodation: ALWAYS give all three tiers (budget/midrange/unique) per city with REALISTIC prices for that city, real hostels/hotels/homestays where possible. COST BASIS MATTERS: hostel/dorm/guesthouse prices are PER PERSON PER NIGHT (a bed), hotel/homestay/apartment prices are PER ROOM PER NIGHT (a room that fits 2-3 people). The trip has ${planRequest.travelers || 1} traveler(s) — scale sensibly for the group.
 - For transportation: ALWAYS include budget alternates — bike/scooty rentals, local buses, metro, autos — alongside cabs and flights, with realistic per-day or per-ride costs and money-saving tips. COST BASIS: bus/train/flight/metro/ferry prices are PER PERSON; cab/taxi/car prices are PER VEHICLE (total for the group, one cab fits 4).
 - TRANSPORT PRICES MUST BE REALISTIC INDIA FARES, not guesses. Use these anchors: private cab = about ₹12-16 per km TOTAL for the vehicle (a 200 km hill route = ₹3000-4500 one way, a sedan fits 4); shared sumo/jeep on hill routes = ₹500-900 PER PERSON; state/private bus = about ₹1-1.5 per km per person AC, less for non-AC (a 300 km Volvo = ₹700-1200 per person); train Sleeper/3AC by distance (e.g. 250 km = ₹150-600 per person); never quote a cab fare higher than what a whole Volvo bus for the same route would cost per person. Quote the CHEAPEST realistic option set, budget travelers do not take flights for under 500 km routes.
@@ -554,6 +555,7 @@ IMPORTANT:
               startTime: toTimestamp(day.date, item.startTime),
               endTime: toTimestamp(day.date, item.endTime),
               cost: item.cost ?? null,
+              isPerPerson: true, // prompt asks for one traveler's price
               notes: item.notes || null,
               poiId: poiTempIdToDbIdMap.get(item.poiTempId) || null,
             });

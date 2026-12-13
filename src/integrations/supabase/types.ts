@@ -187,6 +187,7 @@ export type Database = {
           day: string
           endTime: string | null
           id: string
+          isPerPerson: boolean
           kind: Database["public"]["Enums"]["ItineraryItemKind"]
           notes: string | null
           poiId: string | null
@@ -199,6 +200,7 @@ export type Database = {
           day: string
           endTime?: string | null
           id: string
+          isPerPerson?: boolean
           kind: Database["public"]["Enums"]["ItineraryItemKind"]
           notes?: string | null
           poiId?: string | null
@@ -211,6 +213,7 @@ export type Database = {
           day?: string
           endTime?: string | null
           id?: string
+          isPerPerson?: boolean
           kind?: Database["public"]["Enums"]["ItineraryItemKind"]
           notes?: string | null
           poiId?: string | null

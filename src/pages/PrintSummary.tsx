@@ -12,18 +12,9 @@ import {
   useTripTransport,
   useTripCityStops,
 } from "@/services/stays-transport.service";
-import { useTripExpenses } from "@/services/expense.service";
+import { useTripBudget } from "@/hooks/useTripBudget";
 import { Button } from "@/components/ui/button";
 import LoadingSpinner from "@/components/LoadingSpinner";
-
-const CATEGORY_LABELS: Record<string, string> = {
-  STAY: "Stay",
-  FOOD: "Food",
-  TRANSPORT: "Transport",
-  ENTERTAINMENT: "Activities",
-  SHOPPING: "Shopping",
-  MISC: "Other",
-};
 
 const PrintSummary = () => {
   const { tripId } = useParams<{ tripId: string }>();
@@ -37,7 +28,8 @@ const PrintSummary = () => {
   const { data: stays } = useTripStays(tripId!);
   const { data: transport } = useTripTransport(tripId!);
   const { data: cityStops } = useTripCityStops(tripId!);
-  const { data: expenses } = useTripExpenses(tripId!);
+  // Same numbers as the trip header and Budget tab.
+  const { budgetData } = useTripBudget(tripId!, trip, itinerary || [], cityStops || []);
 
   const isLoading = t || i1;
 
@@ -82,18 +74,9 @@ const PrintSummary = () => {
   );
   const legOptions = pickedTransport.filter((o: any) => o.scope === "INTERCITY");
 
-  const realExpenses = (expenses || []).filter(
-    (e: any) => e.cost != null && !(e.notes || "").startsWith("Split anchor")
-  );
-  const categoryTotals = new Map<string, number>();
-  let total = 0;
-  realExpenses.forEach((e: any) => {
-    const amt =
-      Number(e.cost) * (e.isPerPerson ? Number(trip.totalTravelers || 1) : 1);
-    const cat = CATEGORY_LABELS[e.category] || "Other";
-    categoryTotals.set(cat, (categoryTotals.get(cat) || 0) + amt);
-    total += amt;
-  });
+  const travelers = Math.max(1, trip.totalTravelers || 1);
+  const total = Math.round(budgetData.totalSpent);
+  const categoryTotals = Object.entries(budgetData.totals).filter(([, amt]) => amt > 0);
 
   return (
     <div className="min-h-screen bg-background">
@@ -215,16 +198,16 @@ const PrintSummary = () => {
         )}
 
         {/* Budget */}
-        {realExpenses.length > 0 && (
+        {total > 0 && (
           <section className="break-inside-avoid">
             <h2 className="text-lg font-bold mb-3">Budget summary</h2>
             <table className="w-full text-sm">
               <tbody>
-                {Array.from(categoryTotals.entries()).map(([cat, amt]) => (
+                {categoryTotals.map(([cat, amt]) => (
                   <tr key={cat} className="border-b border-border/60">
                     <td className="py-1">{cat}</td>
                     <td className="py-1 text-right font-medium">
-                      {trip.currency} {amt.toLocaleString()}
+                      {trip.currency} {Math.round(amt).toLocaleString()}
                     </td>
                   </tr>
                 ))}
@@ -232,6 +215,12 @@ const PrintSummary = () => {
                   <td className="py-1.5 font-bold">Total</td>
                   <td className="py-1.5 text-right font-bold">
                     {trip.currency} {total.toLocaleString()}
+                  </td>
+                </tr>
+                <tr>
+                  <td className="py-1 text-muted-foreground">Per person ({travelers})</td>
+                  <td className="py-1 text-right font-medium">
+                    {trip.currency} {Math.round(total / travelers).toLocaleString()}
                   </td>
                 </tr>
               </tbody>

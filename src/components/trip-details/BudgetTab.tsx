@@ -515,6 +515,7 @@ const BudgetTab: React.FC<BudgetTabProps> = ({
     cityStops
   );
   const updateExpenseMutation = useUpdateExpense(tripId);
+  const updateItineraryBasis = useUpdateItineraryItem(tripId);
   const { data: splitRows } = useTripSplits(tripId);
   const replaceSplitsMutation = useReplaceSplits(tripId);
   const toggleSettledMutation = useToggleSplitSettled(tripId);
@@ -892,7 +893,7 @@ const BudgetTab: React.FC<BudgetTabProps> = ({
                           <span>
                             {item.amount.toFixed(2)} {trip.currency}
                           </span>
-                          {item.source === "pick" && item.expenseId && (trip.totalTravelers || 1) > 1 && (
+                          {(item.source === "pick" ? item.expenseId : item.raw) && (trip.totalTravelers || 1) > 1 && (
                             <Button
                               type="button"
                               variant="ghost"
@@ -902,15 +903,11 @@ const BudgetTab: React.FC<BudgetTabProps> = ({
                                   ? `Per person — total ${item.amount.toFixed(2)} for ${item.peopleMultiplier} travelers. Click if this cost is already for the whole group.`
                                   : `Group total — click if this cost is per person (then it counts as ${(item.baseAmount! * (trip.totalTravelers || 1)).toFixed(2)}).`
                               }
-                              disabled={readOnly || updateExpenseMutation.isPending}
+                              disabled={readOnly || updateExpenseMutation.isPending || updateItineraryBasis.isPending}
                               className="h-5 px-1.5 text-[10px] text-muted-foreground disabled:opacity-100"
-                              onClick={() =>
-                                updateExpenseMutation.mutate(
-                                  {
-                                    id: item.expenseId as string,
-                                    updates: { isPerPerson: !item.isPerPerson },
-                                  },
-                                  {
+                              onClick={() => {
+                                const updates = { isPerPerson: !item.isPerPerson };
+                                const handlers = {
                                     onSuccess: () => {
                                       toast({
                                         title: item.isPerPerson
@@ -924,9 +921,14 @@ const BudgetTab: React.FC<BudgetTabProps> = ({
                                         description: e.message,
                                         variant: "destructive",
                                       }),
-                                  }
-                                )
-                              }
+                                };
+                                // Picks live in Expense; plan estimates and logged costs in ItineraryItem.
+                                if (item.source === "pick") {
+                                  updateExpenseMutation.mutate({ id: item.expenseId as string, updates }, handlers);
+                                } else {
+                                  updateItineraryBasis.mutate({ id: item.raw!.id, updates }, handlers);
+                                }
+                              }}
                             >
                               {item.isPerPerson
                                 ? `per person ×${item.peopleMultiplier}`
