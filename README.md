@@ -1,5 +1,7 @@
 # NomadX
 
+**Live app:** [x-nomad.vercel.app](https://x-nomad.vercel.app)
+
 AI trip planner for budget group trips in India: get a full plan with realistic prices, see the cost per person, plan live with friends, then split and settle on the trip.
 
 **Stack:** React 18 + TypeScript + Vite · Tailwind + shadcn/ui · TanStack Query · Supabase (Postgres, Auth, Realtime, Edge Functions) · Google Gemini · Leaflet · Vercel
