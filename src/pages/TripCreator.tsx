@@ -29,7 +29,7 @@ import {
   generateTripPlan,
   addTripMembers,
 } from "@/services/trip.service";
-import { searchUsersByUsername } from "@/services/user.service";
+import { searchUsersByUsername, getUserProfile } from "@/services/user.service";
 import { useToast } from "@/components/ui/use-toast";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
@@ -38,6 +38,18 @@ import { Skeleton } from "@/components/ui/skeleton";
 import type { Tables } from "@/integrations/supabase/types";
 
 type SearchUser = Pick<Tables<"User">, "id" | "username" | "name" | "image">;
+
+const TRAVEL_STYLES = [
+  "Shoestring",
+  "Comfort",
+  "Adventure",
+  "Trekking",
+  "Spiritual",
+  "Food",
+  "Nature",
+  "Nightlife",
+  "Offbeat",
+];
 
 const TripCreator = () => {
   const { user } = useAuth();
@@ -55,7 +67,11 @@ const TripCreator = () => {
   const [isSearching, setIsSearching] = useState(false);
 
   const [tripData, setTripData] = useState({
-    title: (location.state as any)?.title || "",
+    title: "",
+    // Landing-page search box sends the place the user typed.
+    destinations: ((location.state as any)?.title as string) || "",
+    origin: "",
+    styles: [] as string[],
     startDate: "",
     endDate: "",
     currency: "INR",
@@ -64,6 +80,33 @@ const TripCreator = () => {
     description: "",
     invitedFriends: [] as { id: string; username: string | null }[],
   });
+
+  // Profile gives the AI context: where they start from and what they like.
+  const [interests, setInterests] = useState<string[]>([]);
+  useEffect(() => {
+    if (!user) return;
+    void getUserProfile(user.id).then(({ data }) => {
+      if (!data) return;
+      setInterests(data.interests || []);
+      if (data.homeCity) {
+        setTripData((prev) => (prev.origin ? prev : { ...prev, origin: data.homeCity as string }));
+      }
+    });
+  }, [user]);
+
+  const toggleStyle = (style: string) =>
+    setTripData((prev) => ({
+      ...prev,
+      styles: prev.styles.includes(style)
+        ? prev.styles.filter((s) => s !== style)
+        : [...prev.styles, style],
+    }));
+
+  const destinationList = tripData.destinations
+    .split(",")
+    .map((d) => d.trim())
+    .filter(Boolean);
+  const tripTitle = tripData.title.trim() || (destinationList.length ? `${destinationList.join(" + ")} trip` : "");
 
   useEffect(() => {
     if (!user) return;
@@ -95,7 +138,7 @@ const TripCreator = () => {
   }, [searchQuery, user, tripData.invitedFriends]);
 
   const steps = [
-    { number: 1, title: "Trip Basics", icon: MapPin },
+    { number: 1, title: "Destination", icon: MapPin },
     { number: 2, title: "Dates & Duration", icon: Calendar },
     { number: 3, title: "Travelers", icon: Users },
     { number: 4, title: "Budget", icon: DollarSign },
@@ -110,6 +153,14 @@ const TripCreator = () => {
     !!tripData.startDate && !!tripData.endDate && tripData.endDate < tripData.startDate;
 
   const handleNext = () => {
+    if (currentStep === 1 && !tripTitle) {
+      toast({
+        title: "Where to?",
+        description: "Add at least one destination.",
+        variant: "destructive",
+      });
+      return;
+    }
     if (currentStep === 2 && datesInvalid) {
       toast({
         title: "Check your dates",
@@ -162,7 +213,7 @@ const TripCreator = () => {
       return;
     }
 
-    if (!tripData.title || !tripData.startDate || !tripData.endDate || datesInvalid) {
+    if (!tripTitle || !tripData.startDate || !tripData.endDate || datesInvalid) {
       toast({
         title: "Validation Error",
         description: "Please fill in all required fields",
@@ -177,7 +228,7 @@ const TripCreator = () => {
       const tripInsert = {
         id: tripId,
         ownerId: user.id,
-        title: tripData.title,
+        title: tripTitle,
         startDate: tripData.startDate,
         endDate: tripData.endDate,
         currency: tripData.currency,
@@ -218,7 +269,11 @@ const TripCreator = () => {
         setGeneratingPlan(true);
         try {
           const planResult = await generateTripPlan(tripId, {
-            title: tripData.title,
+            title: tripTitle,
+            origin: tripData.origin.trim() || undefined,
+            destinations: destinationList,
+            styles: tripData.styles,
+            interests,
             startDate: tripData.startDate,
             endDate: tripData.endDate,
             budget: tripData.budget
@@ -286,52 +341,88 @@ const TripCreator = () => {
           <div className="space-y-6">
             <div className="text-center space-y-2">
               <h2 className="text-xl sm:text-2xl font-bold text-foreground">
-                Let's start with the basics
+                Where are you headed?
               </h2>
               <p className="text-sm sm:text-base text-muted-foreground">
-                Give your trip a name that gets you excited!
+                The more the AI knows, the better (and cheaper) the plan.
               </p>
             </div>
             <div className="space-y-4">
               <div>
-                <Label
-                  htmlFor="title"
-                  className="text-sm font-medium"
-                >
-                  Trip Title
+                <Label htmlFor="destinations" className="text-sm font-medium">
+                  Destinations
+                </Label>
+                <Input
+                  id="destinations"
+                  placeholder="e.g., Rishikesh, Kedarnath"
+                  value={tripData.destinations}
+                  onChange={(e) => handleInputChange("destinations", e.target.value)}
+                  className="mt-1"
+                />
+                <p className="text-xs text-muted-foreground mt-1">
+                  One or more places, separated by commas.
+                </p>
+              </div>
+              <div>
+                <Label htmlFor="origin" className="text-sm font-medium">
+                  Starting from
+                </Label>
+                <Input
+                  id="origin"
+                  placeholder="e.g., Delhi"
+                  value={tripData.origin}
+                  onChange={(e) => handleInputChange("origin", e.target.value)}
+                  className="mt-1"
+                />
+                <p className="text-xs text-muted-foreground mt-1">
+                  Used for getting there and back. Set a home city in Settings to fill this in.
+                </p>
+              </div>
+              <div>
+                <Label className="text-sm font-medium">Travel style</Label>
+                <div className="flex flex-wrap gap-2 mt-2">
+                  {TRAVEL_STYLES.map((style) => {
+                    const on = tripData.styles.includes(style);
+                    return (
+                      <Button
+                        key={style}
+                        type="button"
+                        size="sm"
+                        variant={on ? "default" : "outline"}
+                        aria-pressed={on}
+                        onClick={() => toggleStyle(style)}
+                        className="rounded-full"
+                      >
+                        {style}
+                      </Button>
+                    );
+                  })}
+                </div>
+              </div>
+              <div>
+                <Label htmlFor="title" className="text-sm font-medium">
+                  Trip name (optional)
                 </Label>
                 <Input
                   id="title"
-                  placeholder="e.g., Southeast Asia Adventure, European Backpacking..."
+                  placeholder={tripTitle || "e.g., Monsoon Rishikesh run"}
                   value={tripData.title}
-                  onChange={(e) =>
-                    handleInputChange("title", e.target.value)
-                  }
+                  onChange={(e) => handleInputChange("title", e.target.value)}
                   className="mt-1"
                 />
               </div>
               <div>
-                <Label
-                  htmlFor="description"
-                  className="text-sm font-medium"
-                >
-                  Description (Optional)
+                <Label htmlFor="description" className="text-sm font-medium">
+                  Anything else? (optional)
                 </Label>
                 <Textarea
                   id="description"
-                  placeholder="Tell us about your travel style, interests, or any specific requirements..."
+                  placeholder="e.g., first trek for two of us, want one rafting day, vegetarian"
                   value={tripData.description}
-                  onChange={(e) =>
-                    handleInputChange("description", e.target.value)
-                  }
-                  className="mt-1 min-h-[100px]"
-                  rows={4}
+                  onChange={(e) => handleInputChange("description", e.target.value)}
+                  className="mt-1 min-h-[80px]"
+                  rows={3}
                 />
-                <p className="text-xs text-muted-foreground mt-1">
-                  This helps AI create a more personalized plan with
-                  activities, off-beat locations, and recommendations
-                  tailored to your interests.
-                </p>
               </div>
             </div>
           </div>

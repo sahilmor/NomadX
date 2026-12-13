@@ -181,6 +181,15 @@ Create trip (origin → destination, dates, people, budget, style)
 2. Delete the old Gemini keys in Google AI Studio if they still exist.
 3. Fix the Kedarnath trip's dates (it starts after it ends), then apply `016`.
 
+## Status: Phase 2 (core loop)
+
+- **Invite by link** (migration `017`): owner copies or WhatsApps `/join/<code>`, can reset it; joiners become editors and come back to the invite after signing in.
+- **Per-person cost headline** on the trip page, from the same numbers as the Budget tab and the PDF (`useTripBudget`).
+- **Cost basis** (migration `018`): AI food/activity prices are per person and multiplied by headcount; any row can be flipped to "group total".
+- **Structured trip form**: destinations, starting city (from the profile's home city), travel style chips; the profile's interests and all of these go to the AI, cleaned server-side.
+- **Link previews** (migration `019`, `api/og.js`): WhatsApp and other crawlers get the trip's title, dates and route for `/t/` links, and "Join … on NomadX" for invite links.
+- Not done: "make it cheaper" / regenerate one day (moved to Phase 3).
+
 **Known, not fixed yet:** a 400 response on one earlier page load (source not found), and a Radix dialog missing a `DialogTitle` (screen-reader warning).
 
 **Deliberately left for later phases:** Friends page (replace with invite links in Phase 2), the Privacy/Terms links (Phase 3), password reset (Phase 3), merging Profile and Settings, and moving money columns to `numeric`.

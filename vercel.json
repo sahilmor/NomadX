@@ -1,7 +1,17 @@
 {
   "rewrites": [
     {
-      "source": "/(.*)",
+      "source": "/t/:id",
+      "has": [{ "type": "header", "key": "user-agent", "value": "(?i).*(whatsapp|facebookexternalhit|facebot|twitterbot|telegrambot|slackbot|discordbot|linkedinbot|skypeuripreview|googlebot|bingbot).*" }],
+      "destination": "/api/og?kind=t&id=:id"
+    },
+    {
+      "source": "/join/:code",
+      "has": [{ "type": "header", "key": "user-agent", "value": "(?i).*(whatsapp|facebookexternalhit|facebot|twitterbot|telegrambot|slackbot|discordbot|linkedinbot|skypeuripreview|googlebot|bingbot).*" }],
+      "destination": "/api/og?kind=join&id=:code"
+    },
+    {
+      "source": "/((?!api/).*)",
       "destination": "/index.html"
     }
   ]

@@ -42,6 +42,10 @@ export const generateTripPlan = async (
     currency?: string;
     description?: string;
     travelers?: number;
+    origin?: string;
+    destinations?: string[];
+    styles?: string[];
+    interests?: string[];
   }
 ) => {
   try {

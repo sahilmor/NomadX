@@ -30,7 +30,18 @@ interface GeneratePlanRequest {
   currency?: string;
   description?: string;
   travelers?: number;
+  origin?: string;
+  destinations?: string[];
+  styles?: string[];
+  interests?: string[];
 }
+
+// Free text from the browser goes into the prompt: cap sizes, strip newlines
+// so a field can't pose as a new prompt section.
+const clean = (v: unknown, max = 80): string =>
+  typeof v === "string" ? v.replace(/[\r\n]+/g, " ").trim().slice(0, max) : "";
+const cleanList = (v: unknown, maxItems = 8): string[] =>
+  Array.isArray(v) ? v.map((x) => clean(x)).filter(Boolean).slice(0, maxItems) : [];
 
 serve(async (req: {
   headers: { get: (name: string) => string | null };
@@ -132,6 +143,12 @@ serve(async (req: {
       );
     }
 
+    const origin = clean(planRequest.origin);
+    const destinations = cleanList(planRequest.destinations);
+    const styles = cleanList(planRequest.styles);
+    const interests = cleanList(planRequest.interests);
+    const description = clean(planRequest.description, 600);
+
     // Only the trip owner or an EDITOR may generate into a trip: we write with
     // the service-role key below, which bypasses RLS.
     const { data: trip } = await supabase
@@ -194,13 +211,17 @@ serve(async (req: {
     const prompt = `You are an expert travel planner specializing in budget-friendly, off-beat, and authentic travel experiences. Create a comprehensive, detailed travel plan for the following trip:
 
 TRIP DETAILS:
-- Title: ${planRequest.title}
+- Title: ${clean(planRequest.title, 120)}
 - Start Date: ${planRequest.startDate}
 - End Date: ${planRequest.endDate}
 - Duration: ${days} days
 - Budget: ${planRequest.budget ? `${planRequest.budget} ${planRequest.currency || "INR"} (this is the TOTAL budget for the WHOLE group, not per person)` : "Flexible budget"}
-- Number of Travelers: ${planRequest.travelers || 1}${planRequest.travelers > 1 ? ` (per-person budget: about ${Math.round(planRequest.budget / planRequest.travelers)} ${planRequest.currency || "INR"})` : ""}
-- Description: ${planRequest.description || "General travel experience"}
+- Number of Travelers: ${planRequest.travelers || 1}${planRequest.travelers && planRequest.travelers > 1 && planRequest.budget ? ` (per-person budget: about ${Math.round(planRequest.budget / planRequest.travelers)} ${planRequest.currency || "INR"})` : ""}
+- Destinations: ${destinations.length ? destinations.join(", ") : "Infer from the title"}
+- Starting from: ${origin || "Not given; assume the nearest major Indian city to the first destination"}
+- Travel style: ${styles.length ? styles.join(", ") : "Budget backpacking"}
+- Traveler interests: ${interests.length ? interests.join(", ") : "Not given"}
+- Notes from the group: ${description || "None"}
 
 OUTPUT FORMAT - Return ONLY valid JSON (no markdown, no code blocks) with this exact structure:
 
@@ -360,6 +381,8 @@ IMPORTANT:
 - For accommodation: ALWAYS give all three tiers (budget/midrange/unique) per city with REALISTIC prices for that city, real hostels/hotels/homestays where possible. COST BASIS MATTERS: hostel/dorm/guesthouse prices are PER PERSON PER NIGHT (a bed), hotel/homestay/apartment prices are PER ROOM PER NIGHT (a room that fits 2-3 people). The trip has ${planRequest.travelers || 1} traveler(s) — scale sensibly for the group.
 - For transportation: ALWAYS include budget alternates — bike/scooty rentals, local buses, metro, autos — alongside cabs and flights, with realistic per-day or per-ride costs and money-saving tips. COST BASIS: bus/train/flight/metro/ferry prices are PER PERSON; cab/taxi/car prices are PER VEHICLE (total for the group, one cab fits 4).
 - TRANSPORT PRICES MUST BE REALISTIC INDIA FARES, not guesses. Use these anchors: private cab = about ₹12-16 per km TOTAL for the vehicle (a 200 km hill route = ₹3000-4500 one way, a sedan fits 4); shared sumo/jeep on hill routes = ₹500-900 PER PERSON; state/private bus = about ₹1-1.5 per km per person AC, less for non-AC (a 300 km Volvo = ₹700-1200 per person); train Sleeper/3AC by distance (e.g. 250 km = ₹150-600 per person); never quote a cab fare higher than what a whole Volvo bus for the same route would cost per person. Quote the CHEAPEST realistic option set, budget travelers do not take flights for under 500 km routes.
+- ORIGIN: the trip starts and ends at the starting city. Day 1 begins with getting from there to the first destination and the last day ends with getting back; include both legs in transportation.routes.
+- STYLE: let the travel style and interests decide the mix of activities, the stay tier you favour, and the pace.
 - ROUND TRIPS: for every intercity leg the travelers will come back on, ALSO include the reverse route (to→from) with its own options — a hill trip needs the return leg bookable too. Mark directions clearly, e.g. "Rishikesh to Sonprayag" and "Sonprayag to Rishikesh".
 - Bus/train options must include typical DEPARTURE TIMES in duration (e.g. "12h · departs 9:30 PM overnight") and the operator/class in tips, the way RedBus or MakeMyTrip list them.
 - Provide realistic coordinates (lat/lng) for all locations
