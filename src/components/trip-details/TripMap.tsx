@@ -1,3 +1,4 @@
+import "leaflet/dist/leaflet.css";
 import React, { useMemo } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
@@ -8,7 +9,7 @@ import markerShadow from "leaflet/dist/images/marker-shadow.png";
 import { Tables } from "@/integrations/supabase/types";
 
 // --- Leaflet Icon Fix (Global) ---
-// @ts-ignore
+// @ts-expect-error private Leaflet field, removed so bundled marker icons resolve
 delete L.Icon.Default.prototype._getIconUrl;
 L.Icon.Default.mergeOptions({
   iconUrl: markerIcon,

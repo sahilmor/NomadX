@@ -23,7 +23,6 @@ import {
   BedDouble,
   BusFront,
   Share2,
-  Link2,
   Copy,
   Check,
   FileText,
@@ -61,19 +60,10 @@ import StaysTab from "@/components/trip-details/StaysTab";
 import TransportTab from "@/components/trip-details/TransportTab";
 
 const TripDetail = () => {
-  const { tripId } = useParams<{ tripId: string }>();
+  // Route is /my-trips/:tripId, so the param is always present.
+  const { tripId } = useParams() as { tripId: string };
   const navigate = useNavigate();
   const { isLoading: isAuthLoading } = useAuth();
-
-  if (!tripId) {
-    return (
-      <div className="min-h-screen bg-background text-foreground flex items-center justify-center px-4">
-        <p className="text-center text-sm sm:text-base">
-          Error: No Trip ID provided.
-        </p>
-      </div>
-    );
-  }
 
   const { data: trip, isLoading: isLoadingTrip } =
     useTrip(tripId) as { data: TripWithOwner | null; isLoading: boolean };
@@ -109,13 +99,13 @@ const TripDetail = () => {
   const [copied, setCopied] = useState(false);
   const shareMutation = useMutation({
     mutationFn: async (updates: {
-      visibility: string;
+      visibility: "PRIVATE" | "LINK" | "PUBLIC";
       publicId?: string;
     }) => {
       const { error } = await supabase
         .from("Trip")
         .update(updates)
-        .eq("id", tripId!);
+        .eq("id", tripId);
       if (error) throw error;
     },
     onSuccess: () => {

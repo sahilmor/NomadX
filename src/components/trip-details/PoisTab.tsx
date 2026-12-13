@@ -1,3 +1,4 @@
+import "leaflet/dist/leaflet.css";
 // src/components/trip-details/PoisTab.tsx
 
 import { useEffect, useMemo, useState } from "react";
@@ -31,7 +32,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 
 // Leaflet icon config
-// @ts-ignore
+// @ts-expect-error private Leaflet field, removed so bundled marker icons resolve
 delete L.Icon.Default.prototype._getIconUrl;
 L.Icon.Default.mergeOptions({
   iconUrl: markerIcon,

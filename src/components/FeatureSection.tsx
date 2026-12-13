@@ -1,48 +1,50 @@
-import { MapPin, DollarSign, Users, Calendar, Compass, Shield } from "lucide-react";
+import { Sparkles, Wallet, Users, Calendar, BedDouble, Share2 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 
+// Only list features that actually ship. Marketing copy that over-promises
+// (offline maps, chat, drag & drop) costs trust on first use.
 const FeatureSection = () => {
   const features = [
     {
-      icon: MapPin,
-      title: "Smart Route Planning",
+      icon: Sparkles,
+      title: "AI Trip Plans",
       description:
-        "Drag & drop cities on our interactive map. AI optimizes your route for time and budget.",
+        "Tell us your dates, crew size and budget. Get a full plan with realistic Indian bus, train and stay prices in seconds.",
       gradient: "from-primary to-primary-light",
     },
     {
-      icon: DollarSign,
-      title: "Budget Tracker",
+      icon: Wallet,
+      title: "Budget, Split & Settle",
       description:
-        "Set daily caps, track expenses in real-time, and split costs with friends effortlessly.",
+        "See the cost per person before you go, log expenses on the trip, and settle up without the awkward maths.",
       gradient: "from-coral to-coral-light",
     },
     {
       icon: Users,
-      title: "Group Planning",
+      title: "Plan Together, Live",
       description:
-        "Invite friends, collaborate live, and make decisions together with built-in chat.",
+        "Invite your crew as editors or viewers. Every change shows up for everyone in real time.",
       gradient: "from-mustard to-mustard-light",
     },
     {
       icon: Calendar,
       title: "Day-by-Day Itinerary",
       description:
-        "Organize your trip with timeline views and drag-drop scheduling for perfect days.",
+        "A timeline for every day with times, costs and a map of where you're headed.",
       gradient: "from-primary to-coral",
     },
     {
-      icon: Compass,
-      title: "Local Discoveries",
+      icon: BedDouble,
+      title: "Stays & Transport Options",
       description:
-        "Find hidden gems, local favorites, and budget-friendly spots curated by travelers.",
+        "Hostels to homestays, sleeper buses to shared jeeps: compare budget, mid-range and unique picks per city.",
       gradient: "from-coral to-mustard",
     },
     {
-      icon: Shield,
-      title: "Offline Ready",
+      icon: Share2,
+      title: "Share & Export",
       description:
-        "Download maps and itineraries. Stay connected even without internet access.",
+        "Send a read-only trip link to anyone, or export a printable PDF itinerary.",
       gradient: "from-mustard to-primary",
     },
   ];

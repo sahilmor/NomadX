@@ -17,7 +17,6 @@ const Dashboard = () => {
     user?.id || ""
   );
   const [loading, setLoading] = useState(true);
-  const [trips, setTrips] = useState<any[]>([]);
   const [upcomingTrips, setUpcomingTrips] = useState<any[]>([]);
   const [stats, setStats] = useState({
     activeTrips: 0,
@@ -54,7 +53,6 @@ const Dashboard = () => {
         ]);
 
         if (allTripsResult.data) {
-          setTrips(allTripsResult.data);
           setUpcomingTrips(upcomingTripsResult.data || []);
         }
 
@@ -322,7 +320,7 @@ const Dashboard = () => {
             </Card>
           </div>
 
-          {/* Quick Actions + Inspiration */}
+          {/* Quick Actions */}
           <div className="space-y-5 sm:space-y-6">
             <Card className="border-0 bg-card rounded-2xl">
               <CardHeader className="px-4 sm:px-6 pt-4 sm:pt-6 pb-3 sm:pb-4">
@@ -369,26 +367,6 @@ const Dashboard = () => {
                   </Button>
                 </Link>
 
-                <Link to="/inspirations">
-                  <Button
-                    variant="outline"
-                    className="w-full justify-start h-auto p-3 sm:p-4"
-                  >
-                    <div className="flex items-center space-x-3">
-                      <div className="w-9 h-9 sm:w-10 sm:h-10 bg-gradient-to-r from-mustard to-mustard-light rounded-lg flex items-center justify-center">
-                        <MapPin className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
-                      </div>
-                      <div className="text-left">
-                        <div className="font-medium text-sm sm:text-base">
-                          Explore Places
-                        </div>
-                        <div className="text-xs sm:text-sm text-muted-foreground">
-                          Discover amazing destinations
-                        </div>
-                      </div>
-                    </div>
-                  </Button>
-                </Link>
               </CardContent>
             </Card>
 
@@ -402,13 +380,13 @@ const Dashboard = () => {
                     "The best backpacking trips are planned with friends and
                     executed with spontaneity."
                   </p>
-                  <Link to="/inspirations">
+                  <Link to="/trip/new">
                     <Button
                       size="sm"
                       variant="outline"
                       className="bg-white/20 border-white/30 text-white hover:bg-white/30 text-xs sm:text-sm"
                     >
-                      Get Inspired
+                      Start planning
                     </Button>
                   </Link>
                 </div>

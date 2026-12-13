@@ -18,8 +18,8 @@ declare const crypto: {
   randomUUID(): string;
 };
 
-const GEMINI_API_URL =
-  "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent";
+// Override with `supabase secrets set AI_DAILY_LIMIT=10`.
+const AI_DAILY_LIMIT = Number(Deno.env.get("AI_DAILY_LIMIT") ?? 5);
 
 interface GeneratePlanRequest {
   tripId: string;
@@ -131,6 +131,56 @@ serve(async (req: {
         { status: 400, headers: { "Content-Type": "application/json", ...corsHeaders } }
       );
     }
+
+    // Only the trip owner or an EDITOR may generate into a trip: we write with
+    // the service-role key below, which bypasses RLS.
+    const { data: trip } = await supabase
+      .from("Trip")
+      .select("ownerId")
+      .eq("id", planRequest.tripId)
+      .maybeSingle();
+    let canEdit = trip?.ownerId === user.id;
+    if (trip && !canEdit) {
+      const { data: member } = await supabase
+        .from("TripMember")
+        .select("role")
+        .eq("tripId", planRequest.tripId)
+        .eq("userId", user.id)
+        .maybeSingle();
+      canEdit = member?.role === "OWNER" || member?.role === "EDITOR";
+    }
+    if (!canEdit) {
+      return new Response(
+        JSON.stringify({ error: "Trip not found or you cannot edit it" }),
+        { status: 403, headers: { "Content-Type": "application/json", ...corsHeaders } }
+      );
+    }
+
+    // Daily AI quota per user (counts attempts, so failures can't be looped).
+    const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+    const { count: usedToday, error: quotaError } = await supabase
+      .from("AiGeneration")
+      .select("id", { count: "exact", head: true })
+      .eq("userId", user.id)
+      .gte("createdAt", since);
+    if (quotaError) {
+      console.error("Quota check failed:", quotaError);
+      return new Response(
+        JSON.stringify({ error: "Could not check AI quota" }),
+        { status: 500, headers: { "Content-Type": "application/json", ...corsHeaders } }
+      );
+    }
+    if ((usedToday ?? 0) >= AI_DAILY_LIMIT) {
+      return new Response(
+        JSON.stringify({
+          error: `Daily AI plan limit reached (${AI_DAILY_LIMIT}/day). Try again tomorrow.`,
+        }),
+        { status: 429, headers: { "Content-Type": "application/json", ...corsHeaders } }
+      );
+    }
+    await supabase
+      .from("AiGeneration")
+      .insert({ userId: user.id, tripId: planRequest.tripId });
 
     // compute days (inclusive)
     const start = new Date(planRequest.startDate);
@@ -355,8 +405,9 @@ IMPORTANT:
       }
       lastGeminiError = await attempt.text();
       console.error(`Gemini model ${model} failed:`, lastGeminiError);
-      // Only fall through to the next model on transient/server errors
-      if (attempt.status !== 503 && attempt.status !== 429 && attempt.status >= 500) break;
+      // Fall through to the next model on rate limits, server errors, or a
+      // model that isn't available for this key (404). Other 4xx = our bug.
+      if (attempt.status !== 404 && attempt.status !== 429 && attempt.status < 500) break;
     }
 
     if (!geminiResponse) {

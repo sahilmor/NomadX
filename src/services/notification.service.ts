@@ -59,8 +59,7 @@ export const useNotifications = (userId: string) => {
       .on(
         'postgres_changes',
         { event: 'INSERT', schema: 'public', table: 'notifications', filter: `user_id=eq.${userId}` },
-        (payload) => {
-          console.log('New notification received!', payload);
+        () => {
           // When a new notification comes in, refetch the list
           queryClient.invalidateQueries({ queryKey: ['notifications', userId] });
         }

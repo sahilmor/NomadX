@@ -1,27 +1,31 @@
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route, Outlet } from "react-router-dom";
 import Index from "./pages/Index";
-import Dashboard from "./pages/Dashboard";
-import TripCreator from "./pages/TripCreator";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 import NotFound from "./pages/NotFound";
-import Notifications from "./pages/Notifications";
-import PrintSummary from "./pages/PrintSummary";
-import Profile from "./pages/Profile";
-import Settings from "./pages/Settings";
 import ProtectedRoute from "./components/ProtectedRoute";
+import LoadingSpinner from "./components/LoadingSpinner";
 import { AuthProvider } from "@/contexts/AuthContext";
 import Header from "./components/Header"; // Import the Header
-import TripDetail from "./pages/TripDetail";
-import MyTrips from "./pages/MyTrips";
-import Inspirations from "./pages/Inspiration";
-import InspirationDetail from "./pages/InspirationDetail";
-import Friends from "./pages/Friends";
-import PublicTrip from "./pages/PublicTrip";
 import Footer from "./components/Footer";
+
+
+// Route-level code splitting: the landing/login pages ship without Leaflet
+// and the trip screens, which load on demand.
+const Dashboard = lazy(() => import("./pages/Dashboard"));
+const TripCreator = lazy(() => import("./pages/TripCreator"));
+const Notifications = lazy(() => import("./pages/Notifications"));
+const PrintSummary = lazy(() => import("./pages/PrintSummary"));
+const Profile = lazy(() => import("./pages/Profile"));
+const Settings = lazy(() => import("./pages/Settings"));
+const TripDetail = lazy(() => import("./pages/TripDetail"));
+const MyTrips = lazy(() => import("./pages/MyTrips"));
+const Friends = lazy(() => import("./pages/Friends"));
+const PublicTrip = lazy(() => import("./pages/PublicTrip"));
 
 const queryClient = new QueryClient();
 
@@ -30,7 +34,9 @@ const MainLayout = () => (
   <>
     <Header />
     <main className="pt-16"> {/* Padding to avoid content hiding behind fixed header */}
-      <Outlet />
+      <Suspense fallback={<LoadingSpinner text="Loading..." />}>
+        <Outlet />
+      </Suspense>
     </main>
     <Footer />
   </>
@@ -51,8 +57,6 @@ const App = () => (
                 <Route path="/my-trips" element={<MyTrips />} />
                 <Route path="/trip/new" element={<TripCreator />} />
                 <Route path="/profile" element={<Profile />} />
-                <Route path="/inspirations" element={<Inspirations />} />
-                <Route path="/inspirations/:id" element={<InspirationDetail />} />
                 <Route path="/settings" element={<Settings />} />
                 <Route path="/notifications" element={<Notifications />} />
                 <Route path="/my-trips/:tripId/summary" element={<PrintSummary />} />

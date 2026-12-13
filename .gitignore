@@ -79,5 +79,5 @@ temp/
 # ------------------------------
 # Supabase Edge Functions (optional logs)
 # ------------------------------
-supabase/functions/.cachenomadx-stays-transport.zip
+supabase/functions/.cache
 bun.lock

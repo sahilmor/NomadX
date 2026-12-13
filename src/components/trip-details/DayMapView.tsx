@@ -1,3 +1,4 @@
+import "leaflet/dist/leaflet.css";
 // src/components/trip-details/DayMapView.tsx
 // Phase 4: day-by-day map view. One route map per day with numbered stops
 // in plan order, a connecting polyline, and a Google Maps directions link

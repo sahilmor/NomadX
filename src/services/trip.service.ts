@@ -49,7 +49,6 @@ export const generateTripPlan = async (
     const session = await supabase.auth.getSession();
     if (!session) throw new Error("No session");
     const accessToken = session.data.session?.access_token;
-    console.log("TOKEN:", accessToken);
     
     if (!accessToken) {
       throw new Error('No active session');
@@ -57,12 +56,6 @@ export const generateTripPlan = async (
 
     const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || 'https://dyekefcanonoatowbeyl.supabase.co';
     const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || `${supabaseUrl}/functions/v1`;
-    
-    console.log('Calling AI plan generation:', {
-      url: `${apiBaseUrl}/generate-trip-plan`,
-      tripId,
-      tripData
-    });
     
     const response = await fetch(`${apiBaseUrl}/generate-trip-plan`, {
       method: 'POST',
@@ -424,7 +417,7 @@ export const inviteTripMember = async (payload: TripMemberInsert) => {
   const { data, error } = await supabase
     .from("TripMember")
     .insert(payload)
-    .select("*, User(*)")
+    .select("*, User(id, name, image, username)")
     .single();
 
   if (error) {

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { signOut } from "@/services/auth.service";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   Menu,
@@ -8,7 +9,6 @@ import {
   LogOut,
   Settings,
   User as UserIcon,
-  Compass,
   Bell,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -150,14 +150,12 @@ const Header = () => {
   const location = useLocation();
 
   const handleSignOut = async () => {
-    const { supabase } = await import("@/integrations/supabase/client");
-    await supabase.auth.signOut();
+    await signOut();
   };
 
   const navLinks = [
     { name: "Dashboard", href: "/dashboard", icon: Calendar },
     { name: "My Trips", href: "/my-trips", icon: MapPin },
-    { name: "Inspirations", href: "/inspirations", icon: Compass },
     { name: "Friends", href: "/friends", icon: Users },
   ];
 

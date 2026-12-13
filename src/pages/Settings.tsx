@@ -68,7 +68,6 @@ const Settings = () => {
   const { toast } = useToast();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [profile, setProfile] = useState<any>(null);
 
   const {
     register,
@@ -93,7 +92,6 @@ const Settings = () => {
           user.user_metadata?.full_name
         );
         if (result.data) {
-          setProfile(result.data);
           setValue("name", result.data.name || initialName || "");
           setValue("userName", result.data.username || "");
           setValue("email", result.data.email || user.email || "");
@@ -136,7 +134,6 @@ const Settings = () => {
       const dbResult = await updateUserProfile(user.id, {
         name: data.name,
         userName: data.userName,
-        email: data.email,
         homeCity: data.homeCity || null,
         homeCurrency: data.homeCurrency,
         interests: data.interests.length > 0 ? data.interests : null,

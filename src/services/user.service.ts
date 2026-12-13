@@ -1,13 +1,15 @@
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
-import type { Tables, TablesUpdate, TablesInsert } from '@/integrations/supabase/types';
+import type { Tables, TablesInsert } from '@/integrations/supabase/types';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 
 type UserProfile = Tables<'User'>;
-type UserProfileUpdate = TablesUpdate<'User'>;
+
+// Columns clients may read on User (see migration 012). Email is NOT readable
+// from the client: use the auth user's email for the current user instead.
+const PROFILE_COLUMNS = 'id, username, name, image, homeCity, homeCurrency, interests, role';
 type UserProfileInsert = TablesInsert<'User'>;
 type FriendInsert = TablesInsert<'friends'>;
-type Friend = Tables<'friends'>;
 
 export const ensureUserExists = async (details: {
   userId: string;
@@ -16,9 +18,9 @@ export const ensureUserExists = async (details: {
   userName?: string;
 }) => {
   try {
-    const { data: existingUser, error: fetchError } = await supabase
+    const { data: existingUser } = await supabase
       .from('User')
-      .select('*')
+      .select(PROFILE_COLUMNS)
       .eq('id', details.userId)
       .maybeSingle();
 
@@ -30,13 +32,11 @@ export const ensureUserExists = async (details: {
     const displayUserName = details.userName || `User_${details.userId.substring(0, 8)}`;
 
     const newUser: UserProfileInsert = {
+      // email/role are set by the handle_new_user trigger, not the client.
       id: details.userId,
-      email: details.email,
       name: displayName || null,
       username: displayUserName,
       homeCurrency: 'INR',
-      role: 'USER',
-      emailVerified: null,
       homeCity: null,
       image: null,
       interests: null,
@@ -45,7 +45,7 @@ export const ensureUserExists = async (details: {
     const { data, error } = await supabase
       .from('User')
       .insert(newUser)
-      .select()
+      .select(PROFILE_COLUMNS)
       .single();
 
     if (error) {
@@ -64,7 +64,7 @@ export const getUserProfile = async (userId: string) => {
   try {
     const { data, error } = await supabase
       .from('User')
-      .select('*')
+      .select(PROFILE_COLUMNS)
       .eq('id', userId)
       .maybeSingle();
 
@@ -103,6 +103,9 @@ export const updateUserProfile = async (userId: string, updates: any) => {
     // Explicitly map properties to lowercase 'username' 
     // to prevent 'userName' from leaking into the query
     const cleanUpdates: any = { ...updates };
+    // Only profile fields are client-writable (migration 012).
+    delete cleanUpdates.email;
+    delete cleanUpdates.role;
     if (cleanUpdates.userName) {
       cleanUpdates.username = cleanUpdates.userName;
       delete cleanUpdates.userName;
@@ -112,7 +115,7 @@ export const updateUserProfile = async (userId: string, updates: any) => {
       .from('User')
       .update(cleanUpdates)
       .eq('id', userId)
-      .select()
+      .select(PROFILE_COLUMNS)
       .single();
 
     if (error) {
@@ -129,7 +132,7 @@ export const updateUserProfile = async (userId: string, updates: any) => {
 
 export const updateAuthUserMetadata = async (metadata: { full_name?: string; avatar_url?: string; username?: string }) => {
   try {
-    const { data, error } = await supabase.auth.updateUser({
+    const { error } = await supabase.auth.updateUser({
       data: metadata
     });
 
@@ -164,7 +167,7 @@ export const getUserTripsCount = async (userId: string) => {
   }
 };
 
-export const searchUsersByUsername = async (searchText: string, currentUserId: string) => {
+export const searchUsersByUsername = async (searchText: string, _currentUserId?: string) => {
   const cleanSearch = searchText.trim();
   if (!cleanSearch || cleanSearch.length < 2) {
     return { data: [], error: null };
@@ -174,14 +177,9 @@ export const searchUsersByUsername = async (searchText: string, currentUserId: s
   const safe = cleanSearch.replace(/[,()]/g, "");
 
   try {
-    const { data, error } = await supabase
-      .from('User')
-      .select('id, username, name, image')
-      .or(
-        `username.ilike.%${safe}%,name.ilike.%${safe}%,email.ilike.%${safe}%`
-      )
-      .neq('id', currentUserId)
-      .limit(8);
+    // Server-side search (migration 012): matches username/name, or an EXACT
+    // email, and never returns emails. Excludes the caller.
+    const { data, error } = await supabase.rpc('search_users', { q: safe });
 
     if (error) {
       console.error('Error searching users:', error);
