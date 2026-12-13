@@ -50,10 +50,12 @@ const Signup = () => {
     e.preventDefault();
     setLoading(true);
 
-    const { error } = await signUpWithPassword({
+    const { data, error } = await signUpWithPassword({
       email,
       password,
       options: {
+        // Confirmation link lands back on this deployment, not the Site URL.
+        emailRedirectTo: `${window.location.origin}/dashboard`,
         data: {
           full_name: username,
           username: username,
@@ -69,6 +71,10 @@ const Signup = () => {
           "This username is already taken. Please try another one.";
       } else if (error.message.includes("users_email_key")) {
         description = "This email is already associated with an account.";
+      } else if (error.code === "over_email_send_rate_limit") {
+        description = "Too many sign-ups right now. Please try again in a few minutes.";
+      } else if (error.code === "email_address_invalid") {
+        description = "We couldn't send a verification email to this address. Check it, or sign up with Google.";
       }
 
       toast({
@@ -76,12 +82,21 @@ const Signup = () => {
         description,
         variant: "destructive",
       });
+    } else if (data.user && data.user.identities?.length === 0) {
+      // Supabase answers a repeat sign-up with a fake success and sends nothing.
+      toast({
+        title: "Account already exists",
+        description: "This email is already registered. Log in instead.",
+        variant: "destructive",
+      });
+    } else if (data.session) {
+      // Email confirmation is off: the user is signed in already.
+      navigate("/dashboard");
     } else {
       toast({
-        title: "Success!",
-        description: "Account created. Please check your email to verify.",
+        title: "Check your email",
+        description: `We sent a verification link to ${email}. Open it to finish signing up.`,
       });
-      navigate("/dashboard");
     }
     setLoading(false);
   };
