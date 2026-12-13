@@ -54,7 +54,7 @@ export const generateTripPlan = async (
       throw new Error('No active session');
     }
 
-    const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || 'https://dyekefcanonoatowbeyl.supabase.co';
+    const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
     const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || `${supabaseUrl}/functions/v1`;
     
     const response = await fetch(`${apiBaseUrl}/generate-trip-plan`, {

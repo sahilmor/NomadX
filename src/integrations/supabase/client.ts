@@ -2,21 +2,14 @@
 import { createClient } from '@supabase/supabase-js';
 import type { Database } from './types';
 
-// Get environment variables (must be prefixed with VITE_ for Vite to expose them)
-const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || 'https://dyekefcanonoatowbeyl.supabase.co';
-const SUPABASE_PUBLISHABLE_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
+// Set in .env locally and in Vercel project settings (see .env.example).
+const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
+const SUPABASE_PUBLISHABLE_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
-// Validate environment variables
-if (!SUPABASE_PUBLISHABLE_KEY) {
-  const errorMsg = 'Missing VITE_SUPABASE_ANON_KEY environment variable.\n' +
-    'Please create a .env file in the root directory with:\n' +
-    'VITE_SUPABASE_URL=https://dyekefcanonoatowbeyl.supabase.co\n' +
-    'VITE_SUPABASE_ANON_KEY=your-anon-key-here\n\n' +
-    'Get your keys from: https://app.supabase.com/project/dyekefcanonoatowbeyl/settings/api\n' +
-    'NOTE: The .env file should NOT use JavaScript syntax (no const, no quotes, no semicolons).\n' +
-    'It should be: VITE_SUPABASE_ANON_KEY=eyJhbGci... (not: const SUPABASE_PUBLISHABLE_KEY = "...")';
-  console.error(errorMsg);
-  throw new Error('Invalid Supabase configuration. Check console for details.');
+if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) {
+  throw new Error(
+    'Missing VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY. Copy .env.example to .env and fill them in.'
+  );
 }
 
 // Import the supabase client like this:
