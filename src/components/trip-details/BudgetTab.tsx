@@ -72,7 +72,7 @@ import {
 } from "@/components/ui/alert-dialog";
 
 type ItineraryItem = Tables<"ItineraryItem">;
-type TripWithOwner = Tables<"Trip"> & { Owner?: any }; // or import your exact type
+import type { TripWithOwner } from "@/services/trip.service";
 
 // -------------------- ROW ACTIONS (EDIT + DELETE) --------------------
 
@@ -554,7 +554,7 @@ const BudgetTab: React.FC<BudgetTabProps> = ({
       list.push({ id, label: name || username || "Member", image: image ?? null });
     };
     (members || []).forEach((m) => push(m.userId, m.User?.name, m.User?.username, m.User?.image));
-    push(trip.ownerId, trip.Owner?.name, trip.Owner?.username, trip.Owner?.image);
+    push(trip.ownerId, trip.User?.name, trip.User?.username, trip.User?.image);
     return list;
   }, [members, trip]);
 
