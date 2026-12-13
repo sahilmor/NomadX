@@ -24,12 +24,14 @@ interface ItineraryTabProps {
   tripId: string;
   itinerary: ItineraryItem[];
   pois: Tables<"Poi">[];
+  readOnly?: boolean;
 }
 
 const ItineraryTab: React.FC<ItineraryTabProps> = ({
   tripId,
   itinerary,
   pois,
+  readOnly = false,
 }) => {
   const { toast } = useToast();
   const deleteItineraryMutation = useDeleteItineraryItem(tripId);
@@ -99,14 +101,16 @@ const ItineraryTab: React.FC<ItineraryTabProps> = ({
                 Map
               </Button>
             </div>
-            <Button
-              size="sm"
-              className="btn-hero w-full md:w-auto"
-              onClick={() => handleOpenItineraryModal()}
-            >
-              <Plus className="w-4 h-4 mr-2" />
-              Add Item
-            </Button>
+            {!readOnly && (
+              <Button
+                size="sm"
+                className="btn-hero w-full md:w-auto"
+                onClick={() => handleOpenItineraryModal()}
+              >
+                <Plus className="w-4 h-4 mr-2" />
+                Add Item
+              </Button>
+            )}
           </div>
         </CardHeader>
 
@@ -151,6 +155,7 @@ const ItineraryTab: React.FC<ItineraryTabProps> = ({
                   </div>
 
                   {/* Action buttons */}
+                  {!readOnly && (
                   <div className="flex space-x-2 justify-start mt-2 sm:mt-0
                                   opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
                     <Button
@@ -171,6 +176,7 @@ const ItineraryTab: React.FC<ItineraryTabProps> = ({
                       <Trash2 className="w-4 h-4 text-destructive" />
                     </Button>
                   </div>
+                  )}
                 </div>
               </div>
             ))

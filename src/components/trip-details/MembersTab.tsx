@@ -285,14 +285,17 @@ const MembersTab: React.FC<MembersTabProps> = ({
                             Other members invited to this trip.
                         </CardDescription>
                     </div>
-                    <Button
-                        size="sm"
-                        className="btn-hero w-full md:w-auto"
-                        onClick={() => setIsInviteOpen(true)}
-                    >
-                        <Plus className="w-4 h-4 mr-2" />
-                        Invite
-                    </Button>
+                    {/* Only the owner can add members (migration 014). */}
+                    {isOwner && (
+                        <Button
+                            size="sm"
+                            className="btn-hero w-full md:w-auto"
+                            onClick={() => setIsInviteOpen(true)}
+                        >
+                            <Plus className="w-4 h-4 mr-2" />
+                            Invite
+                        </Button>
+                    )}
                 </CardHeader>
                 <CardContent className="space-y-5">
                     {isOwner && (
@@ -365,7 +368,8 @@ const MembersTab: React.FC<MembersTabProps> = ({
                                             </div>
                                         </div>
                                         <div>
-                                            {member.role !== "OWNER" && (
+                                            {/* Owner removes anyone; a member can remove (leave) themselves. */}
+                                            {member.role !== "OWNER" && (isOwner || member.userId === user?.id) && (
                                                 <div className="flex justify-end">
                                                     <Button
                                                         variant="ghost"

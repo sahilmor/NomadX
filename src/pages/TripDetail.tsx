@@ -63,7 +63,7 @@ const TripDetail = () => {
   // Route is /my-trips/:tripId, so the param is always present.
   const { tripId } = useParams() as { tripId: string };
   const navigate = useNavigate();
-  const { isLoading: isAuthLoading } = useAuth();
+  const { user, isLoading: isAuthLoading } = useAuth();
 
   const { data: trip, isLoading: isLoadingTrip } =
     useTrip(tripId) as { data: TripWithOwner | null; isLoading: boolean };
@@ -114,6 +114,14 @@ const TripDetail = () => {
       queryClient.invalidateQueries({ queryKey: ["upcomingTrips"] });
     },
   });
+  // Mirrors the database rules (migration 014): owner and EDITORs change the
+  // trip; VIEWERs ("Can view only") see everything but edit nothing.
+  const myRole =
+    trip?.ownerId === user?.id
+      ? "OWNER"
+      : (members as TripMemberWithUser[] | undefined)?.find((m) => m.userId === user?.id)?.role;
+  const readOnly = myRole !== "OWNER" && myRole !== "EDITOR";
+
   const linkEnabled = trip?.visibility === "LINK" || trip?.visibility === "PUBLIC";
   const shareLink = trip?.publicId
     ? `${window.location.origin}/t/${trip.publicId}`
@@ -185,18 +193,20 @@ const TripDetail = () => {
                 </div>
               </div>
             </div>
-            <Button
-              variant="outline"
-              size="sm"
-              className="self-start md:self-auto"
-              onClick={() => setShareOpen(true)}
-            >
-              <Share2 className="w-4 h-4 mr-2" />
-              Share
-              {linkEnabled && (
-                <span className="ml-1.5 w-1.5 h-1.5 rounded-full bg-success inline-block" />
-              )}
-            </Button>
+            {!readOnly && (
+              <Button
+                variant="outline"
+                size="sm"
+                className="self-start md:self-auto"
+                onClick={() => setShareOpen(true)}
+              >
+                <Share2 className="w-4 h-4 mr-2" />
+                Share
+                {linkEnabled && (
+                  <span className="ml-1.5 w-1.5 h-1.5 rounded-full bg-success inline-block" />
+                )}
+              </Button>
+            )}
             {isLive && (
               <span
                 className="hidden md:inline-flex items-center self-center gap-1.5 text-xs text-muted-foreground flex-shrink-0"
@@ -371,12 +381,13 @@ const TripDetail = () => {
               tripId={tripId}
               itinerary={itinerary || []}
               pois={pois || []}
+              readOnly={readOnly}
             />
           </TabsContent>
 
           {/* POIS TAB */}
           <TabsContent value="pois" className="mt-0">
-            <PoisTab tripId={tripId} pois={pois || []} />
+            <PoisTab tripId={tripId} pois={pois || []} readOnly={readOnly} />
           </TabsContent>
 
           {/* STAYS TAB */}
@@ -388,6 +399,7 @@ const TripDetail = () => {
               travelers={trip?.totalTravelers || 1}
               onSetNights={(stay, n) => setStayNights.mutate({ stay, nights: n })}
               isSetting={setStayNights.isPending}
+              readOnly={readOnly}
             />
           </TabsContent>
 
@@ -399,6 +411,7 @@ const TripDetail = () => {
               travelers={trip?.totalTravelers || 1}
               onToggle={(opt, picked) => toggleTransport.mutate({ option: opt, picked })}
               isToggling={toggleTransport.isPending}
+              readOnly={readOnly}
             />
           </TabsContent>
 
@@ -411,6 +424,7 @@ const TripDetail = () => {
               cityStops={cityStops || []}
               members={(members || []) as TripMemberWithUser[]}
               isLoadingItinerary={isLoadingItinerary}
+              readOnly={readOnly}
             />
           </TabsContent>
 

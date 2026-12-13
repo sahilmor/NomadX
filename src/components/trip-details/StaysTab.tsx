@@ -28,6 +28,7 @@ interface StaysTabProps {
   travelers?: number;
   onSetNights: (stay: Stay, nights: number) => void;
   isSetting: boolean;
+  readOnly?: boolean;
 }
 
 const tierConfig: Record<string, { label: string; className: string }> = {
@@ -36,7 +37,7 @@ const tierConfig: Record<string, { label: string; className: string }> = {
   UNIQUE: { label: "Unique stay", className: "bg-purple-500/15 text-purple-600 dark:text-purple-400" },
 };
 
-const StaysTab = ({ stays, cityStops, tripNights, travelers = 1, onSetNights, isSetting }: StaysTabProps) => {
+const StaysTab = ({ stays, cityStops, tripNights, travelers = 1, onSetNights, isSetting, readOnly = false }: StaysTabProps) => {
   // nights available per city, from the CityStop dates (fall back to trip nights)
   const cityNights = useMemo(() => {
     const map: Record<string, number> = {};
@@ -193,6 +194,7 @@ const StaysTab = ({ stays, cityStops, tripNights, travelers = 1, onSetNights, is
                       </div>
 
                       <div className="flex items-center justify-between rounded-md border p-1">
+                        {!readOnly && (
                         <Button
                           size="icon"
                           variant="ghost"
@@ -202,9 +204,11 @@ const StaysTab = ({ stays, cityStops, tripNights, travelers = 1, onSetNights, is
                         >
                           <Minus className="w-3.5 h-3.5" />
                         </Button>
+                        )}
                         <span className="text-xs text-muted-foreground">
                           {picked ? `${stay.nights} night${stay.nights > 1 ? "s" : ""}` : "not picked"}
                         </span>
+                        {!readOnly && (
                         <Button
                           size="icon"
                           variant="ghost"
@@ -214,6 +218,7 @@ const StaysTab = ({ stays, cityStops, tripNights, travelers = 1, onSetNights, is
                         >
                           <Plus className="w-3.5 h-3.5" />
                         </Button>
+                        )}
                       </div>
                     </CardContent>
                   </Card>

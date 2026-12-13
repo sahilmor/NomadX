@@ -28,6 +28,7 @@ interface TransportTabProps {
   travelers?: number;
   onToggle: (option: TransportOption, picked: boolean) => void;
   isToggling: boolean;
+  readOnly?: boolean;
 }
 
 const modeIcons: Record<string, typeof BusFront> = {
@@ -51,7 +52,7 @@ const modeLabels: Record<string, string> = {
   AUTO_RICKSHAW: "Auto rickshaw",
 };
 
-const TransportTab = ({ options, cityStops = [], travelers = 1, onToggle, isToggling }: TransportTabProps) => {
+const TransportTab = ({ options, cityStops = [], travelers = 1, onToggle, isToggling, readOnly = false }: TransportTabProps) => {
   // Which city comes first on the trip — used to label legs outbound vs return.
   const cityOrder = useMemo(() => {
     const m = new Map<string, number>();
@@ -156,14 +157,18 @@ const TransportTab = ({ options, cityStops = [], travelers = 1, onToggle, isTogg
                 <span className="text-xs text-muted-foreground">&bull; {opt.duration}</span>
               )}
             </div>
-            <Button
-              size="sm"
-              variant={opt.selected ? "outline" : "default"}
-              disabled={isToggling}
-              onClick={() => onToggle(opt, !opt.selected)}
-            >
-              {opt.selected ? "Unpick" : "Pick"}
-            </Button>
+            {readOnly ? (
+              opt.selected && <span className="text-xs font-medium text-primary">Picked</span>
+            ) : (
+              <Button
+                size="sm"
+                variant={opt.selected ? "outline" : "default"}
+                disabled={isToggling}
+                onClick={() => onToggle(opt, !opt.selected)}
+              >
+                {opt.selected ? "Unpick" : "Pick"}
+              </Button>
+            )}
           </div>
 
           {opt.tips && (

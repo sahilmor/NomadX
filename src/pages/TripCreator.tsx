@@ -105,7 +105,19 @@ const TripCreator = () => {
     { value: "INR", label: "INR - Indian Currency (Rupees)" },
   ];
 
+  // ISO yyyy-mm-dd strings compare correctly as text.
+  const datesInvalid =
+    !!tripData.startDate && !!tripData.endDate && tripData.endDate < tripData.startDate;
+
   const handleNext = () => {
+    if (currentStep === 2 && datesInvalid) {
+      toast({
+        title: "Check your dates",
+        description: "Return date can't be before the departure date.",
+        variant: "destructive",
+      });
+      return;
+    }
     if (currentStep < 4) setCurrentStep((prev) => prev + 1);
   };
 
@@ -150,7 +162,7 @@ const TripCreator = () => {
       return;
     }
 
-    if (!tripData.title || !tripData.startDate || !tripData.endDate) {
+    if (!tripData.title || !tripData.startDate || !tripData.endDate || datesInvalid) {
       toast({
         title: "Validation Error",
         description: "Please fill in all required fields",
@@ -364,6 +376,7 @@ const TripCreator = () => {
                 <Input
                   id="endDate"
                   type="date"
+                  min={tripData.startDate || undefined}
                   value={tripData.endDate}
                   onChange={(e) =>
                     handleInputChange("endDate", e.target.value)

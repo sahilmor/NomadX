@@ -20,8 +20,8 @@ export type TripMemberWithUser = TripMember & {
 const calculateDays = (startDate: string, endDate: string): number => {
   const start = new Date(startDate);
   const end = new Date(endDate);
-  const diffTime = Math.abs(end.getTime() - start.getTime());
-  return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+  // Inclusive, matching the trip page: Jan 20 -> Jan 21 is 2 days.
+  return Math.max(1, Math.round((end.getTime() - start.getTime()) / 86400000) + 1);
 };
 
 const formatDate = (dateString: string): string => {

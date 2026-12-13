@@ -18,9 +18,15 @@ const Dashboard = () => {
   );
   const [loading, setLoading] = useState(true);
   const [upcomingTrips, setUpcomingTrips] = useState<any[]>([]);
-  const [stats, setStats] = useState({
+  const [stats, setStats] = useState<{
+    activeTrips: number;
+    totalSaved: number;
+    currency: string | null;
+    countriesPlanned: number;
+  }>({
     activeTrips: 0,
     totalSaved: 0,
+    currency: "INR",
     countriesPlanned: 0,
   });
   const [userName, setUserName] = useState("");
@@ -67,9 +73,12 @@ const Dashboard = () => {
         );
         const totalSaved = Math.max(0, totalBudget - totalExpenses);
 
+        // Budgets in different currencies can't be summed into one number.
+        const currencies = Array.from(new Set(allTrips.map((t) => t.currency || "INR")));
         setStats({
           activeTrips,
           totalSaved,
+          currency: currencies.length > 1 ? null : currencies[0] || "INR",
           countriesPlanned: activeTrips,
         });
       } catch (error) {
@@ -106,8 +115,10 @@ const Dashboard = () => {
       gradient: "from-primary to-primary-light",
     },
     {
-      title: "Total Spent",
-      value: `$${stats.totalSaved.toLocaleString()}`,
+      title: "Budget Left",
+      value: stats.currency
+        ? `${stats.currency} ${stats.totalSaved.toLocaleString()}`
+        : "Mixed currencies",
       change: "",
       icon: DollarSign,
       gradient: "from-coral to-coral-light",

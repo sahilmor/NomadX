@@ -423,9 +423,10 @@ const PoiDialog: React.FC<PoiDialogProps> = ({
 interface PoisTabProps {
   tripId: string;
   pois: Poi[];
+  readOnly?: boolean;
 }
 
-const PoisTab: React.FC<PoisTabProps> = ({ tripId, pois }) => {
+const PoisTab: React.FC<PoisTabProps> = ({ tripId, pois, readOnly = false }) => {
   const [isPoiDialogOpen, setIsPoiDialogOpen] = useState(false);
   const [draftLocation, setDraftLocation] = useState<{ lat: number; lng: number } | null>(null);
 
@@ -436,16 +437,19 @@ const PoisTab: React.FC<PoisTabProps> = ({ tripId, pois }) => {
 
   return (
     <div className="space-y-6">
-      <TripMap pois={pois} onMapClick={handleMapClick} />
+      <TripMap pois={pois} onMapClick={readOnly ? undefined : handleMapClick} />
 
       <Card className="border-0 bg-card">
         <CardHeader className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div>
             <CardTitle>Points of Interest</CardTitle>
             <CardDescription>
-              Click on the map to add a POI, or use the button.
+              {readOnly
+                ? "Places on this trip. You have view-only access."
+                : "Click on the map to add a POI, or use the button."}
             </CardDescription>
           </div>
+          {!readOnly && (
           <Button
             size="sm"
             className="btn-hero w-full md:w-auto"
@@ -457,6 +461,7 @@ const PoisTab: React.FC<PoisTabProps> = ({ tripId, pois }) => {
             <Plus className="w-4 h-4 mr-2" />
             Add POI
           </Button>
+          )}
         </CardHeader>
         <CardContent className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {pois && pois.length > 0 ? (
@@ -467,7 +472,7 @@ const PoisTab: React.FC<PoisTabProps> = ({ tripId, pois }) => {
                     <Landmark className="w-5 h-5 text-primary" />
                     <span className="text-sm md:text-md lg:text-lg">{poi.name}</span>
                   </CardTitle>
-                  <PoiCardActions poi={poi} tripId={tripId} />
+                  {!readOnly && <PoiCardActions poi={poi} tripId={tripId} />}
                 </CardHeader>
                 <CardContent>
                   {poi.tags && poi.tags.length > 0 ? (

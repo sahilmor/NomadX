@@ -2,7 +2,7 @@
 
 _Audit date: 2026-12-13 · commit `374f6e5`_
 
-> **Status (2026-12-13): Phase 0 and Phase 1 are done in code.** C2, C3, C4 and C6 are fixed. Migrations 011–013 and the redeployed edge function still need applying; see "Status" at the bottom. C1 (rotate the key) and C5 (`supabase db pull`) are on you.
+> **Status (2026-12-13): Phases 0 and 1 are done and live.** C1–C6 are resolved. Migrations 011–015 are applied, the edge function and frontend are deployed, and the live site was checked end to end. See "Status" at the bottom.
 
 **Verdict:** NomadX has a lot of features (AI plans, stays/transport, budget, split & settle, sharing, realtime, PDF) but it isn't a product yet. Security has holes, the core input is vague, the growth loop doesn't work, there's no way to make money, and nothing measures usage. Fix the foundation, narrow the scope, then build the loop.
 
@@ -63,7 +63,7 @@ _Audit date: 2026-12-13 · commit `374f6e5`_
 | **CI/CD** | No pipeline. Add typecheck, lint and build on every PR, plus Vercel preview deploys. |
 | **Monetization** | A `Subscription` table and enum exist, but nothing uses them. |
 | **Share previews** | `/t/:publicId` renders client-side, so WhatsApp and Instagram previews show generic text. Add a Vercel edge function or OG-image route for per-trip previews. That's your viral surface. |
-| **Booking links** | Stays and transport are text only. Add "Book on RedBus / IRCTC / Hostelworld / Booking" deep links. |
+| **Affiliate booking links** | Stays and transport already link out (Google Maps, MakeMyTrip, RedBus, "Book"). Next: swap them for affiliate links so they earn. |
 | **Onboarding** | New users land on an empty dashboard. Add a one-screen "where to next?" prompt that leads straight into trip creation. |
 
 ---
@@ -164,10 +164,23 @@ Create trip (origin → destination, dates, people, budget, style)
 - Inspiration pages removed. Landing copy now lists only shipped features; the made-up stats ("50k+ travelers", "$2M+ saved"), the dead "Join Community" button, and the dead social/resource links are gone. `og:image` fixed.
 - Routes are lazy-loaded and Leaflet CSS loads only with maps. The main bundle went from 294 KB to 171 KB gzipped.
 
+**Done live (after the code changes)**
+- C1: Gemini key rotated; the deployed secret no longer matches either leaked key.
+- C5: live rules inspected. RLS was **off** on 12 tables and `anon` had full access. Migration `014_rls_lockdown.sql` turns RLS on everywhere, adds a `trip_role()` helper, and gives owners / editors / viewers / members the right access. `015` hardens the `handle_new_user` trigger.
+- Migrations 011–015 applied; `generate-trip-plan` deployed; frontend deployed by Vercel from `main`.
+- Live check (signed in as an invited member): trip pages, AI plan generation, adding an expense, the share link and public page, deleting a trip, Friends, Notifications, Profile and Settings all work.
+
+**Fixed after the live check**
+- Viewers ("Can view only") no longer see edit controls in any tab; Invite shows only to the owner; a member can remove only themselves. This mirrors the database rules.
+- The trip form refuses a return date before the departure date. Migration `016_trip_date_check.sql` adds the same rule in the database.
+- "1 day" vs "2 days": trip lists now count days inclusively, like the trip page.
+- Dashboard "Total Spent" showed `$` and was really budget minus spending. It is now "Budget Left" in the trips' currency.
+
 **Still needs you**
-1. **Rotate the Gemini key** (C1), then `supabase secrets set GEMINI_API_KEY=...`.
-2. **`supabase db pull`** to capture the live RLS policies (C5). Review them before applying 011–013.
-3. Apply the migrations (`supabase db push`) and **deploy both changes together**: the new frontend calls `search_users`, which only exists after migration 012.
-4. `supabase functions deploy generate-trip-plan`.
+1. Supabase Dashboard → Authentication → turn on leaked-password protection.
+2. Delete the old Gemini keys in Google AI Studio if they still exist.
+3. Fix the Kedarnath trip's dates (it starts after it ends), then apply `016`.
+
+**Known, not fixed yet:** a 400 response on one earlier page load (source not found), and a Radix dialog missing a `DialogTitle` (screen-reader warning).
 
 **Deliberately left for later phases:** Friends page (replace with invite links in Phase 2), the Privacy/Terms links (Phase 3), password reset (Phase 3), merging Profile and Settings, and moving money columns to `numeric`.

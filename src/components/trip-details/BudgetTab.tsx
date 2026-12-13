@@ -476,6 +476,7 @@ interface BudgetTabProps {
   cityStops: CityStopInfo[];
   members: TripMemberWithUser[];
   isLoadingItinerary: boolean;
+  readOnly?: boolean;
 }
 
 // One canonical category model shared by the summary cards and the log badges.
@@ -535,6 +536,7 @@ const BudgetTab: React.FC<BudgetTabProps> = ({
   cityStops,
   members,
   isLoadingItinerary,
+  readOnly = false,
 }) => {
   const { user } = useAuth();
   const { toast } = useToast();
@@ -975,14 +977,16 @@ const BudgetTab: React.FC<BudgetTabProps> = ({
       <Card className="border-0 bg-card">
         <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <CardTitle className="text-lg sm:text-xl">Expense Log</CardTitle>
-          <Button
-            size="sm"
-            className="btn-coral self-start sm:self-auto"
-            onClick={handleOpenCreateExpense}
-          >
-            <Plus className="w-4 h-4 mr-2" />
-            Add Expense
-          </Button>
+          {!readOnly && (
+            <Button
+              size="sm"
+              className="btn-coral self-start sm:self-auto"
+              onClick={handleOpenCreateExpense}
+            >
+              <Plus className="w-4 h-4 mr-2" />
+              Add Expense
+            </Button>
+          )}
         </CardHeader>
         <CardContent>
           {budgetData.items.length > 0 ? (
@@ -1041,8 +1045,8 @@ const BudgetTab: React.FC<BudgetTabProps> = ({
                                   ? `Per person — total ${item.amount.toFixed(2)} for ${item.peopleMultiplier} travelers. Click if this cost is already for the whole group.`
                                   : `Group total — click if this cost is per person (then it counts as ${(item.baseAmount! * (trip.totalTravelers || 1)).toFixed(2)}).`
                               }
-                              disabled={updateExpenseMutation.isPending}
-                              className="h-5 px-1.5 text-[10px] text-muted-foreground"
+                              disabled={readOnly || updateExpenseMutation.isPending}
+                              className="h-5 px-1.5 text-[10px] text-muted-foreground disabled:opacity-100"
                               onClick={() =>
                                 updateExpenseMutation.mutate(
                                   {
@@ -1075,6 +1079,11 @@ const BudgetTab: React.FC<BudgetTabProps> = ({
                         </div>
                       </TableCell>
                       <TableCell className="text-center">
+                        {readOnly ? (
+                          <span className="text-xs text-muted-foreground">
+                            {(item.expenseId && splitsByExpense.get(item.expenseId)?.length) || "-"}
+                          </span>
+                        ) : (
                         <Button
                           type="button"
                           variant={
@@ -1093,9 +1102,10 @@ const BudgetTab: React.FC<BudgetTabProps> = ({
                             ? splitsByExpense.get(item.expenseId)?.length || ""
                             : "split"}
                         </Button>
+                        )}
                       </TableCell>
                       <TableCell className="text-right">
-                        {item.source === "manual" && item.raw ? (
+                        {readOnly ? null : item.source === "manual" && item.raw ? (
                           <ExpenseRowActions
                             expense={item.raw}
                             tripId={tripId}
