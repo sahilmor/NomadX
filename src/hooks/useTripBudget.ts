@@ -4,6 +4,7 @@ import { useTripExpenses } from "@/services/expense.service";
 import {
   useTripTransport,
   type TransportOption,
+  type Stay,
   type CityStopInfo,
 } from "@/services/stays-transport.service";
 import type { Tables } from "@/integrations/supabase/types";
@@ -178,4 +179,43 @@ export const useTripBudget = (
   }, [expenseRows, itinerary, trip, cityNightsByName, optionById]);
 
   return { budgetData, expenseRows, isLoadingExpenses };
+};
+
+/**
+ * Cost of what hasn't been picked yet, at the cheapest option: a stay for
+ * each city with no picked stay, and a ticket for each intercity leg with no
+ * picked transport. Lets a fresh AI plan show a realistic per-person figure
+ * before anyone picks anything. Prices follow the same basis as picks
+ * (per-person prices x travelers, per-room/vehicle prices as-is).
+ * ponytail: local daily transport left out; add if fresh-plan totals still read low.
+ */
+export const estimateUnpicked = (
+  stays: Stay[],
+  transport: TransportOption[],
+  cityStops: CityStopInfo[],
+  travelers: number
+) => {
+  const group = (cost: number, perPerson: boolean) => (perPerson ? cost * travelers : cost);
+
+  let staysTotal = 0;
+  for (const city of cityStops) {
+    const options = stays.filter((s) => s.cityStopId === city.id);
+    if (!options.length || options.some((s) => s.nights > 0)) continue;
+    const nights = Math.max(1, differenceInDays(new Date(city.departure), new Date(city.arrival)));
+    staysTotal += Math.min(...options.map((s) => group(s.costPerNight, s.isPerPerson))) * nights;
+  }
+
+  const legs = new Map<string, TransportOption[]>();
+  for (const o of transport) {
+    if (o.scope !== "INTERCITY" || o.cost == null) continue;
+    const key = `${o.fromCity}→${o.toCity}`;
+    legs.set(key, [...(legs.get(key) || []), o]);
+  }
+  let transportTotal = 0;
+  for (const options of legs.values()) {
+    if (options.some((o) => o.selected)) continue;
+    transportTotal += Math.min(...options.map((o) => group(o.cost as number, o.isPerPerson)));
+  }
+
+  return staysTotal + transportTotal;
 };

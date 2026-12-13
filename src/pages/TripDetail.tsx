@@ -58,7 +58,7 @@ import BudgetTab from "@/components/trip-details/BudgetTab";
 import MembersTab from "@/components/trip-details/MembersTab";
 import StaysTab from "@/components/trip-details/StaysTab";
 import TransportTab from "@/components/trip-details/TransportTab";
-import { useTripBudget } from "@/hooks/useTripBudget";
+import { useTripBudget, estimateUnpicked } from "@/hooks/useTripBudget";
 
 const TripDetail = () => {
   // Route is /my-trips/:tripId, so the param is always present.
@@ -161,6 +161,8 @@ const TripDetail = () => {
   const endDate = new Date(trip.endDate);
   const duration = differenceInDays(endDate, startDate) + 1;
   const travelers = Math.max(1, trip.totalTravelers || 1);
+  const unpicked = estimateUnpicked(stays || [], transportOptions || [], cityStops || [], travelers);
+  const estimatedTotal = budgetData.totalSpent + unpicked;
 
   return (
     <div className="min-h-screen bg-background">
@@ -196,17 +198,19 @@ const TripDetail = () => {
                   </span>
                 </div>
               </div>
-              {budgetData.totalSpent > 0 && (
+              {estimatedTotal > 0 && (
                 <div className="mt-3 inline-flex flex-wrap items-baseline gap-x-2 gap-y-1 rounded-lg bg-primary/10 px-3 py-2">
                   <span className="text-xl sm:text-2xl font-black text-primary">
                     {trip.currency}{" "}
-                    {Math.round(budgetData.totalSpent / travelers).toLocaleString()}
+                    {Math.round(estimatedTotal / travelers).toLocaleString()}
                   </span>
                   <span className="text-sm font-medium">per person</span>
                   <span className="text-xs text-muted-foreground">
                     est. for {travelers} {travelers === 1 ? "traveler" : "travelers"} · {duration} days
-                    {" · "}{trip.currency} {Math.round(budgetData.totalSpent).toLocaleString()} total
-                    {trip.budgetCap ? (budgetData.totalSpent > trip.budgetCap ? " · over budget" : " · within budget") : ""}
+                    {" · "}{trip.currency} {Math.round(estimatedTotal).toLocaleString()} total
+                    {trip.budgetCap ? (estimatedTotal > trip.budgetCap ? " · over budget" : " · within budget") : ""}
+                    {unpicked > 0 &&
+                      ` · incl. ~${trip.currency} ${Math.round(unpicked).toLocaleString()} for the cheapest stays & travel you haven't picked yet`}
                   </span>
                 </div>
               )}
