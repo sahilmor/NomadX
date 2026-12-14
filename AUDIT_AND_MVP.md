@@ -2,7 +2,7 @@
 
 _Audit date: 2026-12-13 · commit `374f6e5`_
 
-> **Status (2026-12-13): Phases 0 and 1 are done and live.** C1–C6 are resolved. Migrations 011–015 are applied, the edge function and frontend are deployed, and the live site was checked end to end. See "Status" at the bottom.
+> **Status (2026-12-14): Phases 0–4 are done and live.** Launch is waiting on the checklist at the bottom ("Before launch"). See the "Status" sections at the bottom for what each phase changed.
 
 **Verdict:** NomadX has a lot of features (AI plans, stays/transport, budget, split & settle, sharing, realtime, PDF) but it isn't a product yet. Security has holes, the core input is vague, the growth loop doesn't work, there's no way to make money, and nothing measures usage. Fix the foundation, narrow the scope, then build the loop.
 
@@ -190,6 +190,32 @@ Create trip (origin → destination, dates, people, budget, style)
 - **Link previews** (migration `019`, `api/og.js`): WhatsApp and other crawlers get the trip's title, dates and route for `/t/` links, and "Join … on NomadX" for invite links.
 - Not done: "make it cheaper" / regenerate one day (moved to Phase 3).
 
-**Known, not fixed yet:** a 400 response on one earlier page load (source not found), and a Radix dialog missing a `DialogTitle` (screen-reader warning).
+**Known, fixed in Phase 3:** the 400 was `public-trip` asking for `Poi` columns that don't exist; the dialog warning was the mobile menu sheet with no title.
 
 **Deliberately left for later phases:** Friends page (replace with invite links in Phase 2), the Privacy/Terms links (Phase 3), password reset (Phase 3), merging Profile and Settings, and moving money columns to `numeric`.
+
+## Status: Phase 3 (trust and polish)
+
+- **Password reset**: `/forgot-password` and `/reset-password`. Auth emails go out through Gmail SMTP (`nomadx.trips@gmail.com`); move to a domain sender before real scale.
+- **Terms and Privacy** at `/terms` and `/privacy`, written for India's DPDP Act; linked from the footer and the sign-up page.
+- **Your data** in Settings: download everything as JSON (`export_my_data`), or delete the account (`delete_my_account`: owned trips pass to another member or are deleted, the profile is anonymised). Migration `021`.
+- **Make it cheaper / New ideas**: per day or for the whole trip; the AI rewrites only activities (travel and check-ins stay), and the toast offers Undo. Counts against the daily AI limit.
+- **"AI estimate" labels** on plan prices, Stays, Transport and the PDF, with "check before you book".
+- **"Where to next?"** first screen for accounts with no trips.
+- Not done: booking links (left for Phase 5, where they double as affiliate links).
+
+## Status: Phase 4 (measure)
+
+- **PostHog** (project 815871, US): `src/lib/analytics.ts` posts events straight to the capture API, keyed by account id; no SDK, no cookies. Events: `signed_up`, `trip_created`, `ai_used` / `ai_failed` (with `kind`, and the HTTP status on failure), `trip_joined`, `expense_logged`. Needs `VITE_POSTHOG_KEY` (set locally and on Vercel).
+- **Sentry** (`developer-builds/nomadx-frontend`): `@sentry/react` loads lazily only when `VITE_SENTRY_DSN` is set. Errors plus 10% of page loads traced in production, tagged with the account id; IP storage is off in the project. Source maps upload during the Vercel build (`SENTRY_AUTH_TOKEN`) and are deleted, so they're never served. If the Sentry org is renamed again, update `org` in `vite.config.ts`.
+- **AI quota** was already in place from Phase 0 (`AI_DAILY_LIMIT`, default 5/day; full plans and redone days both count).
+- The Privacy Policy names PostHog and Sentry and what each receives.
+
+## Before launch
+
+1. Supabase → Authentication → Sign In / Providers → Email → turn **Confirm email** back on (it is off).
+2. Supabase → Authentication → URL Configuration: make sure `https://x-nomad.vercel.app/**` is in Redirect URLs (reset and confirm links land there).
+3. Decide the daily AI limit: `supabase secrets set AI_DAILY_LIMIT=<n> --project-ref ifrpppxabesvpqmjexba`. Watch `ai_failed` events with status 429 in PostHog to see whether people hit it.
+4. PostHog: build the funnel `signed_up` → `trip_created` → `ai_used` → `trip_joined` → `expense_logged`, and filter out the test accounts (demo, raga).
+5. Still open from Phase 0: Supabase → Authentication → turn on **leaked-password protection** (the security advisor still flags it), and delete the old Gemini keys in Google AI Studio if they exist. (The Kedarnath dates and migration `016` are done.)
+6. Invite the first friend groups.
