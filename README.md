@@ -1,6 +1,6 @@
 # NomadX
 
-**Live app:** [nomadx.site](https://nomadx.site)
+**Live app:** [nomadx.site](https://www.nomadx.site)
 
 AI trip planner for budget group trips in India: get a full plan with realistic prices, see the cost per person, plan live with friends, then split and settle on the trip.
 

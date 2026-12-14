@@ -234,14 +234,14 @@ Create trip (origin → destination, dates, people, budget, style)
 
 ## Domain: nomadx.site
 
-Registered at Hostinger on 14 Dec 2026. The app, link previews (`api/og.js`), share images (`index.html`) and the AI function's allowed origins use `https://nomadx.site`; invite, share and sign-in links follow whatever address the visitor is on. `x-nomad.vercel.app` stays allowed so nothing breaks while DNS switches over; once nomadx.site works, Vercel should redirect the old address to it.
+Registered at Hostinger on 14 Dec 2026. The main address is **https://www.nomadx.site**: Vercel redirects `nomadx.site` and `x-nomad.vercel.app` there (308). Link previews (`api/og.js`) and share images (`index.html`) use it; invite, share and sign-in links follow whatever address the visitor is on. The AI function allows www, the bare domain and the old address, so switching which one is main on Vercel doesn't break AI planning. Never delete `x-nomad.vercel.app` on Vercel: the Product Hunt launch links to it.
 
 ## Before launch
 
 **Done 2026-12-14.** Daily AI limit kept at 5 (the default; no secret set). Leaked-password protection still shows as off in the security advisor; it needs Supabase's Pro plan.
 
 1. Supabase → Authentication → Sign In / Providers → Email → turn **Confirm email** back on (it is off).
-2. Supabase → Authentication → URL Configuration: Site URL `https://nomadx.site`, and Redirect URLs include `https://nomadx.site/**` (keep `https://x-nomad.vercel.app/**` until the old address redirects). Reset, confirm and Google sign-in links land there.
+2. Supabase → Authentication → URL Configuration: Site URL `https://www.nomadx.site`, and Redirect URLs include `https://www.nomadx.site/**`. Reset, confirm and Google sign-in links land there.
 3. Decide the daily AI limit: `supabase secrets set AI_DAILY_LIMIT=<n> --project-ref ifrpppxabesvpqmjexba`. Watch `ai_failed` events with status 429 in PostHog to see whether people hit it.
 4. PostHog: build the funnel `signed_up` → `trip_created` → `ai_used` → `trip_joined` → `expense_logged`, and filter out the test accounts (demo, raga).
 5. Still open from Phase 0: Supabase → Authentication → turn on **leaked-password protection** (the security advisor still flags it), and delete the old Gemini keys in Google AI Studio if they exist. (The Kedarnath dates and migration `016` are done.)

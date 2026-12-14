@@ -7,7 +7,7 @@
 
 export const config = { runtime: "edge" };
 
-const SITE = "https://nomadx.site";
+const SITE = "https://www.nomadx.site";
 const IMAGE = `${SITE}/logo-2025.png`;
 
 const esc = (s) =>

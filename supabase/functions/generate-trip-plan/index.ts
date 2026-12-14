@@ -4,8 +4,9 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const ALLOWED_ORIGINS = [
+  "https://www.nomadx.site", // main address: nomadx.site and x-nomad.vercel.app redirect here
   "https://nomadx.site",
-  "https://x-nomad.vercel.app", // old address, redirects to nomadx.site
+  "https://x-nomad.vercel.app",
   "http://localhost:8080",
   "http://127.0.0.1:8080", // second local session for two-account tests
 ];
