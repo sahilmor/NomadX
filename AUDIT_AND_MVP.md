@@ -213,6 +213,8 @@ Create trip (origin → destination, dates, people, budget, style)
 
 ## Before launch
 
+**Done 2026-12-14.** Daily AI limit kept at 5 (the default; no secret set). Leaked-password protection still shows as off in the security advisor; it needs Supabase's Pro plan.
+
 1. Supabase → Authentication → Sign In / Providers → Email → turn **Confirm email** back on (it is off).
 2. Supabase → Authentication → URL Configuration: make sure `https://x-nomad.vercel.app/**` is in Redirect URLs (reset and confirm links land there).
 3. Decide the daily AI limit: `supabase secrets set AI_DAILY_LIMIT=<n> --project-ref ifrpppxabesvpqmjexba`. Watch `ai_failed` events with status 429 in PostHog to see whether people hit it.
