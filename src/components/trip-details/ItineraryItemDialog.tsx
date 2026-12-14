@@ -74,7 +74,8 @@ export const ItineraryItemDialog: React.FC<ItineraryItemDialogProps> = ({
         title: editingItem.title || "",
         day: normalizeDateForInput(editingItem.day as unknown as string),
         kind: editingItem.kind || itemKinds[0],
-        startTime: (editingItem.startTime as string) || "",
+        // stored as a timestamp ("2025-11-14T14:00:00"); the time input wants "14:00"
+        startTime: editingItem.startTime ? editingItem.startTime.slice(11, 16) : "",
         notes: editingItem.notes || "",
         cost: editingItem.cost ?? "",
       });
@@ -135,7 +136,8 @@ export const ItineraryItemDialog: React.FC<ItineraryItemDialogProps> = ({
       title: formData.title.trim(),
       day: formData.day, // "yyyy-MM-dd" string is fine for date column
       kind: formData.kind,
-      startTime: formData.startTime || null,
+      // startTime is a timestamp column: a bare "HH:MM" is rejected, so pin it to the item's date
+      startTime: formData.startTime ? `${formData.day}T${formData.startTime}:00` : null,
       notes: formData.notes || null,
       cost: formData.cost === "" || formData.cost <= 0 ? null : formData.cost,
       tripId: tripId,
