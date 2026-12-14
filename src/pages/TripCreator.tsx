@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -6,7 +6,6 @@ import {
   Calendar,
   Users,
   DollarSign,
-  Sparkles,
   Search,
   X,
 } from "lucide-react";
@@ -14,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import {
   Select,
   SelectContent,
@@ -139,8 +138,8 @@ const TripCreator = () => {
 
   const steps = [
     { number: 1, title: "Destination", icon: MapPin },
-    { number: 2, title: "Dates & Duration", icon: Calendar },
-    { number: 3, title: "Travelers", icon: Users },
+    { number: 2, title: "Dates", icon: Calendar },
+    { number: 3, title: "People", icon: Users },
     { number: 4, title: "Budget", icon: DollarSign },
   ];
 
@@ -206,8 +205,7 @@ const TripCreator = () => {
   const handleCreateTrip = async () => {
     if (!user) {
       toast({
-        title: "Error",
-        description: "Please log in to create a trip",
+        title: "Log in to create a trip",
         variant: "destructive",
       });
       return;
@@ -215,8 +213,7 @@ const TripCreator = () => {
 
     if (!tripTitle || !tripData.startDate || !tripData.endDate || datesInvalid) {
       toast({
-        title: "Validation Error",
-        description: "Please fill in all required fields",
+        title: "Fill in the destination and dates",
         variant: "destructive",
       });
       return;
@@ -259,10 +256,8 @@ const TripCreator = () => {
       }
 
       toast({
-        title: "Trip Created!",
-        description: useAI
-          ? "Generating your comprehensive travel plan with AI..."
-          : "Your trip has been created successfully.",
+        title: "Trip created",
+        description: useAI ? "Writing the day-by-day plan. About a minute." : undefined,
       });
 
       if (useAI && result.data) {
@@ -296,15 +291,13 @@ const TripCreator = () => {
               : planResult.error;
 
             toast({
-              title: "Trip Created",
-              description: `Trip created but AI plan generation failed: ${errorMessage}. Check console for details.`,
+              title: "Trip created, but the plan didn't finish",
+              description: `${errorMessage}. Add stops yourself, or try again from the trip page.`,
               variant: "default",
             });
           } else {
             toast({
-              title: "Success!",
-              description:
-                "Your trip and comprehensive travel plan have been generated!",
+              title: "Your plan is ready",
             });
           }
         } catch (planError: any) {
@@ -433,7 +426,7 @@ const TripCreator = () => {
           <div className="space-y-6">
             <div className="text-center space-y-2">
               <h2 className="text-xl sm:text-2xl font-bold text-foreground">
-                When are you traveling?
+                When are you going?
               </h2>
               <p className="text-sm sm:text-base text-muted-foreground">
                 Set your departure and return dates
@@ -445,7 +438,7 @@ const TripCreator = () => {
                   htmlFor="startDate"
                   className="text-sm font-medium"
                 >
-                  Departure Date
+                  Leaving
                 </Label>
                 <Input
                   id="startDate"
@@ -462,7 +455,7 @@ const TripCreator = () => {
                   htmlFor="endDate"
                   className="text-sm font-medium"
                 >
-                  Return Date
+                  Back
                 </Label>
                 <Input
                   id="endDate"
@@ -484,12 +477,11 @@ const TripCreator = () => {
           <div className="space-y-6">
             <div className="text-center space-y-2">
               <h2 className="text-xl sm:text-2xl font-bold text-foreground">
-                Who&apos;s joining the adventure?
+                Who&apos;s coming?
               </h2>
               <p className="text-sm sm:text-base text-muted-foreground">
-                Set the headcount below — friends without accounts count too.
-                Inviting app friends is optional; you can do it later from the
-                trip&apos;s Members tab.
+                Costs are split per person, so count everyone, with or without an
+                account. You can invite friends later from the Crew tab.
               </p>
             </div>
 
@@ -668,7 +660,7 @@ const TripCreator = () => {
                 What&apos;s your budget?
               </h2>
               <p className="text-sm sm:text-base text-muted-foreground">
-                Don&apos;t worry, you can adjust this anytime.
+                For the whole group. You can change it later.
               </p>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -705,7 +697,7 @@ const TripCreator = () => {
                   htmlFor="budget"
                   className="text-sm font-medium"
                 >
-                  Total Budget
+                  Total budget
                 </Label>
                 <Input
                   id="budget"
@@ -735,17 +727,13 @@ const TripCreator = () => {
                     htmlFor="useAI"
                     className="flex items-center space-x-2 cursor-pointer"
                   >
-                    <Sparkles className="w-4 h-4 text-primary" />
                     <span className="font-semibold text-sm sm:text-base">
-                      Generate AI-Powered Travel Plan
+                      Write the day-by-day plan for me
                     </span>
                   </Label>
                   <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-                    Get a comprehensive custom travel plan with AI including
-                    routes, transportation, accommodations, food
-                    recommendations, activities, off-beat locations, and a
-                    complete guide. This will take a few moments to
-                    generate.
+                    Times, places, stays and travel with Indian prices, written
+                    by AI in about a minute. You can edit everything after.
                   </p>
                 </div>
               </div>
@@ -768,78 +756,37 @@ const TripCreator = () => {
             className="inline-flex items-center text-sm sm:text-base text-muted-foreground hover:text-foreground transition-colors mb-3 sm:mb-4"
           >
             <ArrowLeft className="w-4 h-4 mr-2" />
-            Back to Dashboard
+            Dashboard
           </Link>
-          <h1 className="text-2xl sm:text-3xl font-black text-gradient-hero">
-            Create Your Trip
+          <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tighter leading-[0.95]">
+            New trip
           </h1>
         </div>
 
-        {/* Stepper */}
-        <div className="mb-8 sm:mb-12">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            {steps.map((step) => {
-              const Icon = step.icon;
-              const isActive = step.number === currentStep;
-              const isCompleted = step.number < currentStep;
-
-              return (
-                <div
-                  key={step.number}
-                  className="flex items-center sm:flex-col sm:items-center sm:space-y-2 gap-3 sm:gap-0"
-                >
-                  <div
-                    className={`w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center transition-all duration-300 ${
-                      isActive
-                        ? "bg-gradient-to-r from-primary to-primary-light text-white"
-                        : isCompleted
-                        ? "bg-success text-white"
-                        : "bg-muted text-muted-foreground"
-                    }`}
-                  >
-                    <Icon className="w-4 h-4 sm:w-5 sm:h-5" />
-                  </div>
-                  <div className="flex flex-col">
-                    <div
-                      className={`text-xs sm:text-sm font-medium ${
-                        isActive ? "text-primary" : "text-muted-foreground"
-                      }`}
-                    >
-                      Step {step.number}
-                    </div>
-                    <div className="text-[11px] sm:text-xs text-muted-foreground">
-                      {step.title}
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
+        {/* Stepper: a ticket stub with four punches */}
+        <div className="mb-6">
+          <div className="flex justify-between font-mono text-[11px] uppercase tracking-wider">
+            <span>
+              Step {currentStep} / {steps.length} · {steps[currentStep - 1].title}
+            </span>
+            <span className="hidden sm:inline text-muted-foreground">
+              {steps.map((st) => st.title).join(" → ")}
+            </span>
           </div>
-
-          <div className="mt-4 sm:mt-6 w-full bg-muted rounded-full h-2">
-            <div
-              className="bg-gradient-to-r from-primary to-primary-light h-2 rounded-full transition-all duration-300"
-              style={{
-                width: `${
-                  ((currentStep - 1) * 100) / (steps.length - 1)
-                }%`,
-              }}
-            />
+          <div className="mt-2 grid grid-cols-4 gap-1.5">
+            {steps.map((st) => (
+              <div
+                key={st.number}
+                className={`h-2 rounded-full border-[1.5px] border-foreground ${
+                  st.number <= currentStep ? "bg-foreground" : "bg-transparent"
+                }`}
+              />
+            ))}
           </div>
         </div>
 
-        {/* Card */}
-        <Card className="border-0 bg-card shadow-lg">
-          <CardHeader className="text-center pb-4 sm:pb-8">
-            <div className="w-14 h-14 sm:w-16 sm:h-16 bg-gradient-to-r from-primary to-primary-light rounded-2xl mx-auto mb-3 sm:mb-4 flex items-center justify-center">
-              {React.createElement(steps[currentStep - 1].icon, {
-                className: "w-7 h-7 sm:w-8 sm:h-8 text-white",
-              })}
-            </div>
-          </CardHeader>
-          <CardContent className="px-4 sm:px-6 md:px-8 pb-6 sm:pb-8">
-            {renderStep()}
-          </CardContent>
+        <Card>
+          <CardContent className="px-4 sm:px-6 md:px-8 py-6 sm:py-8">{renderStep()}</CardContent>
         </Card>
 
         {/* Footer Buttons */}
@@ -851,13 +798,13 @@ const TripCreator = () => {
             className="flex items-center justify-center space-x-2 w-full sm:w-auto"
           >
             <ArrowLeft className="w-4 h-4" />
-            <span>Previous</span>
+            <span>Back</span>
           </Button>
 
           {currentStep < 4 ? (
             <Button
               onClick={handleNext}
-              className="btn-hero flex items-center justify-center space-x-2 w-full sm:w-auto"
+              className="w-full sm:w-auto"
             >
               <span>Continue</span>
               <ArrowRight className="w-4 h-4" />
@@ -865,31 +812,26 @@ const TripCreator = () => {
           ) : (
             <Button
               onClick={handleCreateTrip}
-              className="btn-hero flex items-center justify-center space-x-2 w-full sm:w-auto"
+              className="w-full sm:w-auto"
               disabled={creating || generatingPlan}
             >
               {creating || generatingPlan ? (
                 <>
                   {useAI && generatingPlan ? (
                     <>
-                      <Sparkles className="w-4 h-4 mr-2 animate-pulse" />
-                      <span>Generating AI Plan...</span>
+                      <div className="w-4 h-4 border-2 border-background border-t-transparent rounded-full animate-spin mr-2" />
+                      <span>Writing your plan…</span>
                     </>
                   ) : (
                     <>
-                      <div className="w-4 h-4 border-2 border-primary-foreground border-t-transparent rounded-full animate-spin mr-2" />
-                      <span>{creating ? "Creating..." : "Generating..."}</span>
+                      <div className="w-4 h-4 border-2 border-background border-t-transparent rounded-full animate-spin mr-2" />
+                      <span>{creating ? "Creating…" : "Writing…"}</span>
                     </>
                   )}
                 </>
               ) : (
                 <>
-                  {useAI && (
-                    <Sparkles className="w-4 h-4 mr-1 sm:mr-2" />
-                  )}
-                  <span>
-                    Create Trip{useAI ? " with AI Plan" : ""}
-                  </span>
+                  <span>{useAI ? "Create and plan it" : "Create trip"}</span>
                   <ArrowRight className="w-4 h-4" />
                 </>
               )}

@@ -24,3 +24,8 @@ export function formatTimeAgo(timestamp: string | Date): string {
   const weeks = Math.round(days / 7);
   return `${weeks}w ago`;
 }
+// ₹ for rupees (Indian digit grouping), the currency code for anything else.
+export const money = (n: number, currency = "INR") => {
+  const r = Math.round(n);
+  return (r < 0 ? "-" : "") + (currency === "INR" ? "₹" : `${currency} `) + Math.abs(r).toLocaleString("en-IN");
+};

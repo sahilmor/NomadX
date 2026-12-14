@@ -71,7 +71,7 @@ const TripMap: React.FC<TripMapProps> = ({ pois, onMapClick }) => {
       : [51.505, -0.09];
 
   return (
-    <Card className="border-0 bg-card">
+    <Card>
       <CardContent className="p-0">
         <MapContainer
           center={mapCenter}
@@ -439,10 +439,10 @@ const PoisTab: React.FC<PoisTabProps> = ({ tripId, pois, readOnly = false }) => 
     <div className="space-y-6">
       <TripMap pois={pois} onMapClick={readOnly ? undefined : handleMapClick} />
 
-      <Card className="border-0 bg-card">
+      <Card>
         <CardHeader className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div>
-            <CardTitle>Points of Interest</CardTitle>
+            <CardTitle>Places to see</CardTitle>
             <CardDescription>
               {readOnly
                 ? "Places on this trip. You have view-only access."

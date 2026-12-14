@@ -297,10 +297,10 @@ const MembersTab: React.FC<MembersTabProps> = ({
 
     return (
         <>
-            <Card className="border-0 bg-card">
+            <Card>
                 <CardHeader className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                     <div>
-                        <CardTitle>Trip Members</CardTitle>
+                        <CardTitle>Who's going</CardTitle>
                         <CardDescription>
                             Other members invited to this trip.
                         </CardDescription>

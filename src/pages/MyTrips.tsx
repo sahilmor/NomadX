@@ -3,13 +3,6 @@ import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/AuthContext";
 import { deleteTrip, getUserTrips } from "@/services/trip.service";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import {
     AlertDialog,
@@ -23,7 +16,8 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useToast } from "@/components/ui/use-toast";
 import LoadingSpinner from "@/components/LoadingSpinner";
-import { Plus, MapPin, Calendar, DollarSign, Users, Trash2 } from "lucide-react";
+import TripPoster from "@/components/TripPoster";
+import { Plus, Trash2 } from "lucide-react";
 
 // Define the type for a single trip based on getUserTrips response
 type Trip = Awaited<ReturnType<typeof getUserTrips>>["data"];
@@ -43,7 +37,7 @@ const TripCard: React.FC<TripCardProps> = ({ trip, canDelete, onDelete }) => {
           variant="ghost"
           size="icon"
           aria-label={`Delete ${trip.title}`}
-          className="absolute top-2 right-2 z-10 h-8 w-8 rounded-full bg-background/80 opacity-0 transition-opacity focus:opacity-100 group-hover:opacity-100"
+          className="absolute top-3 right-3 z-10 h-8 w-8 rounded-full bg-background opacity-0 transition-opacity focus:opacity-100 group-hover:opacity-100"
           onClick={(e) => {
             e.preventDefault();
             e.stopPropagation();
@@ -53,41 +47,7 @@ const TripCard: React.FC<TripCardProps> = ({ trip, canDelete, onDelete }) => {
           <Trash2 className="h-4 w-4 text-destructive" />
         </Button>
       )}
-    <Link to={`/my-trips/${trip.id}`} className="block h-full">
-      <Card className="h-full border-0 bg-card transition-all duration-300 card-hover flex flex-col">
-        {/* Placeholder for a map or image */}
-        <div className="h-32 sm:h-40 w-full rounded-t-lg bg-gradient-to-r from-primary/10 to-coral/10 flex items-center justify-center">
-          <MapPin className="w-10 h-10 sm:w-12 sm:h-12 text-primary/30" />
-        </div>
-        <CardHeader className="pb-4">
-          <CardTitle className="text-lg sm:text-xl font-bold text-foreground group-hover:text-primary transition-colors line-clamp-2">
-            {trip.title}
-          </CardTitle>
-          <CardDescription className="flex items-center space-x-2 pt-1 text-xs sm:text-sm">
-            <Calendar className="w-4 h-4" />
-            <span>
-              {trip.formattedStartDate} ({trip.days} days)
-            </span>
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="mt-auto flex justify-between items-center pb-5 pt-0">
-          <div className="flex items-center space-x-2 text-xs sm:text-sm text-muted-foreground">
-            <DollarSign className="w-4 h-4" />
-            <span>
-              {trip.currency}{" "}
-              {trip.budgetCap ? trip.budgetCap.toLocaleString() : "N/A"}
-            </span>
-          </div>
-          <div className="flex items-center space-x-2 text-xs sm:text-sm text-muted-foreground">
-            <Users className="w-4 h-4" />
-            <span>
-              {trip.membersCount}{" "}
-              {trip.membersCount === 1 ? "person" : "people"}
-            </span>
-          </div>
-        </CardContent>
-      </Card>
-    </Link>
+      <TripPoster trip={trip} />
     </div>
   );
 };
@@ -142,26 +102,14 @@ const MyTrips = () => {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-      {/* Header */}
-      <div className="mb-6 sm:mb-8">
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 sm:gap-4">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-black text-foreground mb-1 sm:mb-2">
-              My Trips
-            </h1>
-            <p className="text-sm sm:text-base text-muted-foreground">
-              View your past and upcoming adventures.
-            </p>
-          </div>
-          <Link
-            to="/trip/new"
-            className="btn-hero flex items-center justify-center space-x-2 text-sm sm:text-base"
-          >
-            <Plus className="w-4 h-4 sm:w-5 sm:h-5" />
-            <span>Plan New Trip</span>
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-12 pb-16">
+      <div className="mb-8 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+        <h1 className="font-display font-extrabold text-4xl sm:text-6xl tracking-tighter leading-[0.95]">Your trips</h1>
+        <Button asChild size="lg" className="self-start sm:self-auto">
+          <Link to="/trip/new">
+            <Plus /> Plan a trip
           </Link>
-        </div>
+        </Button>
       </div>
 
       {/* Trips Grid */}
@@ -177,24 +125,13 @@ const MyTrips = () => {
           ))}
         </div>
       ) : (
-        // Empty state
-        <Card className="border-0 bg-card text-center py-10 sm:py-16">
-          <CardContent className="flex flex-col items-center">
-            <MapPin className="w-12 h-12 sm:w-16 sm:h-16 text-muted-foreground mx-auto mb-4" />
-            <h2 className="text-xl sm:text-2xl font-semibold text-foreground mb-2">
-              No Trips Yet
-            </h2>
-            <p className="text-sm sm:text-base text-muted-foreground mb-6 max-w-md">
-              You haven't planned any trips. Let's create your first adventure!
-            </p>
-            <Button asChild className="btn-hero text-sm sm:text-base">
-              <Link to="/trip/new">
-                <Plus className="w-4 h-4 sm:w-5 sm:h-5 mr-2" />
-                Plan Your First Trip
-              </Link>
-            </Button>
-          </CardContent>
-        </Card>
+        <div className="rounded-2xl border-[1.5px] border-dashed border-foreground/40 p-10 text-center">
+          <p className="font-display font-extrabold text-2xl">No trips yet</p>
+          <p className="mt-1 text-muted-foreground">Plan one, or open an invite link a friend sent you.</p>
+          <Button asChild variant="secondary" className="mt-5">
+            <Link to="/trip/new">Plan a trip</Link>
+          </Button>
+        </div>
       )}
 
       {/* Delete trip confirmation */}

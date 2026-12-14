@@ -25,6 +25,7 @@ import {
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
+import { money } from "@/lib/utils";
 import {
   Table,
   TableBody,
@@ -650,30 +651,29 @@ const BudgetTab: React.FC<BudgetTabProps> = ({
   return (
     <div className="space-y-6 sm:space-y-8">
       {/* Budget Overview */}
-      <Card className="border-0 bg-card">
+      <Card>
         <CardHeader>
-          <CardTitle className="text-lg sm:text-xl">Budget Overview</CardTitle>
+          <CardTitle className="text-lg sm:text-xl">Budget</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4 sm:space-y-5">
           <div className="space-y-1">
             <div className="flex justify-between text-muted-foreground text-xs sm:text-sm">
               <span>Spent</span>
               <span>
-                {budgetData.totalSpent.toFixed(2)} /{" "}
-                {trip.budgetCap?.toFixed(2)} {trip.currency}
+                {money(budgetData.totalSpent, trip.currency)} of {money(trip.budgetCap || 0, trip.currency)}
               </span>
             </div>
             <Progress value={budgetData.budgetProgress} />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
             <div className="rounded-lg bg-muted p-3 sm:p-4">
-              <p className="text-xs sm:text-sm text-muted-foreground">Total Budget</p>
+              <p className="text-xs sm:text-sm text-muted-foreground">Total budget</p>
               <p className="text-xl sm:text-2xl font-bold">
-                {trip.budgetCap?.toFixed(2)}
+                {money(trip.budgetCap || 0, trip.currency)}
               </p>
               {(trip.totalTravelers || 1) > 1 && (
                 <p className="text-xs text-muted-foreground">
-                  ~{((trip.budgetCap || 0) / trip.totalTravelers!).toFixed(2)} {trip.currency} per person × {trip.totalTravelers} travelers
+                  {money((trip.budgetCap || 0) / trip.totalTravelers!, trip.currency)} each for {trip.totalTravelers} people
                 </p>
               )}
             </div>
@@ -686,7 +686,7 @@ const BudgetTab: React.FC<BudgetTabProps> = ({
                     : "text-foreground"
                 }`}
               >
-                {budgetData.budgetRemaining.toFixed(2)}
+                {money(budgetData.budgetRemaining, trip.currency)}
               </p>
             </div>
           </div>
@@ -694,9 +694,9 @@ const BudgetTab: React.FC<BudgetTabProps> = ({
       </Card>
 
       {/* By Category */}
-      <Card className="border-0 bg-card">
+      <Card>
         <CardHeader>
-          <CardTitle className="text-lg sm:text-xl">Spending by Category</CardTitle>
+          <CardTitle className="text-lg sm:text-xl">Where it goes</CardTitle>
         </CardHeader>
         <CardContent className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
           {(["Stay", "Food", "Transport", "Activities", "Shopping", "Other"] as Category[])
@@ -718,7 +718,7 @@ const BudgetTab: React.FC<BudgetTabProps> = ({
                   <div className="min-w-0">
                     <p className="text-xs sm:text-sm text-muted-foreground">{c}</p>
                     <p className="font-bold text-sm sm:text-base truncate">
-                      {budgetData.totals[c].toFixed(2)} {trip.currency}
+                      {money(budgetData.totals[c], trip.currency)}
                     </p>
                   </div>
                 </div>
@@ -729,7 +729,7 @@ const BudgetTab: React.FC<BudgetTabProps> = ({
 
       {/* Split & Settle */}
       {people.length > 1 && (
-        <Card className="border-0 bg-card">
+        <Card>
           <CardHeader>
             <CardTitle className="text-lg sm:text-xl flex items-center gap-2">
               <Users className="w-5 h-5 text-mustard" />
@@ -757,7 +757,7 @@ const BudgetTab: React.FC<BudgetTabProps> = ({
                         <span>
                           Overall,{" "}
                           <span className="font-semibold text-success">
-                            you are owed {netSum.toFixed(2)} {trip.currency}
+                            you are owed {money(netSum, trip.currency)}
                           </span>{" "}
                           across all splits.
                         </span>
@@ -765,7 +765,7 @@ const BudgetTab: React.FC<BudgetTabProps> = ({
                         <span>
                           Overall, you owe{" "}
                           <span className="font-semibold text-destructive">
-                            {Math.abs(netSum).toFixed(2)} {trip.currency}
+                            {money(Math.abs(netSum), trip.currency)}
                           </span>{" "}
                           across all splits.
                         </span>
@@ -814,11 +814,11 @@ const BudgetTab: React.FC<BudgetTabProps> = ({
                         }`}
                       >
                         {isMe
-                          ? `${net !== 0 ? (net > 0 ? `owed ${net.toFixed(2)}` : `owes ${Math.abs(net).toFixed(2)}`) : "settled up"}`
+                          ? `${net !== 0 ? (net > 0 ? `owed ${money(net, trip.currency)}` : `owes ${money(Math.abs(net), trip.currency)}`) : "settled up"}`
                           : net > 0
-                          ? `owes you ${net.toFixed(2)}`
+                          ? `owes you ${money(net, trip.currency)}`
                           : net < 0
-                          ? `you owe ${Math.abs(net).toFixed(2)}`
+                          ? `you owe ${money(Math.abs(net), trip.currency)}`
                           : "settled up"}
                       </span>
                     </div>
@@ -834,9 +834,9 @@ const BudgetTab: React.FC<BudgetTabProps> = ({
         </Card>
       )}
 
-      <Card className="border-0 bg-card">
+      <Card>
         <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <CardTitle className="text-lg sm:text-xl">Expense Log</CardTitle>
+          <CardTitle className="text-lg sm:text-xl">Expenses</CardTitle>
           {!readOnly && (
             <Button
               size="sm"
@@ -893,7 +893,7 @@ const BudgetTab: React.FC<BudgetTabProps> = ({
                       <TableCell className="text-right font-medium text-xs sm:text-sm">
                         <div className="flex items-center justify-end gap-1">
                           <span>
-                            {item.amount.toFixed(2)} {trip.currency}
+                            {money(item.amount, trip.currency)}
                           </span>
                           {(item.source === "pick" ? item.expenseId : item.raw) && (trip.totalTravelers || 1) > 1 && (
                             <Button
@@ -1203,7 +1203,7 @@ const SplitDialog: React.FC<SplitDialogProps> = ({
             <div className="rounded-lg bg-muted/30 p-3">
               <p className="text-sm font-medium">{expense.title}</p>
               <p className="text-xs text-muted-foreground">
-                {expense.amount.toFixed(2)} {currency}
+                {money(expense.amount, currency)}
               </p>
             </div>
 
@@ -1334,7 +1334,7 @@ const SplitDialog: React.FC<SplitDialogProps> = ({
                       </div>
                     ) : isSelected ? (
                       <span className="text-xs text-muted-foreground">
-                        {(effectiveShares[p.id] ?? 0).toFixed(2)} {currency}
+                        {money((effectiveShares[p.id] ?? 0), currency)}
                       </span>
                     ) : null}
                   </div>

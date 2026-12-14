@@ -15,19 +15,14 @@ import {
 } from "@/services/stays-transport.service";
 import {
   ArrowLeft,
-  Calendar,
-  MapPin,
-  Users,
-  DollarSign,
-  List,
-  BedDouble,
-  BusFront,
   Share2,
   Copy,
   Check,
   FileText,
 } from "lucide-react";
 import { format, differenceInDays } from "date-fns";
+import { money } from "@/lib/utils";
+import { tripColor } from "@/lib/tripColor";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useTripRealtime } from "@/services/realtime.service";
@@ -166,92 +161,73 @@ const TripDetail = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <main className="pt-20 sm:pt-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-        {/* Header */}
-        <div className="mb-6 sm:mb-8">
-          <Link
-            to="/dashboard"
-            className="inline-flex items-center text-xs sm:text-sm text-muted-foreground hover:text-foreground transition-colors mb-3 sm:mb-4"
-          >
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            Back to Dashboard
-          </Link>
-
-          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 sm:gap-4">
-            <div className="space-y-1">
-              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black text-gradient-hero break-words">
-                {trip.title}
-              </h1>
-              <div className="flex flex-col sm:flex-row flex-wrap sm:items-center gap-y-2 gap-x-4 text-xs sm:text-sm text-muted-foreground mt-1">
-                <div className="flex items-center space-x-1">
-                  <Calendar className="w-4 h-4 flex-shrink-0" />
-                  <span>
-                    {format(startDate, "MMM d, yyyy")} -{" "}
-                    {format(endDate, "MMM d, yyyy")} ({duration} days)
-                  </span>
-                </div>
-                <div className="flex items-center space-x-1">
-                  <DollarSign className="w-4 h-4 flex-shrink-0" />
-                  <span>
-                    Budget: {trip.currency}{" "}
-                    {trip.budgetCap ? trip.budgetCap.toLocaleString() : "N/A"}
-                  </span>
-                </div>
-              </div>
-              {estimatedTotal > 0 && (
-                <div className="mt-3 inline-flex flex-wrap items-baseline gap-x-2 gap-y-1 rounded-lg bg-primary/10 px-3 py-2">
-                  <span className="text-xl sm:text-2xl font-black text-primary">
-                    {trip.currency}{" "}
-                    {Math.round(estimatedTotal / travelers).toLocaleString()}
-                  </span>
-                  <span className="text-sm font-medium">per person</span>
-                  <span className="text-xs text-muted-foreground">
-                    est. for {travelers} {travelers === 1 ? "traveler" : "travelers"} · {duration} days
-                    {" · "}{trip.currency} {Math.round(estimatedTotal).toLocaleString()} total
-                    {trip.budgetCap ? (estimatedTotal > trip.budgetCap ? " · over budget" : " · within budget") : ""}
-                    {unpicked > 0 &&
-                      ` · incl. ~${trip.currency} ${Math.round(unpicked).toLocaleString()} for the cheapest stays & travel you haven't picked yet`}
-                  </span>
-                </div>
-              )}
-            </div>
-            {!readOnly && (
-              <Button
-                variant="outline"
-                size="sm"
-                className="self-start md:self-auto"
-                onClick={() => setShareOpen(true)}
-              >
-                <Share2 className="w-4 h-4 mr-2" />
-                Share
-                {linkEnabled && (
-                  <span className="ml-1.5 w-1.5 h-1.5 rounded-full bg-success inline-block" />
-                )}
-              </Button>
-            )}
+      {/* Poster header: the trip's own colour, the name big, the per-person cost as a sticker */}
+      <header className="text-background" style={{ background: tripColor(trip.id) }}>
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-10 sm:pb-12">
+          <div className="flex items-center justify-between gap-3 font-mono text-[11px] uppercase tracking-wider">
+            <Link to="/dashboard" className="inline-flex items-center gap-1.5 opacity-80 hover:opacity-100">
+              <ArrowLeft className="w-3.5 h-3.5" /> Trips
+            </Link>
             {isLive && (
-              <span
-                className="hidden md:inline-flex items-center self-center gap-1.5 text-xs text-muted-foreground flex-shrink-0"
-                title="Changes by trip members appear here live"
-              >
-                <span className="relative flex w-2 h-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-success opacity-60" />
-                  <span className="relative inline-flex rounded-full w-2 h-2 bg-success" />
-                </span>
-                Live
+              <span className="inline-flex items-center gap-1.5" title="Changes by trip members appear here live">
+                <span className="w-1.5 h-1.5 rounded-full bg-mustard" /> live
               </span>
             )}
-            <Button
-              variant="outline"
-              size="sm"
-              className="self-start md:self-auto"
+          </div>
+          <h1 className="mt-5 font-display font-extrabold uppercase tracking-tighter leading-[0.9] text-[44px] sm:text-7xl lg:text-8xl break-words">
+            {trip.title}
+          </h1>
+          <p className="mt-3 nums text-xs sm:text-sm opacity-90">
+            {format(startDate, "EEE d MMM")} – {format(endDate, "EEE d MMM yyyy")} · {duration} days ·{" "}
+            {travelers} {travelers === 1 ? "person" : "people"}
+            {trip.budgetCap ? ` · budget ${money(trip.budgetCap, trip.currency)}` : ""}
+          </p>
+          <div className="mt-5 flex flex-wrap gap-2">
+            {!readOnly && (
+              <button
+                type="button"
+                onClick={() => setShareOpen(true)}
+                className="inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-background/70 px-3.5 h-9 text-sm font-semibold hover:bg-background/10"
+              >
+                <Share2 className="w-4 h-4" /> {linkEnabled ? "Shared" : "Share"}
+              </button>
+            )}
+            <button
+              type="button"
               onClick={() => navigate(`/my-trips/${tripId}/summary`)}
+              className="inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-background/70 px-3.5 h-9 text-sm font-semibold hover:bg-background/10"
             >
-              <FileText className="w-4 h-4 mr-2" />
-              Export PDF
-            </Button>
+              <FileText className="w-4 h-4" /> PDF
+            </button>
           </div>
         </div>
+      </header>
+
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
+        {estimatedTotal > 0 && (
+          <div className="-mt-6 mb-2 flex flex-wrap items-center gap-2">
+            <span className="sticker bg-mustard text-foreground text-xl sm:text-2xl -rotate-2 border-[1.5px] border-foreground">
+              {money(Math.round(estimatedTotal / travelers), trip.currency)} each
+            </span>
+            {trip.budgetCap ? (
+              <span
+                className={`sticker text-sm font-semibold rotate-2 border-[1.5px] border-foreground ${
+                  estimatedTotal > trip.budgetCap ? "bg-coral-light" : "bg-card"
+                }`}
+              >
+                {estimatedTotal > trip.budgetCap
+                  ? `${money(estimatedTotal - trip.budgetCap, trip.currency)} over`
+                  : `${money(trip.budgetCap - estimatedTotal, trip.currency)} under`}
+              </span>
+            ) : null}
+            <p className="basis-full mt-1 text-xs text-muted-foreground">
+              Estimate · {money(estimatedTotal, trip.currency)} for the group
+              {unpicked > 0 &&
+                ` · includes ~${money(unpicked, trip.currency)} for the cheapest stays and travel you haven't picked yet`}
+            </p>
+          </div>
+        )}
+        {!(estimatedTotal > 0) && <div className="h-8" />}
 
         {/* Share dialog */}
         <Dialog open={shareOpen} onOpenChange={setShareOpen}>
@@ -341,61 +317,28 @@ const TripDetail = () => {
 
         {/* Tabs */}
         <Tabs defaultValue="itinerary" className="w-full">
-          {/* Scrollable tabs on small screens */}
-          <TabsList
-            className="
-              mb-6 
-              flex w-full  
-              overflow-x-hidden 
-              overflow-y-hidden
-              rounded-lg 
-              bg-muted 
-              p-1
-            "
-          >
-            <TabsTrigger
-              value="itinerary"
-              className="flex-1 min-w-[90px] text-xs sm:text-sm flex items-center justify-center whitespace-nowrap px-2 py-2"
-            >
-              <List className="w-4 h-4 mr-1 sm:mr-2" />
-              <span>Plan</span>
-            </TabsTrigger>
-            <TabsTrigger
-              value="pois"
-              className="flex-1 min-w-[110px] text-xs sm:text-sm flex items-center justify-center whitespace-nowrap px-2 py-2"
-            >
-              <MapPin className="w-4 h-4 mr-1 sm:mr-2" />
-              <span>Map &amp; POIs</span>
-            </TabsTrigger>
-            <TabsTrigger
-              value="stays"
-              className="flex-1 min-w-[90px] text-xs sm:text-sm flex items-center justify-center whitespace-nowrap px-2 py-2"
-            >
-              <BedDouble className="w-4 h-4 mr-1 sm:mr-2" />
-              <span>Stays</span>
-            </TabsTrigger>
-            <TabsTrigger
-              value="transport"
-              className="flex-1 min-w-[100px] text-xs sm:text-sm flex items-center justify-center whitespace-nowrap px-2 py-2"
-            >
-              <BusFront className="w-4 h-4 mr-1 sm:mr-2" />
-              <span>Transport</span>
-            </TabsTrigger>
-            <TabsTrigger
-              value="budget"
-              className="flex-1 min-w-[90px] text-xs sm:text-sm flex items-center justify-center whitespace-nowrap px-2 py-2"
-            >
-              <DollarSign className="w-4 h-4 mr-1 sm:mr-2" />
-              <span>Budget</span>
-            </TabsTrigger>
-            <TabsTrigger
-              value="members"
-              className="flex-1 min-w-[100px] text-xs sm:text-sm flex items-center justify-center whitespace-nowrap px-2 py-2"
-            >
-              <Users className="w-4 h-4 mr-1 sm:mr-2" />
-              <span>Members</span>
-            </TabsTrigger>
-          </TabsList>
+          <div className="sticky top-14 sm:top-16 z-30 -mx-4 px-4 sm:mx-0 sm:px-0 py-3 mb-4 bg-background">
+            <TabsList className="flex w-full sm:w-auto sm:inline-flex justify-start gap-0 sm:gap-1 overflow-x-auto [scrollbar-width:none]">
+              <TabsTrigger value="itinerary" className="flex-1 sm:flex-none px-2 sm:px-5 text-[13px] sm:text-sm">
+                Plan
+              </TabsTrigger>
+              <TabsTrigger value="pois" className="flex-1 sm:flex-none px-2 sm:px-5 text-[13px] sm:text-sm">
+                Map
+              </TabsTrigger>
+              <TabsTrigger value="stays" className="flex-1 sm:flex-none px-2 sm:px-5 text-[13px] sm:text-sm">
+                Stays
+              </TabsTrigger>
+              <TabsTrigger value="transport" className="flex-1 sm:flex-none px-2 sm:px-5 text-[13px] sm:text-sm">
+                Travel
+              </TabsTrigger>
+              <TabsTrigger value="budget" className="flex-1 sm:flex-none px-2 sm:px-5 text-[13px] sm:text-sm">
+                Money
+              </TabsTrigger>
+              <TabsTrigger value="members" className="flex-1 sm:flex-none px-2 sm:px-5 text-[13px] sm:text-sm">
+                Crew
+              </TabsTrigger>
+            </TabsList>
+          </div>
 
           {/* ITINERARY TAB */}
           <TabsContent value="itinerary" className="mt-0">

@@ -82,15 +82,14 @@ const NotificationBell = ({ isMobile = false }: { isMobile?: boolean }) => {
           className={cn(
             "relative rounded-full",
             !isMobile &&
-              "text-foreground/80 hover:text-foreground hover:bg-white/10"
+              "hover:bg-secondary"
           )}
         >
           <Bell className={cn("w-5 h-5", isMobile && "mr-2")} />
           {isMobile && <span>Notifications</span>}
           {hasUnread && (
             <span className="absolute top-2 right-2 flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-coral opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-coral" />
+                            <span className="relative inline-flex rounded-full h-2 w-2 bg-coral" />
             </span>
           )}
         </Button>
@@ -155,7 +154,7 @@ const Header = () => {
 
   const navLinks = [
     { name: "Dashboard", href: "/dashboard", icon: Calendar },
-    { name: "My Trips", href: "/my-trips", icon: MapPin },
+    { name: "My trips", href: "/my-trips", icon: MapPin },
     { name: "Friends", href: "/friends", icon: Users },
   ];
 
@@ -179,17 +178,15 @@ const Header = () => {
               if (isMobile && onLinkClick) onLinkClick();
             }}
             className={cn(
-              "flex items-center space-x-2 px-3 py-2 rounded-lg transition-all duration-200",
+              "flex items-center space-x-2 px-3.5 py-2 rounded-full transition-colors",
               isMobile
-                ? "text-base text-muted-foreground hover:text-foreground hover:bg-muted"
-                : "text-sm text-foreground/70 hover:text-foreground hover:bg-white/10",
+                ? "text-base hover:bg-secondary"
+                : "text-sm font-medium hover:bg-secondary",
               isActive(link.href) &&
-                (isMobile
-                  ? "bg-primary/10 text-primary font-medium"
-                  : "bg-white/20 text-foreground font-medium")
+                "bg-foreground text-background hover:bg-foreground font-semibold"
             )}
           >
-            <Icon className={cn("w-4 h-4", isMobile && "w-5 h-5")} />
+            {isMobile && <Icon className="w-5 h-5" />}
             <span>{link.name}</span>
           </Link>
         );
@@ -200,8 +197,8 @@ const Header = () => {
   const DesktopAuth = () => {
     if (!user) {
       return (
-        <Button asChild className="btn-hero w-auto">
-          <Link to="/login">Login</Link>
+        <Button asChild>
+          <Link to="/login">Log in</Link>
         </Button>
       );
     }
@@ -256,19 +253,12 @@ const Header = () => {
   };
 
   return (
-    <header className="fixed z-50 top-0 left-0 right-0 bg-background/80 backdrop-blur-md border-b shadow-sm">
+    <header className="fixed z-50 top-0 left-0 right-0 bg-background border-b-[1.5px] border-foreground">
       <div className="w-full mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-14 sm:h-16">
           {/* Logo */}
-          <Link to="/" className="flex items-center space-x-2">
-            <img 
-              src="/logo-2025.png" 
-              alt="NomadX Logo" 
-              className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl object-contain"
-            />
-            <span className="text-lg sm:text-xl font-bold text-gradient-hero">
-              NomadX
-            </span>
+          <Link to="/" className="font-display font-extrabold text-2xl sm:text-[28px] tracking-tighter leading-none">
+            nomadx
           </Link>
 
           {/* Desktop Nav */}
@@ -290,7 +280,7 @@ const Header = () => {
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="text-foreground/80 hover:text-foreground hover:bg-white/10"
+                  className="hover:bg-secondary"
                 >
                   <Menu className="w-6 h-6" />
                 </Button>
@@ -329,7 +319,7 @@ const Header = () => {
                       </>
                     ) : (
                       <Button asChild className="w-full">
-                        <Link to="/login">Login</Link>
+                        <Link to="/login">Log in</Link>
                       </Button>
                     )}
                   </div>
@@ -351,11 +341,11 @@ const Header = () => {
                         onClick={handleSignOut}
                       >
                         <LogOut className="w-4 h-4" />
-                        <span>Logout</span>
+                        <span>Log out</span>
                       </Button>
                     ) : (
                       <Button asChild className="w-full">
-                        <Link to="/login">Login</Link>
+                        <Link to="/login">Log in</Link>
                       </Button>
                     )}
                   </div>

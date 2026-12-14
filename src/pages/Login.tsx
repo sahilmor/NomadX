@@ -69,13 +69,13 @@ const Login = () => {
 
   return (
     <AuthLayout>
-      <Card className="w-full max-w-md sm:max-w-lg border-0 bg-white/90 dark:bg-gray-800/90 backdrop-blur-md shadow-xl rounded-2xl mx-4 sm:mx-0">
+      <Card className="w-full max-w-md sm:max-w-lg">
         <CardHeader className="text-center p-6 sm:p-8">
-          <CardTitle className="text-2xl sm:text-3xl font-extrabold text-gray-800 dark:text-white mb-2">
-            Welcome Back!
+          <CardTitle className="text-4xl sm:text-5xl font-extrabold tracking-tighter mb-2">
+            Welcome back
           </CardTitle>
           <p className="text-muted-foreground text-sm sm:text-lg">
-            Sign in to your adventure
+            Log in to your trips
           </p>
         </CardHeader>
 
@@ -87,14 +87,14 @@ const Login = () => {
                 Email
               </Label>
               <div className="relative">
-                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 sm:w-5 sm:h-5 text-gray-400" />
+                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 sm:w-5 sm:h-5 text-muted-foreground" />
                 <Input
                   id="email"
                   type="email"
                   placeholder="name@example.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="pl-10 sm:pl-11 h-11 sm:h-12 text-sm sm:text-base rounded-lg border-gray-300 focus:border-primary focus:ring-primary"
+                  className="pl-10 sm:pl-11 h-11 sm:h-12 text-sm sm:text-base"
                   required
                 />
               </div>
@@ -108,20 +108,20 @@ const Login = () => {
                 </Label>
                 <Link
                   to="/forgot-password"
-                  className="text-xs sm:text-sm font-medium text-blue-600 hover:underline"
+                  className="text-xs sm:text-sm font-medium text-foreground underline underline-offset-4"
                 >
                   Forgot password?
                 </Link>
               </div>
               <div className="relative">
-                <KeyRound className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 sm:w-5 sm:h-5 text-gray-400" />
+                <KeyRound className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 sm:w-5 sm:h-5 text-muted-foreground" />
                 <Input
                   id="password"
                   type="password"
                   placeholder="••••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="pl-10 sm:pl-11 h-11 sm:h-12 text-sm sm:text-base rounded-lg border-gray-300 focus:border-primary focus:ring-primary"
+                  className="pl-10 sm:pl-11 h-11 sm:h-12 text-sm sm:text-base"
                   required
                 />
               </div>
@@ -130,20 +130,20 @@ const Login = () => {
             {/* Submit */}
             <Button
               type="submit"
-              className="w-full h-11 sm:h-12 bg-red-500 hover:bg-red-600 text-white text-sm sm:text-lg font-semibold rounded-lg shadow-md transition-all"
+              className="w-full h-12 text-base"
               disabled={loading}
             >
-              {loading ? "Logging in..." : "Login"}
+              {loading ? "Logging in…" : "Log in"}
             </Button>
           </form>
 
           {/* Divider */}
           <div className="relative my-6 sm:my-8">
             <div className="absolute inset-0 flex items-center">
-              <span className="w-full border-t border-gray-300" />
+              <span className="w-full border-t border-border" />
             </div>
             <div className="relative flex justify-center text-xs sm:text-sm uppercase">
-              <span className="bg-white dark:bg-gray-800 px-2 text-gray-500">
+              <span className="bg-card px-2 text-muted-foreground">
                 Or
               </span>
             </div>
@@ -153,7 +153,7 @@ const Login = () => {
           <Button
             type="button"
             variant="outline"
-            className="w-full h-11 sm:h-12 text-sm sm:text-lg font-semibold rounded-lg border-emerald-600 text-emerald-800 bg-emerald-100 hover:bg-emerald-200 dark:bg-emerald-900 dark:text-emerald-100 dark:hover:bg-emerald-800 flex items-center justify-center"
+            className="w-full h-12 text-base bg-card"
             onClick={handleGoogleSignIn}
             disabled={loading}
           >
@@ -180,11 +180,11 @@ const Login = () => {
           </Button>
 
           {/* Footer text */}
-          <p className="mt-6 sm:mt-8 text-center text-sm sm:text-base text-gray-600 dark:text-gray-300">
+          <p className="mt-6 sm:mt-8 text-center text-sm sm:text-base text-muted-foreground">
             Don't have an account?{" "}
             <Link
               to="/signup"
-              className="font-semibold text-blue-600 hover:underline"
+              className="font-semibold text-foreground underline underline-offset-4"
             >
               Sign up
             </Link>

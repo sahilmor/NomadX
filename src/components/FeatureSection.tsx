@@ -1,122 +1,73 @@
-import { Sparkles, Wallet, Users, Calendar, BedDouble, Share2 } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
+import { Link } from "react-router-dom";
+import { ArrowRight } from "lucide-react";
 
 // Only list features that actually ship. Marketing copy that over-promises
-// (offline maps, chat, drag & drop) costs trust on first use.
-const FeatureSection = () => {
-  const features = [
-    {
-      icon: Sparkles,
-      title: "AI Trip Plans",
-      description:
-        "Tell us your dates, crew size and budget. Get a full plan with realistic Indian bus, train and stay prices in seconds.",
-      gradient: "from-primary to-primary-light",
-    },
-    {
-      icon: Wallet,
-      title: "Budget, Split & Settle",
-      description:
-        "See the cost per person before you go, log expenses on the trip, and settle up without the awkward maths.",
-      gradient: "from-coral to-coral-light",
-    },
-    {
-      icon: Users,
-      title: "Plan Together, Live",
-      description:
-        "Invite your crew as editors or viewers. Every change shows up for everyone in real time.",
-      gradient: "from-mustard to-mustard-light",
-    },
-    {
-      icon: Calendar,
-      title: "Day-by-Day Itinerary",
-      description:
-        "A timeline for every day with times, costs and a map of where you're headed.",
-      gradient: "from-primary to-coral",
-    },
-    {
-      icon: BedDouble,
-      title: "Stays & Transport Options",
-      description:
-        "Hostels to homestays, sleeper buses to shared jeeps: compare budget, mid-range and unique picks per city.",
-      gradient: "from-coral to-mustard",
-    },
-    {
-      icon: Share2,
-      title: "Share & Export",
-      description:
-        "Send a read-only trip link to anyone, or export a printable PDF itinerary.",
-      gradient: "from-mustard to-primary",
-    },
-  ];
+// costs trust on first use.
+const STEPS = [
+  { n: "01", title: "Say where and how much", body: "Destinations, dates, how many of you, the budget. Pick a vibe: chill, adventure, spiritual, party." },
+  { n: "02", title: "Get the costed plan", body: "Day by day, with real Indian train, bus and stay prices, and what it comes to per person." },
+  { n: "03", title: "Drop it in the group chat", body: "Friends join with one link, edit live, log what they spend. NomadX works out who owes whom." },
+];
 
-  return (
-    <section className="py-16 sm:py-20 lg:py-24 bg-background">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Section Header */}
-        <div className="text-center mb-12 sm:mb-16">
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-gradient-hero mb-3 sm:mb-4">
-            Everything you need for epic adventures
-          </h2>
-          <p className="text-base sm:text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto">
-            From route planning to budget tracking, NomadX has all the tools to make your
-            backpacking dreams a reality.
-          </p>
-        </div>
+const BOARD = [
+  { word: "Cheaper", body: "One tap rewrites a day, or the whole trip, to cost less.", cls: "bg-mustard text-foreground -rotate-1" },
+  { word: "Split", body: "Log expenses as you go and settle up without the awkward maths.", cls: "bg-primary-light text-background rotate-1" },
+  { word: "Live", body: "Everyone edits the same plan. Changes show up for the whole group.", cls: "bg-card text-foreground" },
+  { word: "Stays + travel", body: "Hostels to homestays, sleepers to shared jeeps, compared per city.", cls: "bg-coral text-background rotate-1" },
+  { word: "Map", body: "Every stop of every day on a map, so the route makes sense.", cls: "bg-card text-foreground -rotate-1" },
+  { word: "PDF", body: "A printable itinerary, or a read-only link for the family.", cls: "bg-foreground text-background" },
+];
 
-        {/* Features Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-          {features.map((feature, index) => {
-            const Icon = feature.icon;
-            return (
-              <Card
-                key={index}
-                className="group border-0 bg-card hover:shadow-xl transition-all duration-300 card-hover h-full"
-              >
-                <CardContent className="p-6 sm:p-7 md:p-8 h-full">
-                  <div className="space-y-4">
-                    {/* Icon */}
-                    <div
-                      className={`w-12 h-12 sm:w-14 sm:h-14 bg-gradient-to-r ${feature.gradient} rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300`}
-                    >
-                      <Icon className="w-6 h-6 sm:w-7 sm:h-7 text-white" />
-                    </div>
+const FeatureSection = () => (
+  <>
+    <section className="px-4 sm:px-6 lg:px-8 py-16 sm:py-20 border-t-[1.5px] border-foreground">
+      <div className="max-w-6xl mx-auto">
+        <h2 className="font-display font-extrabold text-4xl sm:text-5xl tracking-tighter">How it works</h2>
+        <ol className="mt-10 grid md:grid-cols-3 gap-0">
+          {STEPS.map((s, i) => (
+            <li
+              key={s.n}
+              className={`py-6 md:py-0 md:px-8 ${i > 0 ? "tear md:border-t-0 md:border-l-[1.5px] md:border-dashed md:border-foreground/30" : ""} ${i === 0 ? "md:pl-0" : ""}`}
+            >
+              <div className="nums text-sm text-coral">{s.n}</div>
+              <h3 className="mt-2 text-2xl font-extrabold leading-tight">{s.title}</h3>
+              <p className="mt-2 text-muted-foreground">{s.body}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
 
-                    {/* Content */}
-                    <div className="space-y-2">
-                      <h3 className="text-lg sm:text-xl font-bold text-foreground">
-                        {feature.title}
-                      </h3>
-                      <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
-                        {feature.description}
-                      </p>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            );
-          })}
-        </div>
-
-        {/* Bottom CTA */}
-        <div className="text-center mt-12 sm:mt-16">
-          <div className="inline-flex items-center space-x-2 bg-primary/5 rounded-full px-4 sm:px-6 py-2.5 sm:py-3 mb-4 sm:mb-6">
-            <div className="w-2 h-2 bg-primary rounded-full animate-pulse" />
-            <span className="text-xs sm:text-sm text-primary font-medium">
-              Join thousands of happy travelers
-            </span>
-          </div>
-          <div className="space-y-2 sm:space-y-4">
-            <h3 className="text-xl sm:text-2xl font-bold text-foreground">
-              Ready to start your adventure?
-            </h3>
-            <p className="text-sm sm:text-base text-muted-foreground">
-              Create your first trip in under 5 minutes. No credit card required.
-            </p>
-          </div>
+    <section className="px-4 sm:px-6 lg:px-8 py-16 sm:py-20 bg-secondary border-y-[1.5px] border-foreground">
+      <div className="max-w-6xl mx-auto">
+        <h2 className="font-display font-extrabold text-4xl sm:text-5xl tracking-tighter">What's in it</h2>
+        <div className="mt-10 grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+          {BOARD.map((b) => (
+            <div key={b.word} className={`rounded-2xl border-[1.5px] border-foreground p-6 ${b.cls}`}>
+              <div className="font-display font-extrabold text-4xl tracking-tighter leading-none">{b.word}</div>
+              <p className="mt-3 text-[15px] leading-snug opacity-90">{b.body}</p>
+            </div>
+          ))}
         </div>
       </div>
     </section>
-  );
-};
+
+    <section className="px-4 sm:px-6 lg:px-8 py-20 sm:py-24 bg-foreground text-background">
+      <div className="max-w-6xl mx-auto flex flex-col md:flex-row md:items-end md:justify-between gap-8">
+        <h2 className="font-display font-extrabold text-5xl sm:text-6xl tracking-tighter leading-[0.95]">
+          Where's the
+          <br />
+          group going?
+        </h2>
+        <Link
+          to="/trip/new"
+          className="inline-flex items-center justify-center gap-2 rounded-full bg-mustard text-foreground font-semibold h-14 px-8 text-lg hover:bg-mustard-light transition-colors self-start md:self-auto"
+        >
+          Start a trip <ArrowRight className="w-5 h-5" />
+        </Link>
+      </div>
+    </section>
+  </>
+);
 
 export default FeatureSection;

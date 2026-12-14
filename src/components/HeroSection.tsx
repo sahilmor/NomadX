@@ -1,8 +1,16 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { Search, ArrowRight } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+
+// A sample trip, drawn the way the real trip page looks.
+const SAMPLE = [
+  { time: "06:10", title: "Shatabdi to Haridwar", cost: "₹745" },
+  { time: "11:30", title: "Mansa Devi ropeway", cost: "₹150" },
+  { time: "17:00", title: "Ganga aarti, Har Ki Pauri", cost: "free" },
+  { time: "20:00", title: "Chotiwala thali", cost: "₹220" },
+];
 
 const HeroSection = () => {
   const [searchQuery, setSearchQuery] = useState("");
@@ -10,101 +18,78 @@ const HeroSection = () => {
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    if (searchQuery.trim()) {
-      navigate("/trip/new", { state: { title: searchQuery } });
-    }
+    navigate("/trip/new", searchQuery.trim() ? { state: { title: searchQuery.trim() } } : undefined);
   };
 
   return (
-    <section className="relative min-h-[90vh] flex items-center justify-center overflow-hidden px-4 sm:px-6 lg:px-8">
-      {/* Gradient Background */}
-      <div className="absolute inset-0 bg-gradient-ocean opacity-90" />
+    <section className="px-4 sm:px-6 lg:px-8 pt-10 pb-16 sm:pt-16 sm:pb-24">
+      <div className="max-w-6xl mx-auto grid lg:grid-cols-[1.1fr_0.9fr] gap-12 lg:gap-16 items-center">
+        <div>
+          <p className="stamp text-coral mb-6">Group trips · India · on a budget</p>
+          <h1 className="font-display font-extrabold text-[44px] leading-[0.95] sm:text-7xl lg:text-[84px] tracking-tighter">
+            Plan it.
+            <br />
+            <span className="sticker bg-mustard -rotate-2 my-1 px-4 sm:px-5">Split it.</span>
+            <br />
+            Actually go.
+          </h1>
+          <p className="mt-6 text-lg sm:text-xl text-muted-foreground max-w-lg leading-snug">
+            Say where and how much. NomadX writes the day-by-day plan with what it costs each of
+            you, then keeps track of who paid for what.
+          </p>
 
-      {/* Background Pattern (hidden on very small screens) */}
-      <div className="absolute inset-0 opacity-10 pointer-events-none hidden sm:block">
-        <div className="absolute top-20 left-10 w-20 h-20 bg-white rounded-full animate-pulse" />
-        <div className="absolute top-40 right-20 w-16 h-16 bg-coral rounded-full animate-pulse delay-1000" />
-        <div className="absolute bottom-40 left-20 w-24 h-24 bg-mustard rounded-full animate-pulse delay-2000" />
-        <div className="absolute bottom-20 right-10 w-12 h-12 bg-white rounded-full animate-pulse delay-500" />
-      </div>
-
-      <div className="relative z-10 w-full max-w-7xl mx-auto text-center py-16 sm:py-20 lg:py-24">
-        <div className="space-y-8">
-          {/* Badge */}
-          <div className="inline-flex items-center space-x-2 bg-white/20 backdrop-blur-sm rounded-full px-3 sm:px-4 py-1.5 sm:py-2 text-white text-xs sm:text-sm">
-            <span className="w-2 h-2 bg-coral rounded-full animate-pulse" />
-            <span className="font-medium">AI planner for budget group trips</span>
-          </div>
-
-          {/* Headline */}
-          <div className="space-y-4">
-            <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black text-white leading-tight">
-              Backpack
-              <br />
-              <span className="text-gradient-sunset">smarter.</span>
-            </h1>
-            <p className="text-base sm:text-lg md:text-xl text-white/90 max-w-xl sm:max-w-2xl mx-auto leading-relaxed">
-              Plan faster. Go further. The only travel app built for Gen-Z budget adventurers.
-            </p>
-          </div>
-
-          {/* Search Bar */}
-          <form
-            onSubmit={handleSearch}
-            className="max-w-xl sm:max-w-2xl mx-auto w-full"
-          >
-            <div className="relative">
-              <div className="absolute left-4 top-1/2 -translate-y-1/2">
-                <Search className="w-5 h-5 text-muted-foreground" />
-              </div>
-              <Input
-                type="text"
-                placeholder="Where do you want to go? (e.g., Rishikesh, Goa, Spiti...)"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-11 pr-24 sm:pr-32 py-3 sm:py-4 text-base sm:text-lg rounded-2xl border-0 bg-white/95 backdrop-blur-sm shadow-lg focus:ring-2 focus:ring-white w-full"
-              />
-              <Button
-                type="submit"
-                className="absolute right-2 top-1/2 -translate-y-1/2 btn-coral rounded-xl px-3 sm:px-4 py-2 h-9 sm:h-10"
-              >
-                <ArrowRight className="w-5 h-5" />
-              </Button>
-            </div>
+          <form onSubmit={handleSearch} className="mt-8 flex gap-2 max-w-lg">
+            <Input
+              type="text"
+              aria-label="Where do you want to go?"
+              placeholder="Rishikesh, Goa, Spiti…"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="h-14 text-base sm:text-lg rounded-full px-5 border-foreground"
+            />
+            <Button type="submit" size="lg" className="h-14 px-6 shrink-0">
+              Plan it <ArrowRight />
+            </Button>
           </form>
-
-          {/* CTA Buttons */}
-          <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center items-stretch sm:items-center pt-2">
-            <Link
-              to="/trip/new"
-              className="btn-hero w-full sm:w-auto text-center justify-center"
-            >
-              Start Your First Trip
-            </Link>
-          </div>
-
-          {/* What you get (no invented usage numbers until we have real ones) */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-8 max-w-md mx-auto pt-6 sm:pt-8">
-            <div className="text-center">
-              <div className="text-2xl md:text-3xl font-bold text-white">60s</div>
-              <div className="text-white/70 text-sm">to a full plan</div>
-            </div>
-            <div className="text-center">
-              <div className="text-2xl md:text-3xl font-bold text-white">₹/head</div>
-              <div className="text-white/70 text-sm">cost before you go</div>
-            </div>
-            <div className="text-center">
-              <div className="text-2xl md:text-3xl font-bold text-white">Split</div>
-              <div className="text-white/70 text-sm">& settle in-app</div>
-            </div>
-          </div>
+          <p className="mt-3 text-sm text-muted-foreground">Free. A full plan takes about a minute.</p>
         </div>
-      </div>
 
-      {/* Scroll Indicator */}
-      <div className="hidden sm:block absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce">
-        <div className="w-6 h-10 border-2 border-white/50 rounded-full flex justify-center">
-          <div className="w-1 h-3 bg-white rounded-full mt-2 animate-pulse" />
+        {/* The product, not a slogan: a sample trip poster */}
+        <div className="relative max-w-sm w-full mx-auto lg:mx-0 rotate-1">
+          <div className="rounded-3xl border-[1.5px] border-foreground overflow-hidden bg-card">
+            <div className="bg-primary-light text-background px-6 pt-5 pb-8">
+              <div className="flex justify-between font-mono text-[11px] uppercase tracking-wider opacity-80">
+                <span>Sample trip</span>
+                <span>4 friends</span>
+              </div>
+              <div className="font-display font-extrabold text-5xl leading-none tracking-tighter mt-4">
+                HARIDWAR
+              </div>
+              <div className="mt-2 text-sm opacity-90">Fri–Sun · from Delhi</div>
+            </div>
+            <div className="px-6 -mt-5 flex gap-2">
+              <span className="sticker bg-mustard text-foreground text-lg -rotate-3 border-[1.5px] border-foreground">
+                ₹2,960 each
+              </span>
+              <span className="sticker bg-coral-light text-foreground text-sm font-semibold rotate-2 self-center">
+                under budget
+              </span>
+            </div>
+            <div className="px-6 pt-5 pb-6">
+              <div className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+                Day 1 · Fri
+              </div>
+              <ul className="mt-2 divide-y divide-dashed divide-foreground/25">
+                {SAMPLE.map((r) => (
+                  <li key={r.time} className="grid grid-cols-[3.25rem_1fr_auto] gap-2 py-2 text-sm items-baseline">
+                    <span className="nums text-xs text-muted-foreground">{r.time}</span>
+                    <span className="font-medium">{r.title}</span>
+                    <span className="nums text-xs">{r.cost}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
         </div>
       </div>
     </section>

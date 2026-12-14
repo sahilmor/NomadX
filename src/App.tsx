@@ -36,7 +36,7 @@ const queryClient = new QueryClient();
 const MainLayout = () => (
   <>
     <Header />
-    <main className="pt-16"> {/* Padding to avoid content hiding behind fixed header */}
+    <main className="pt-14 sm:pt-16"> {/* Padding to avoid content hiding behind fixed header */}
       <Suspense fallback={<LoadingSpinner text="Loading..." />}>
         <Outlet />
       </Suspense>

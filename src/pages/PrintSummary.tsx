@@ -98,7 +98,7 @@ const PrintSummary = () => {
       {/* Document */}
       <main className="print-view pt-16 sm:pt-16 max-w-3xl mx-auto px-6 sm:px-8 py-8 text-foreground bg-background">
         <header className="mb-6 pb-4 border-b-2 border-foreground/80">
-          <h1 className="text-3xl font-black">{trip.title}</h1>
+          <h1 className="text-3xl font-extrabold tracking-tighter">{trip.title}</h1>
           <p className="text-sm text-muted-foreground mt-1">
             {format(startDate, "EEEE, MMM d, yyyy")} –{" "}
             {format(endDate, "EEEE, MMM d, yyyy")} ({duration} days)

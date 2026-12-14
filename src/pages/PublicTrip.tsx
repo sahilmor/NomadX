@@ -70,7 +70,7 @@ type PublicTripData = {
 const kindColors: Record<string, string> = {
   STAY: "bg-primary/10 text-primary",
   FOOD: "bg-coral/10 text-coral",
-  MOVE: "bg-mustard/10 text-mustard",
+  MOVE: "bg-mustard text-foreground",
   SIGHT: "bg-success/10 text-success",
   ACTIVITY: "bg-success/10 text-success",
   REST: "bg-muted text-muted-foreground",
@@ -175,14 +175,14 @@ const PublicTrip = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <main className="pt-20 sm:pt-24 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 pb-16">
+      <main className="pt-10 sm:pt-12 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 pb-16">
         {/* Header */}
         <div className="mb-8 space-y-2">
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <Globe className="w-3.5 h-3.5" />
             Shared itinerary — read only
           </div>
-          <h1 className="text-2xl sm:text-4xl font-black text-gradient-hero break-words">
+          <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tighter leading-[0.95] break-words">
             {trip.title}
           </h1>
           <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs sm:text-sm text-muted-foreground">
@@ -216,7 +216,7 @@ const PublicTrip = () => {
           <Card className="border-0 bg-card mb-6">
             <CardContent className="p-4 sm:p-5">
               <h2 className="text-sm font-semibold flex items-center gap-2 mb-3">
-                <BusFront className="w-4 h-4 text-mustard" />
+                <BusFront className="w-4 h-4" />
                 How they're getting around
               </h2>
               <div className="space-y-2">
@@ -289,7 +289,7 @@ const PublicTrip = () => {
                               {(item.startTime || item.notes) && (
                                 <p className="text-xs text-muted-foreground">
                                   {item.startTime
-                                    ? item.startTime.slice(0, 5)
+                                    ? format(new Date(item.startTime), "HH:mm")
                                     : ""}
                                   {item.startTime && item.notes ? " · " : ""}
                                   {item.notes || ""}

@@ -222,7 +222,7 @@ const Settings = () => {
             <span className="text-sm sm:text-base">Back to Profile</span>
           </Button>
           <div>
-            <h1 className="text-2xl sm:text-3xl font-black text-gradient-hero mb-1 sm:mb-2">
+            <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tighter leading-[0.95] mb-1 sm:mb-2">
               Settings
             </h1>
             <p className="text-sm sm:text-base text-muted-foreground">
@@ -384,7 +384,7 @@ const Settings = () => {
                         onClick={() => toggleInterest(interest)}
                         className={`px-3 py-1.5 text-xs sm:text-sm rounded-full ${
                           isSelected
-                            ? "bg-gradient-to-r from-primary to-primary-light text-white"
+                            ? "bg-foreground text-background"
                             : ""
                         }`}
                       >

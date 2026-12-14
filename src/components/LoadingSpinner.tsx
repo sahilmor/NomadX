@@ -57,7 +57,7 @@ const LoadingSpinner: React.FC<LoadingSpinnerProps> = ({
   return (
     <div className={containerClasses} aria-live="polite" aria-busy="true">
       <div className={spinnerClasses}></div>
-      {text && <p className="text-muted-foreground text-lg animate-pulse">{text}</p>}
+      {text && <p className="text-muted-foreground text-lg">{text}</p>}
     </div>
   );
 };

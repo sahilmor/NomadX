@@ -91,30 +91,9 @@ const Profile = () => {
   const homeCurrency = profile?.homeCurrency || "INR";
   const interests = profile?.interests || [];
 
-  const stats = [
-    {
-      title: "Total Trips",
-      value: tripsCount.toString(),
-      icon: MapPin,
-      gradient: "from-primary to-primary-light",
-    },
-    {
-      title: "Home City",
-      value: homeCity,
-      icon: Building2,
-      gradient: "from-coral to-coral-light",
-    },
-    {
-      title: "Currency",
-      value: homeCurrency,
-      icon: DollarSign,
-      gradient: "from-mustard to-mustard-light",
-    },
-  ];
-
   return (
     <div className="min-h-screen bg-background">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-12 pb-16">
         {/* Header */}
         <div className="mb-6 sm:mb-8">
           <Link
@@ -122,21 +101,21 @@ const Profile = () => {
             className="inline-flex items-center text-muted-foreground hover:text-foreground transition-colors mb-3 sm:mb-4 text-sm sm:text-base"
           >
             <ArrowLeft className="w-4 h-4 mr-2" />
-            Back to Dashboard
+            Dashboard
           </Link>
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
-              <h1 className="text-2xl sm:text-3xl font-black text-gradient-hero mb-1 sm:mb-2">
-                My Profile
+              <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tighter leading-[0.95] mb-1 sm:mb-2">
+                Profile
               </h1>
               <p className="text-sm sm:text-base text-muted-foreground">
-                View and manage your profile information
+                What friends see when they look you up.
               </p>
             </div>
-            <Button asChild className="btn-hero w-full md:w-auto">
+            <Button asChild variant="outline" className="w-full md:w-auto">
               <Link to="/settings" className="flex items-center justify-center">
                 <Edit className="w-4 h-4 mr-2" />
-                Edit Profile
+                Edit
               </Link>
             </Button>
           </div>
@@ -145,15 +124,15 @@ const Profile = () => {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
           {/* Profile Card */}
           <div className="lg:col-span-1">
-            <Card className="border-0 bg-card">
+            <Card>
               <CardContent className="p-6 sm:p-8">
                 <div className="flex flex-col items-center text-center space-y-5 sm:space-y-6">
-                  <Avatar className="w-24 h-24 sm:w-28 sm:h-28 md:w-32 md:h-32 border-4 border-primary/20">
+                  <Avatar className="w-24 h-24 sm:w-28 sm:h-28 md:w-32 md:h-32 border-[1.5px] border-foreground">
                     <AvatarImage
                       src={displayImage || undefined}
                       alt={displayName}
                     />
-                    <AvatarFallback className="text-3xl sm:text-4xl bg-gradient-hero text-white">
+                    <AvatarFallback className="text-3xl sm:text-4xl bg-mustard text-foreground font-display font-extrabold">
                       {displayName[0]?.toUpperCase() || "T"}
                     </AvatarFallback>
                   </Avatar>
@@ -180,7 +159,7 @@ const Profile = () => {
                           <Badge
                             key={index}
                             variant="secondary"
-                            className="bg-primary/10 text-primary text-xs sm:text-sm"
+                            className="text-xs sm:text-sm"
                           >
                             {interest}
                           </Badge>
@@ -195,46 +174,24 @@ const Profile = () => {
 
           {/* Stats and Info */}
           <div className="lg:col-span-2 space-y-6">
-            {/* Stats Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
-              {stats.map((stat, index) => {
-                const Icon = stat.icon;
-                return (
-                  <Card
-                    key={index}
-                    className="border-0 bg-card card-hover h-full"
-                  >
-                    <CardContent className="p-4 sm:p-6">
-                      <div className="flex items-center justify-between gap-3">
-                        <div className="min-w-0">
-                          <p className="text-xs sm:text-sm text-muted-foreground mb-1">
-                            {stat.title}
-                          </p>
-                          <span className="text-xl sm:text-2xl font-bold text-foreground break-words">
-                            {stat.value}
-                          </span>
-                        </div>
-                        <div
-                          className={`w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-r ${stat.gradient} rounded-xl flex items-center justify-center`}
-                        >
-                          <Icon className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                );
-              })}
-            </div>
-
             {/* Additional Info */}
-            <Card className="border-0 bg-card">
+            <Card>
               <CardHeader>
                 <CardTitle className="flex items-center space-x-2 text-base sm:text-lg">
                   <Globe className="w-4 h-4 sm:w-5 sm:h-5" />
-                  <span>Profile Information</span>
+                  <span>About you</span>
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-2 sm:space-y-4">
+                {/* Trips */}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-3 py-3 border-b border-border">
+                  <div className="flex items-center space-x-2 sm:space-x-3">
+                    <MapPin className="w-4 h-4 sm:w-5 sm:h-5 text-muted-foreground" />
+                    <span className="text-sm sm:text-base font-medium text-foreground">Trips</span>
+                  </div>
+                  <span className="nums text-sm text-muted-foreground sm:text-right">{tripsCount}</span>
+                </div>
+
                 {/* Email */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-3 py-3 border-b border-border">
                   <div className="flex items-center space-x-2 sm:space-x-3">
@@ -253,7 +210,7 @@ const Profile = () => {
                   <div className="flex items-center space-x-2 sm:space-x-3">
                     <Building2 className="w-4 h-4 sm:w-5 sm:h-5 text-muted-foreground" />
                     <span className="text-sm sm:text-base font-medium text-foreground">
-                      Home City
+                      Home city
                     </span>
                   </div>
                   <span className="text-sm text-muted-foreground sm:text-right break-words">
@@ -266,7 +223,7 @@ const Profile = () => {
                   <div className="flex items-center space-x-2 sm:space-x-3">
                     <DollarSign className="w-4 h-4 sm:w-5 sm:h-5 text-muted-foreground" />
                     <span className="text-sm sm:text-base font-medium text-foreground">
-                      Default Currency
+                      Currency
                     </span>
                   </div>
                   <span className="text-sm text-muted-foreground sm:text-right break-words">
@@ -274,12 +231,12 @@ const Profile = () => {
                   </span>
                 </div>
 
-                {/* Member Since */}
+                {/* Joined */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-3 py-3">
                   <div className="flex items-center space-x-2 sm:space-x-3">
                     <Calendar className="w-4 h-4 sm:w-5 sm:h-5 text-muted-foreground" />
                     <span className="text-sm sm:text-base font-medium text-foreground">
-                      Member Since
+                      Joined
                     </span>
                   </div>
                   <span className="text-sm text-muted-foreground sm:text-right">
@@ -291,27 +248,6 @@ const Profile = () => {
               </CardContent>
             </Card>
 
-            {/* Quick Actions */}
-            <Card className="border-0 bg-gradient-sunset text-white overflow-hidden">
-              <CardContent className="p-5 sm:p-6">
-                <div className="space-y-3 sm:space-y-4">
-                  <h3 className="text-base sm:text-lg font-bold">
-                    Ready for your next adventure?
-                  </h3>
-                  <p className="text-xs sm:text-sm text-white/90">
-                    Start planning your next trip and make unforgettable
-                    memories.
-                  </p>
-                  <Button
-                    asChild
-                    variant="outline"
-                    className="bg-white/20 border-white/30 text-white hover:bg-white/30 w-full sm:w-auto"
-                  >
-                    <Link to="/trip/new">Create New Trip</Link>
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
           </div>
         </div>
       </div>

@@ -23,7 +23,6 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Search,
-  Users,
   UserPlus,
   UserCheck,
   Clock,
@@ -241,19 +240,16 @@ const Friends = () => {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 sm:pt-24 pb-10">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-12 pb-10">
       {/* Header */}
       <div className="mb-6 sm:mb-8">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-r from-primary to-primary-light rounded-xl flex items-center justify-center">
-            <Users className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
-          </div>
           <div>
-            <h1 className="text-2xl sm:text-3xl font-black text-gradient-hero">
+            <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tighter leading-[0.95]">
               Friends
             </h1>
             <p className="text-sm sm:text-base text-muted-foreground">
-              Manage your connections and find new travelers.
+              Add people you travel with, so you can invite them in one tap.
             </p>
           </div>
         </div>

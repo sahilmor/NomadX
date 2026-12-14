@@ -89,7 +89,7 @@ const ResetPassword = () => {
     body = (
       <p className="text-center text-muted-foreground">
         This reset link has expired or was already used.{" "}
-        <Link to="/forgot-password" className="font-semibold text-blue-600 hover:underline">Send a new one</Link>
+        <Link to="/forgot-password" className="font-semibold text-foreground underline underline-offset-4">Send a new one</Link>
       </p>
     );
   } else {
@@ -115,14 +115,14 @@ const ResetPassword = () => {
 
   return (
     <AuthLayout>
-      <Card className="w-full max-w-md border-0 bg-white/90 dark:bg-gray-800/90 backdrop-blur-md shadow-xl rounded-2xl mx-4 sm:mx-0">
+      <Card className="w-full max-w-md">
         <CardHeader className="text-center p-6 sm:p-8">
-          <CardTitle className="text-2xl sm:text-3xl font-extrabold">{title}</CardTitle>
+          <CardTitle className="text-4xl font-extrabold tracking-tighter">{title}</CardTitle>
         </CardHeader>
         <CardContent className="p-6 sm:p-8 pt-0">
           {body}
           <p className="mt-6 text-center text-sm">
-            <Link to="/login" className="font-semibold text-blue-600 hover:underline">Back to login</Link>
+            <Link to="/login" className="font-semibold text-foreground underline underline-offset-4">Back to login</Link>
           </p>
         </CardContent>
       </Card>

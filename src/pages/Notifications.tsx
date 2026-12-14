@@ -4,7 +4,7 @@
 
 import { Link, useNavigate } from "react-router-dom";
 import { formatDistanceToNow } from "date-fns";
-import { Bell, CheckCheck, UserPlus, CalendarPlus, Sparkles } from "lucide-react";
+import { Bell, CheckCheck, UserPlus, CalendarPlus, CalendarCheck } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import {
   useAllNotifications,
@@ -20,7 +20,7 @@ import { cn } from "@/lib/utils";
 const typeIcons: Record<string, { icon: typeof Bell; classes: string }> = {
   FRIEND_ADDED: { icon: UserPlus, classes: "bg-primary/10 text-primary" },
   TRIP_INVITE: { icon: CalendarPlus, classes: "bg-mustard/10 text-mustard" },
-  PLAN_READY: { icon: Sparkles, classes: "bg-coral/10 text-coral" },
+  PLAN_READY: { icon: CalendarCheck, classes: "bg-coral/10 text-coral" },
   WELCOME: { icon: Bell, classes: "bg-success/10 text-success" },
 };
 
@@ -82,10 +82,10 @@ const Notifications = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <main className="pt-20 sm:pt-24 max-w-2xl mx-auto px-4 sm:px-6 py-6 sm:py-8 pb-16">
+      <main className="pt-10 sm:pt-12 max-w-2xl mx-auto px-4 sm:px-6 py-6 sm:py-8 pb-16">
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-black text-gradient-hero">
+            <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tighter leading-[0.95]">
               Notifications
             </h1>
             {unread.length > 0 && (

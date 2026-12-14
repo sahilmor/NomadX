@@ -103,30 +103,30 @@ const Signup = () => {
 
   return (
     <AuthLayout>
-      <Card className="w-full border-0 bg-white/90 dark:bg-gray-800/90 backdrop-blur-md shadow-xl rounded-2xl">
+      <Card className="w-full ">
         <CardHeader className="text-center p-6 sm:p-8">
-          <CardTitle className="text-2xl sm:text-3xl font-extrabold text-gray-800 dark:text-white mb-2">
-            Create Your Account
+          <CardTitle className="text-4xl sm:text-5xl font-extrabold tracking-tighter mb-2">
+            Make an account
           </CardTitle>
           <p className="text-sm sm:text-lg text-muted-foreground">
-            Join NomadX and start your adventure
+            Plan trips with your friends
           </p>
         </CardHeader>
         <CardContent className="p-6 pt-0 sm:p-8 sm:pt-0">
           <form onSubmit={handleSignUp} className="space-y-5 sm:space-y-6">
             <div className="space-y-2">
               <Label htmlFor="username" className="text-sm sm:text-base">
-                User Name
+                Username
               </Label>
               <div className="relative">
-                <UserIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 sm:w-5 sm:h-5 text-gray-400" />
+                <UserIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 sm:w-5 sm:h-5 text-muted-foreground" />
                 <Input
                   id="username"
                   type="text"
-                  placeholder="User Name"
+                  placeholder="Username"
                   value={username}
                   onChange={(e) => setUserName(e.target.value)}
-                  className="pl-10 sm:pl-11 h-11 sm:h-12 text-sm sm:text-base rounded-lg border-gray-300 focus:border-primary focus:ring-primary"
+                  className="pl-10 sm:pl-11 h-11 sm:h-12 text-sm sm:text-base"
                   required
                 />
               </div>
@@ -137,14 +137,14 @@ const Signup = () => {
                 Email
               </Label>
               <div className="relative">
-                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 sm:w-5 sm:h-5 text-gray-400" />
+                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 sm:w-5 sm:h-5 text-muted-foreground" />
                 <Input
                   id="email"
                   type="email"
                   placeholder="name@example.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="pl-10 sm:pl-11 h-11 sm:h-12 text-sm sm:text-base rounded-lg border-gray-300 focus:border-primary focus:ring-primary"
+                  className="pl-10 sm:pl-11 h-11 sm:h-12 text-sm sm:text-base"
                   required
                 />
               </div>
@@ -155,14 +155,14 @@ const Signup = () => {
                 Password
               </Label>
               <div className="relative">
-                <KeyRound className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 sm:w-5 sm:h-5 text-gray-400" />
+                <KeyRound className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 sm:w-5 sm:h-5 text-muted-foreground" />
                 <Input
                   id="password"
                   type="password"
                   placeholder="••••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="pl-10 sm:pl-11 h-11 sm:h-12 text-sm sm:text-base rounded-lg border-gray-300 focus:border-primary focus:ring-primary"
+                  className="pl-10 sm:pl-11 h-11 sm:h-12 text-sm sm:text-base"
                   required
                 />
               </div>
@@ -170,10 +170,10 @@ const Signup = () => {
 
             <Button
               type="submit"
-              className="w-full h-11 sm:h-12 bg-red-500 hover:bg-red-600 text-white text-sm sm:text-lg font-semibold rounded-lg shadow-md transition-all"
+              className="w-full h-12 text-base"
               disabled={loading}
             >
-              {loading ? "Creating account..." : "Sign Up"}
+              {loading ? "Creating account…" : "Sign up"}
             </Button>
             <p className="text-center text-xs text-muted-foreground">
               By signing up you agree to our{" "}
@@ -184,10 +184,10 @@ const Signup = () => {
 
           <div className="relative my-6 sm:my-8">
             <div className="absolute inset-0 flex items-center">
-              <span className="w-full border-t border-gray-300" />
+              <span className="w-full border-t border-border" />
             </div>
             <div className="relative flex justify-center text-[11px] sm:text-sm uppercase">
-              <span className="bg-white dark:bg-gray-800 px-2 text-gray-500">
+              <span className="bg-card px-2 text-muted-foreground">
                 Or
               </span>
             </div>
@@ -195,7 +195,7 @@ const Signup = () => {
 
           <Button
             variant="outline"
-            className="w-full h-11 sm:h-12 text-sm sm:text-lg font-semibold rounded-lg border-emerald-600 text-emerald-800 bg-emerald-100 hover:bg-emerald-200 dark:bg-emerald-900 dark:text-emerald-100 dark:hover:bg-emerald-800"
+            className="w-full h-12 text-base bg-card"
             onClick={handleGoogleSignIn}
           >
             <svg
@@ -220,13 +220,13 @@ const Signup = () => {
             Continue with Google
           </Button>
 
-          <p className="mt-6 sm:mt-8 text-center text-sm sm:text-base text-gray-600 dark:text-gray-300">
+          <p className="mt-6 sm:mt-8 text-center text-sm sm:text-base text-muted-foreground">
             Already have an account?{" "}
             <Link
               to="/login"
-              className="font-semibold text-blue-600 hover:underline"
+              className="font-semibold text-foreground underline underline-offset-4"
             >
-              Login
+              Log in
             </Link>
           </p>
         </CardContent>

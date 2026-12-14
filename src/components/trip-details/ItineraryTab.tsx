@@ -2,20 +2,13 @@
 
 import { useState } from "react";
 import { format } from "date-fns";
-import { Clock, Pencil, Trash2, Plus, List, Map, PiggyBank, Shuffle } from "lucide-react";
+import { Pencil, Trash2, Plus, List, Map, PiggyBank, Shuffle } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { generateTripPlan } from "@/services/trip.service";
 import { ToastAction } from "@/components/ui/toast";
 import { Tables } from "@/integrations/supabase/types";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-} from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { money } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/use-toast";
 import { useDeleteItineraryItem } from "@/services/itinerary.service";
@@ -72,11 +65,10 @@ const ItineraryTab: React.FC<ItineraryTabProps> = ({
     }
     refresh();
     const result = data as RedoResult;
-    const money = (n: number) => `${currency} ${Math.round(n).toLocaleString()}`;
     toast({
       title: cheaper ? "Cheaper plan ready" : "New ideas ready",
       duration: 15000, // time to reach Undo
-      description: `Activities now about ${money(result.after)} per person (was ${money(result.before)}).`,
+      description: `Activities now about ${money(result.after, currency)} per person (was ${money(result.before, currency)}).`,
       action: (
         <ToastAction altText="Undo" onClick={() => undo(result)}>
           Undo
@@ -108,8 +100,7 @@ const ItineraryTab: React.FC<ItineraryTabProps> = ({
     deleteItineraryMutation.mutate(itemId, {
       onSuccess: () => {
         toast({
-          title: "Item Deleted",
-          description: "Itinerary item successfully removed.",
+          title: "Removed from the plan",
         });
       },
       onError: (e) => {
@@ -122,181 +113,133 @@ const ItineraryTab: React.FC<ItineraryTabProps> = ({
     });
   };
 
+  const fmtTime = (t: string | null) => (t ? format(new Date(t), "HH:mm") : "");
+  const days = allDays.map((d) => ({ d, items: itinerary.filter((i) => i.day.slice(0, 10) === d) }));
+  const pill = (on: boolean) =>
+    `inline-flex items-center gap-1 rounded-full px-3 h-8 text-sm font-semibold transition-colors ${
+      on ? "bg-foreground text-background" : "hover:bg-secondary"
+    }`;
+
   return (
     <>
-      <Card className="border-0 bg-card">
-        <CardHeader className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div>
-            <CardTitle>Trip Itinerary</CardTitle>
-            <CardDescription>
-              Your day-by-day plan. Prices are AI estimates; check them before you book.
-            </CardDescription>
-          </div>
-          <div className="flex flex-col sm:flex-row gap-2 w-full md:w-auto">
-            <div className="flex rounded-lg bg-muted p-1 w-full sm:w-auto">
-              <Button
-                size="sm"
-                variant={viewMode === "list" ? "default" : "ghost"}
-                className={`flex-1 sm:flex-none ${viewMode === "list" ? "" : "text-muted-foreground"}`}
-                onClick={() => setViewMode("list")}
-              >
-                <List className="w-4 h-4 mr-1" />
-                List
-              </Button>
-              <Button
-                size="sm"
-                variant={viewMode === "map" ? "default" : "ghost"}
-                className={`flex-1 sm:flex-none ${viewMode === "map" ? "" : "text-muted-foreground"}`}
-                onClick={() => setViewMode("map")}
-              >
-                <Map className="w-4 h-4 mr-1" />
-                Map
-              </Button>
-            </div>
-            {!readOnly && allDays.length > 0 && (
-              <Button
-                size="sm"
-                variant="outline"
-                className="w-full md:w-auto"
-                disabled={redoing !== null}
-                onClick={() => redo(allDays, true, "all")}
-              >
-                <PiggyBank className="w-4 h-4 mr-2" />
-                {redoing === "all" ? "Finding cheaper options..." : "Make it cheaper"}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="inline-flex rounded-full border-[1.5px] border-foreground bg-card p-0.5">
+          <button type="button" className={pill(viewMode === "list")} onClick={() => setViewMode("list")}>
+            <List className="w-4 h-4" /> List
+          </button>
+          <button type="button" className={pill(viewMode === "map")} onClick={() => setViewMode("map")}>
+            <Map className="w-4 h-4" /> Map
+          </button>
+        </div>
+        {!readOnly && (
+          <div className="flex gap-2">
+            {allDays.length > 0 && (
+              <Button variant="secondary" disabled={redoing !== null} onClick={() => redo(allDays, true, "all")}>
+                <PiggyBank />
+                {redoing === "all" ? "Finding cheaper…" : "Make it cheaper"}
               </Button>
             )}
-            {!readOnly && (
-              <Button
-                size="sm"
-                className="btn-hero w-full md:w-auto"
-                onClick={() => handleOpenItineraryModal()}
-              >
-                <Plus className="w-4 h-4 mr-2" />
-                Add Item
-              </Button>
-            )}
+            <Button onClick={() => handleOpenItineraryModal()}>
+              <Plus /> Add
+            </Button>
           </div>
-        </CardHeader>
+        )}
+      </div>
+      <p className="mt-2 text-xs text-muted-foreground">Prices are AI estimates. Check them before you book.</p>
 
-        <CardContent className="space-y-6">
-          {viewMode === "map" ? (
+      <div className="mt-5 space-y-5">
+        {viewMode === "map" ? (
+          <div className="rounded-2xl border-[1.5px] border-foreground overflow-hidden bg-card p-3">
             <DayMapView tripId={tripId} itinerary={itinerary || []} pois={pois} />
-          ) : (
-          itinerary && itinerary.length > 0 ? (
-            itinerary.map((item, index) => {
-              const dayKey = item.day.slice(0, 10);
-              const firstOfDay = index === 0 || itinerary[index - 1].day.slice(0, 10) !== dayKey;
-              return (
-              <div key={item.id}>
-              {firstOfDay && (
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-2 mb-4">
-                  <h3 className="font-bold">{format(new Date(item.day), "EEEE, MMM d")}</h3>
-                  {!readOnly && (
-                    <div className="flex gap-2">
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        disabled={redoing !== null}
-                        onClick={() => redo([dayKey], true, dayKey)}
-                        title="Cheaper: rewrite this day's activities to cost less"
-                      >
-                        <PiggyBank className="w-4 h-4 mr-1" />
-                        {redoing === dayKey ? "Working..." : "Cheaper"}
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        disabled={redoing !== null}
-                        onClick={() => redo([dayKey], false, dayKey)}
-                        title="New ideas: swap this day's activities for different ones"
-                      >
-                        <Shuffle className="w-4 h-4 mr-1" />
-                        New ideas
-                      </Button>
-                    </div>
-                  )}
-                </div>
-              )}
-              <div
-                className="flex gap-4 group"
-              >
-                {/* Timeline icon + line */}
-                <div className="flex flex-col items-center">
-                  <div className="w-10 h-10 md:w-12 md:h-12 rounded-lg bg-muted flex-shrink-0 flex items-center justify-center">
-                    <Clock className="w-5 h-5 md:w-6 md:h-6 text-primary" />
+          </div>
+        ) : days.length === 0 ? (
+          <div className="rounded-2xl border-[1.5px] border-dashed border-foreground/40 p-8 text-center">
+            <p className="font-display font-extrabold text-2xl">No plan yet</p>
+            <p className="mt-1 text-muted-foreground">Add stops yourself, or generate a plan when you create a trip.</p>
+          </div>
+        ) : (
+          days.map(({ d, items }, n) => (
+            <section key={d} className="rounded-2xl border-[1.5px] border-foreground bg-card overflow-hidden">
+              <div className="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-5 py-3 border-b-[1.5px] border-foreground">
+                <h3 className="font-mono text-xs uppercase tracking-wider">
+                  <span className="font-display font-extrabold text-base normal-case tracking-tight mr-2">Day {n + 1}</span>
+                  {format(new Date(d), "EEE d MMM")}
+                </h3>
+                {!readOnly && (
+                  <div className="flex gap-1">
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      className="h-8"
+                      disabled={redoing !== null}
+                      onClick={() => redo([d], true, d)}
+                      title="Rewrite this day's activities to cost less"
+                    >
+                      <PiggyBank /> {redoing === d ? "Working…" : "Cheaper"}
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      className="h-8"
+                      disabled={redoing !== null}
+                      onClick={() => redo([d], false, d)}
+                      title="Swap this day's activities for different ones"
+                    >
+                      <Shuffle /> New ideas
+                    </Button>
                   </div>
-                  {index < itinerary.length - 1 && (
-                    <div className="w-px flex-1 bg-border" />
-                  )}
-                </div>
-
-                {/* Content + actions */}
-                <div className="pb-6 w-full flex flex-col gap-2 sm:flex-row sm:justify-between sm:items-start">
-                  {/* Text content */}
-                  <div className="space-y-1">
-                    {item.startTime && (
-                      <p className="text-xs sm:text-sm text-muted-foreground">
-                        {format(new Date(item.startTime), "h:mm a")}
-                        {item.endTime ? ` – ${format(new Date(item.endTime), "h:mm a")}` : ""}
-                      </p>
-                    )}
-                    <h4 className="font-semibold text-base sm:text-lg text-foreground break-words">
-                      {item.title}
-                    </h4>
-                    {item.notes && (
-                      <p className="text-sm text-muted-foreground break-words">
-                        {item.notes}
-                      </p>
-                    )}
-                    <div className="flex flex-wrap items-center gap-2 mt-1 sm:mt-2">
-                      <Badge variant="outline">{item.kind}</Badge>
-                      {item.cost != null && (
-                        <span className="text-xs text-muted-foreground">
-                          {item.cost === 0
-                            ? "Free"
-                            : `${currency} ${item.cost.toLocaleString()}${item.isPerPerson ? " per person" : " for the group"}`}
-                          {" · est."}
-                        </span>
+                )}
+              </div>
+              <ul className="divide-y-[1.5px] divide-dashed divide-foreground/20">
+                {items.map((item) => (
+                  <li key={item.id} className="group grid grid-cols-[3.25rem_1fr_auto] sm:grid-cols-[4.5rem_1fr_auto] gap-x-3 px-4 sm:px-5 py-3.5">
+                    <div className="nums text-xs pt-1 text-muted-foreground">
+                      {fmtTime(item.startTime)}
+                      {item.endTime && <span className="hidden sm:inline"> –{fmtTime(item.endTime)}</span>}
+                    </div>
+                    <div className="min-w-0">
+                      <h4 className="font-semibold text-base leading-snug break-words">{item.title}</h4>
+                      {item.notes && <p className="mt-0.5 text-sm text-muted-foreground break-words">{item.notes}</p>}
+                      <div className="mt-1.5 flex items-center gap-1">
+                        <span className="stamp text-[10px] rotate-0 text-muted-foreground">{item.kind.toLowerCase()}</span>
+                        {!readOnly && (
+                          <span className="ml-1 flex sm:opacity-0 sm:group-hover:opacity-100 sm:focus-within:opacity-100 transition-opacity">
+                            <Button variant="ghost" size="icon" className="h-7 w-7" aria-label={`Edit ${item.title}`} onClick={() => handleOpenItineraryModal(item)}>
+                              <Pencil className="!size-3.5" />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-7 w-7"
+                              aria-label={`Delete ${item.title}`}
+                              onClick={() => handleDeleteItineraryItem(item.id, item.title)}
+                              disabled={deleteItineraryMutation.isPending}
+                            >
+                              <Trash2 className="!size-3.5 text-destructive" />
+                            </Button>
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                    <div className="nums text-sm text-right pt-0.5">
+                      {item.cost == null ? (
+                        ""
+                      ) : item.cost === 0 ? (
+                        "free"
+                      ) : (
+                        <>
+                          {money(item.cost, currency)}
+                          <div className="text-[11px] text-muted-foreground">{item.isPerPerson ? "each" : "group"}</div>
+                        </>
                       )}
                     </div>
-                  </div>
-
-                  {/* Action buttons */}
-                  {!readOnly && (
-                  <div className="flex space-x-2 justify-start mt-2 sm:mt-0
-                                  opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => handleOpenItineraryModal(item)}
-                    >
-                      <Pencil className="w-4 h-4" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={() =>
-                        handleDeleteItineraryItem(item.id, item.title)
-                      }
-                      disabled={deleteItineraryMutation.isPending}
-                    >
-                      <Trash2 className="w-4 h-4 text-destructive" />
-                    </Button>
-                  </div>
-                  )}
-                </div>
-              </div>
-              </div>
-              );
-            })
-          ) : (
-            <p className="text-muted-foreground text-center">
-              No itinerary items found for this trip.
-            </p>
-          )
-          )}
-        </CardContent>
-      </Card>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))
+        )}
+      </div>
 
       <ItineraryItemDialog
         tripId={tripId}
