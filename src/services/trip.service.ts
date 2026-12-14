@@ -34,19 +34,21 @@ const formatDate = (dateString: string): string => {
 
 export const generateTripPlan = async (
   tripId: string,
-  tripData: {
-    title: string;
-    startDate: string;
-    endDate: string;
-    budget?: number;
-    currency?: string;
-    description?: string;
-    travelers?: number;
-    origin?: string;
-    destinations?: string[];
-    styles?: string[];
-    interests?: string[];
-  }
+  tripData:
+    | {
+        title: string;
+        startDate: string;
+        endDate: string;
+        budget?: number;
+        currency?: string;
+        description?: string;
+        travelers?: number;
+        origin?: string;
+        destinations?: string[];
+        styles?: string[];
+        interests?: string[];
+      }
+    | { mode: "redo"; days: string[]; cheaper: boolean }
 ) => {
   try {
     

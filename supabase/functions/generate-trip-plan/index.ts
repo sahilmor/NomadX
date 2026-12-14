@@ -34,6 +34,10 @@ interface GeneratePlanRequest {
   destinations?: string[];
   styles?: string[];
   interests?: string[];
+  // "redo": rewrite the activities of some days (all of them for "make it cheaper").
+  mode?: "redo";
+  days?: string[];
+  cheaper?: boolean;
 }
 
 // Free text from the browser goes into the prompt: cap sizes, strip newlines
@@ -42,6 +46,204 @@ const clean = (v: unknown, max = 80): string =>
   typeof v === "string" ? v.replace(/[\r\n]+/g, " ").trim().slice(0, max) : "";
 const cleanList = (v: unknown, maxItems = 8): string[] =>
   Array.isArray(v) ? v.map((x) => clean(x)).filter(Boolean).slice(0, maxItems) : [];
+
+// Models tried in order: a 503 on one model shouldn't kill the plan.
+// NOTE: verified live on 2026-09-03 — gemini-flash-latest hangs >120s and
+// 2.5/2.0-flash return 404 for new API keys. flash-lite answers in ~7-11s.
+const GEMINI_MODELS = ["gemini-flash-lite-latest", "gemini-flash-latest"];
+
+/** Ask Gemini for JSON; returns the parsed object or an error string. */
+async function askGemini(prompt: string, apiKey: string): Promise<{ json?: any; error?: string }> {
+  let lastError = "";
+  for (const model of GEMINI_MODELS) {
+    const attempt = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            temperature: 0.8,
+            topK: 40,
+            topP: 0.95,
+            maxOutputTokens: 8192,
+            responseMimeType: "application/json",
+          },
+        }),
+      }
+    );
+    if (attempt.ok) {
+      const data = await attempt.json();
+      const text: string = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+      const startIndex = text.indexOf("{");
+      const endIndex = text.lastIndexOf("}");
+      if (startIndex === -1 || endIndex < startIndex) return { error: "No valid JSON object found in AI response." };
+      try {
+        return { json: JSON.parse(text.substring(startIndex, endIndex + 1)) };
+      } catch (e: any) {
+        return { error: `Failed to parse AI response: ${e.message}` };
+      }
+    }
+    lastError = await attempt.text();
+    console.error(`Gemini model ${model} failed:`, lastError);
+    // Next model on rate limits, server errors, or a model this key can't use
+    // (404). Other 4xx = our bug.
+    if (attempt.status !== 404 && attempt.status !== 429 && attempt.status < 500) break;
+  }
+  return { error: lastError || "AI request failed" };
+}
+
+// AI sometimes sends time-only strings ("10:00"), which Postgres rejects for a
+// timestamp column and which would fail a whole batch insert.
+const toTimestamp = (dateStr: string | undefined, timeStr: unknown): string | null => {
+  if (!timeStr || typeof timeStr !== "string") return null;
+  const t = timeStr.trim();
+  if (/^\d{4}-\d{2}-\d{2}(T| )/.test(t)) return t.replace(" ", "T");
+  if (/^\d{1,2}:\d{2}(:\d{2})?$/.test(t) && dateStr) {
+    return `${dateStr}T${t.length <= 5 ? t.padStart(5, "0") + ":00" : t}`;
+  }
+  return null;
+};
+
+const ACTIVITY_KINDS = ["SIGHT", "FOOD", "ACTIVITY", "REST"];
+const hhmm = (ts: string | null) => (ts ? String(ts).slice(11, 16) : "--:--");
+const ymd = (ts: string) => String(ts).slice(0, 10);
+
+/**
+ * Rewrite the activities (not travel or check-in) of the given days.
+ * cheaper=true is "make it cheaper"; false is "different ideas, same budget".
+ * Returns the rows removed and added so the app can offer undo.
+ */
+async function redoDays(supabase: any, tripId: string, days: string[], cheaper: boolean, apiKey: string) {
+  const { data: trip } = await supabase
+    .from("Trip")
+    .select("title, currency, budgetCap, totalTravelers")
+    .eq("id", tripId)
+    .single();
+  const { data: stops } = await supabase
+    .from("CityStop")
+    .select("id, name, arrival, departure")
+    .eq("tripId", tripId)
+    .order("order");
+  const { data: items } = await supabase
+    .from("ItineraryItem")
+    .select("*")
+    .eq("tripId", tripId)
+    .order("startTime");
+  const allItems: any[] = items || [];
+  const allStops: any[] = stops || [];
+  const currency = trip?.currency || "INR";
+
+  const stopFor = (d: string) =>
+    allStops.find((s) => ymd(s.arrival) <= d && d < ymd(s.departure)) ||
+    allStops.find((s) => ymd(s.arrival) <= d && d <= ymd(s.departure)) ||
+    allStops[allStops.length - 1];
+
+  const line = (i: any) =>
+    `${hhmm(i.startTime)}-${hhmm(i.endTime)} ${clean(i.title, 80)} (${i.kind}${i.cost != null ? `, ${i.cost} ${currency} per person` : ""})`;
+
+  const dayBlocks = days.map((d) => {
+    const dayItems = allItems.filter((i) => ymd(i.day) === d);
+    const kept = dayItems.filter((i) => !ACTIVITY_KINDS.includes(i.kind));
+    const current = dayItems.filter((i) => ACTIVITY_KINDS.includes(i.kind));
+    return `- ${d} in ${clean(stopFor(d)?.name || trip?.title, 60)}
+  Keep as is (plan around these times): ${kept.map(line).join("; ") || "none"}
+  Current activities to replace: ${current.map(line).join("; ") || "none"}`;
+  });
+  const elsewhere = allItems
+    .filter((i) => !days.includes(ymd(i.day)) && ACTIVITY_KINDS.includes(i.kind))
+    .map((i) => clean(i.title, 60))
+    .slice(0, 40);
+
+  const travelers = trip?.totalTravelers || 1;
+  const prompt = `You are re-planning part of a budget group trip in India.
+
+TRIP: ${clean(trip?.title, 120)} · ${travelers} traveler(s) · total budget ${trip?.budgetCap ? `${trip.budgetCap} ${currency} for the whole group` : "flexible"}
+
+GOAL: ${cheaper
+    ? "Make these days CHEAPER. Cut what one traveler spends on the activities by at least a third: free sights, walks, viewpoints, ghats and markets, street food and local eateries, skip paid extras. Keep the days fun and full."
+    : "Suggest DIFFERENT activities and food from the current ones. Keep what one traveler spends on the day's activities within 20% of the current total, never much more."}
+
+DAYS:
+${dayBlocks.join("\n")}
+
+Already planned on other days, don't repeat: ${elsewhere.join(", ") || "nothing"}
+
+Return ONLY JSON (no markdown):
+{"days":[{"date":"YYYY-MM-DD","items":[{"title":"...","kind":"SIGHT/FOOD/ACTIVITY/REST","startTime":"HH:MM","endTime":"HH:MM","cost":0,"notes":"tips","place":{"name":"...","lat":0,"lng":0}}]}]}
+
+RULES:
+- One entry per date above, 3-6 items each, fitted around the times to keep. Only SIGHT, FOOD, ACTIVITY or REST items: never repeat the travel or check-in items.
+- cost is PER PERSON in ${currency} (one traveler's ticket or meal). Use 0 for free things. Realistic local prices.
+- Real, specific places in that city with accurate coordinates in "place"; use null for "place" if there isn't one.`;
+
+  const ai = await askGemini(prompt, apiKey);
+  if (!ai.json) return { status: 502, body: { error: "Couldn't get new ideas from the AI. Try again.", details: ai.error } };
+
+  const removed: any[] = [];
+  const newItems: any[] = [];
+  const newPois: any[] = [];
+  for (const day of Array.isArray(ai.json.days) ? ai.json.days : []) {
+    const d = typeof day?.date === "string" ? day.date.slice(0, 10) : "";
+    if (!days.includes(d) || !Array.isArray(day.items)) continue;
+    // Travel and check-in stay as they were; drop any the AI repeats.
+    const fresh = day.items.filter(
+      (it: any) =>
+        typeof it?.title === "string" && it.title.trim() &&
+        !["MOVE", "STAY"].includes(String(it.kind).toUpperCase())
+    );
+    if (!fresh.length) continue; // never empty a day
+    const stop = stopFor(d);
+    removed.push(...allItems.filter((i) => ymd(i.day) === d && ACTIVITY_KINDS.includes(i.kind)));
+    for (const it of fresh.slice(0, 8)) {
+      let poiId: string | null = null;
+      const lat = Number(it.place?.lat), lng = Number(it.place?.lng);
+      if (it.place?.name && Number.isFinite(lat) && Number.isFinite(lng) && (lat || lng)) {
+        poiId = crypto.randomUUID();
+        newPois.push({
+          id: poiId, tripId, cityStopId: stop?.id || null, name: clean(it.place.name, 120),
+          lat, lng, description: null, cost: Number(it.cost) || 0,
+        });
+      }
+      newItems.push({
+        id: crypto.randomUUID(),
+        tripId,
+        day: d,
+        title: clean(it.title, 120),
+        kind: ACTIVITY_KINDS.includes(String(it.kind).toUpperCase()) ? String(it.kind).toUpperCase() : "ACTIVITY",
+        startTime: toTimestamp(d, it.startTime),
+        endTime: toTimestamp(d, it.endTime),
+        cost: Number.isFinite(Number(it.cost)) ? Math.max(0, Number(it.cost)) : null,
+        isPerPerson: true,
+        notes: typeof it.notes === "string" ? it.notes.slice(0, 600) : null,
+        poiId,
+      });
+    }
+  }
+  if (!newItems.length) return { status: 502, body: { error: "The AI didn't return a usable plan. Try again." } };
+
+  if (newPois.length) {
+    const { error } = await supabase.from("Poi").insert(newPois);
+    if (error) {
+      console.error("Redo: POI insert failed", error);
+      newItems.forEach((i) => (i.poiId = null));
+    }
+  }
+  const { data: added, error: addError } = await supabase.from("ItineraryItem").insert(newItems).select();
+  if (addError) {
+    console.error("Redo: insert failed", addError);
+    return { status: 500, body: { error: "Couldn't save the new plan." } };
+  }
+  if (removed.length) {
+    await supabase.from("ItineraryItem").delete().in("id", removed.map((i) => i.id));
+  }
+  const perPerson = (rows: any[]) => rows.reduce((n, i) => n + (Number(i.cost) || 0), 0);
+  return {
+    status: 200,
+    body: { success: true, removed, added, before: perPerson(removed), after: perPerson(added || []) },
+  };
+}
 
 serve(async (req: {
   headers: { get: (name: string) => string | null };
@@ -127,12 +329,11 @@ serve(async (req: {
     // parse request body
     const planRequest = await req.json();
 
+    const isRedo = planRequest.mode === "redo";
     // required fields
     if (
       !planRequest.tripId ||
-      !planRequest.title ||
-      !planRequest.startDate ||
-      !planRequest.endDate
+      (!isRedo && (!planRequest.title || !planRequest.startDate || !planRequest.endDate))
     ) {
       return new Response(
         JSON.stringify({
@@ -190,7 +391,7 @@ serve(async (req: {
     if ((usedToday ?? 0) >= AI_DAILY_LIMIT) {
       return new Response(
         JSON.stringify({
-          error: `Daily AI plan limit reached (${AI_DAILY_LIMIT}/day). Try again tomorrow.`,
+          error: `You've used today's ${AI_DAILY_LIMIT} AI requests (new plans and redone days both count). Try again tomorrow.`,
         }),
         { status: 429, headers: { "Content-Type": "application/json", ...corsHeaders } }
       );
@@ -198,6 +399,21 @@ serve(async (req: {
     await supabase
       .from("AiGeneration")
       .insert({ userId: user.id, tripId: planRequest.tripId });
+
+    if (isRedo) {
+      const days = (Array.isArray(planRequest.days) ? planRequest.days : [])
+        .filter((d) => typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d))
+        .slice(0, 21);
+      if (!days.length) {
+        return new Response(JSON.stringify({ error: "No days to redo" }), {
+          status: 400, headers: { "Content-Type": "application/json", ...corsHeaders },
+        });
+      }
+      const result = await redoDays(supabase, planRequest.tripId, days, planRequest.cheaper === true, GEMINI_API_KEY);
+      return new Response(JSON.stringify(result.body), {
+        status: result.status, headers: { "Content-Type": "application/json", ...corsHeaders },
+      });
+    }
 
     // compute days (inclusive)
     const start = new Date(planRequest.startDate);
@@ -392,93 +608,14 @@ IMPORTANT:
 - Include practical tips and insider knowledge
 - Consider the number of travelers in recommendations`;
 
-    // Call Gemini (with model fallbacks — a 503 on one model shouldn't kill the plan)
-    // NOTE: verified live on 2026-09-03 — gemini-flash-latest hangs >120s and
-    // 2.5/2.0-flash return 404 for new API keys. flash-lite answers in ~7-11s.
-    const GEMINI_MODELS = [
-      "gemini-flash-lite-latest",
-      "gemini-flash-latest",
-    ];
-
-    let geminiResponse: Response | null = null;
-    let lastGeminiError = "";
-    for (const model of GEMINI_MODELS) {
-      const generationConfig: Record<string, unknown> = {
-        temperature: 0.8,
-        topK: 40,
-        topP: 0.95,
-        maxOutputTokens: 8192,
-        responseMimeType: "application/json",
-      };
-      const attempt = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${GEMINI_API_KEY}`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }],
-            generationConfig,
-          }),
-        }
-      );
-      if (attempt.ok) {
-        geminiResponse = attempt;
-        break;
-      }
-      lastGeminiError = await attempt.text();
-      console.error(`Gemini model ${model} failed:`, lastGeminiError);
-      // Fall through to the next model on rate limits, server errors, or a
-      // model that isn't available for this key (404). Other 4xx = our bug.
-      if (attempt.status !== 404 && attempt.status !== 429 && attempt.status < 500) break;
-    }
-
-    if (!geminiResponse) {
-      const errText = lastGeminiError;
-      console.error("Gemini API error:", errText);
+    const ai = await askGemini(prompt, GEMINI_API_KEY);
+    if (!ai.json) {
       return new Response(
-        JSON.stringify({
-          error: "Failed to generate travel plan",
-          details: errText,
-        }),
+        JSON.stringify({ error: "Failed to generate travel plan", details: ai.error }),
         { status: 500, headers: { "Content-Type": "application/json", ...corsHeaders } }
       );
     }
-
-    const geminiData = await geminiResponse.json();
-    const aiContent =
-      geminiData.candidates?.[0]?.content?.parts?.[0]?.text || "";
-
-    // Parse JSON from AI
-    let travelPlan: any;
-    try {
-      // --- THIS IS THE FIX ---
-      // Clean the string before parsing:
-      // 1. Find the first '{'
-      // 2. Find the last '}'
-      // 3. Extract everything in between.
-      const startIndex = aiContent.indexOf('{');
-      const endIndex = aiContent.lastIndexOf('}');
-      
-      if (startIndex === -1 || endIndex === -1 || endIndex < startIndex) {
-        throw new Error("No valid JSON object found in AI response.");
-      }
-
-      const jsonString = aiContent.substring(startIndex, endIndex + 1);
-      travelPlan = JSON.parse(jsonString);
-      
-    } catch (e: any) {
-      console.error("Error parsing AI response:", e.message);
-      return new Response(
-        JSON.stringify({
-          error: "Failed to parse AI response",
-          details: e.message,
-          rawResponse: aiContent.substring(0, 500), // Show start of bad response
-        }),
-        { status: 500, headers: { "Content-Type": "application/json", ...corsHeaders } }
-      );
-    }
+    const travelPlan: any = ai.json;
 
     // --- SAVE DATA TO DATABASE ---
     const savedData: Record<string, any> = {};
@@ -551,20 +688,6 @@ IMPORTANT:
 
     // 3) Itinerary items
     if (Array.isArray(travelPlan.itinerary) && travelPlan.itinerary.length) {
-      // AI sometimes sends time-only strings ("10:00") which Postgres rejects
-      // for a timestamp column — that fails the ENTIRE batch insert. Sanitize.
-      const toTimestamp = (dateStr: string | undefined, timeStr: string | null | undefined): string | null => {
-        if (!timeStr || typeof timeStr !== "string") return null;
-        const t = timeStr.trim();
-        // Already a full date or ISO datetime
-        if (/^\d{4}-\d{2}-\d{2}(T| )/.test(t)) return t.replace(" ", "T");
-        // Time-only: combine with the day's date
-        if (/^\d{1,2}:\d{2}(:\d{2})?$/.test(t) && dateStr) {
-          return `${dateStr}T${t.length === 5 ? t + ":00" : t}`;
-        }
-        return null;
-      };
-
       const itineraryItemsPayload: any[] = [];
       travelPlan.itinerary.forEach((day: any) => {
         if (Array.isArray(day.items)) {

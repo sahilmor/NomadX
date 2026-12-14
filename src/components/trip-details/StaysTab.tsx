@@ -100,7 +100,7 @@ const StaysTab = ({ stays, cityStops, tripNights, travelers = 1, onSetNights, is
     <div className="space-y-6">
       <div className="rounded-lg border bg-muted/40 p-3 flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs sm:text-sm text-muted-foreground">
-          Assign nights to stays — same city can split across multiple stays. Your budget only counts what you assign.
+          Assign nights to stays — same city can split across multiple stays. Your budget only counts what you assign. Names and prices are AI estimates: check the real price and availability before you book.
         </p>
         {totalPicked > 0 && (
           <Badge variant="secondary" className="whitespace-nowrap">

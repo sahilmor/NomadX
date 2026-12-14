@@ -227,7 +227,7 @@ const TransportTab = ({ options, cityStops = [], travelers = 1, onToggle, isTogg
     <div className="space-y-6">
       <div className="rounded-lg border bg-muted/40 p-3 flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs sm:text-sm text-muted-foreground">
-          Pick how you travel, leg by leg — mix and match as many options as you want. Each pick lands in your budget.
+          Pick how you travel, leg by leg — mix and match as many options as you want. Each pick lands in your budget. Fares and timings are AI estimates: check them on the booking site before you pay.
         </p>
         {picked.length > 0 && (
           <Badge variant="secondary" className="whitespace-nowrap">

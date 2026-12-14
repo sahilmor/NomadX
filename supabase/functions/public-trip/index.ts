@@ -68,7 +68,7 @@ serve(async (req: Request) => {
     return json(404, { error: "Trip not found or link revoked" });
   }
 
-  const [cityStops, itinerary, pois, stays, transport] = await Promise.all([
+  const [cityStops, itinerary, stays, transport] = await Promise.all([
     supabase
       .from("CityStop")
       .select("id, name, arrival, departure, order, notes")
@@ -79,10 +79,6 @@ serve(async (req: Request) => {
       .select("id, title, day, kind, startTime, endTime, poiId, notes")
       .eq("tripId", trip.id)
       .order("day"),
-    supabase
-      .from("Poi")
-      .select("id, name, lat, lng, city, style, category, description")
-      .eq("tripId", trip.id),
     supabase
       .from("Stay")
       .select("id, name, type, tier, cityStopId, location, nights, isPerPerson")
@@ -105,7 +101,6 @@ serve(async (req: Request) => {
     },
     cityStops: cityStops.data || [],
     itinerary: itinerary.data || [],
-    pois: pois.data || [],
     stays: stays.data || [],
     transport: transport.data || [],
   });

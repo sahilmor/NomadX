@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Plus, MapPin, Calendar, DollarSign, Users } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAuth } from "@/contexts/AuthContext";
@@ -30,6 +31,9 @@ const Dashboard = () => {
     countriesPlanned: 0,
   });
   const [userName, setUserName] = useState("");
+  const [destination, setDestination] = useState("");
+  const navigate = useNavigate();
+  const startTrip = (title: string) => title.trim() && navigate("/trip/new", { state: { title: title.trim() } });
 
   useEffect(() => {
     const fetchDashboardData = async () => {
@@ -131,6 +135,53 @@ const Dashboard = () => {
       gradient: "from-primary to-coral",
     },
   ];
+
+  // First visit (no trips of their own or joined): one question instead of an empty dashboard.
+  if (stats.activeTrips === 0) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center px-4 pt-20 pb-12">
+        <div className="w-full max-w-xl text-center space-y-6">
+          <div className="space-y-2">
+            <h1 className="text-3xl sm:text-4xl font-black text-gradient-hero">
+              Where to next, {userName || "traveler"}?
+            </h1>
+            <p className="text-muted-foreground">
+              Name a place and get a day-by-day plan with real costs per person in about a minute.
+            </p>
+          </div>
+          <form
+            className="flex flex-col sm:flex-row gap-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              startTrip(destination);
+            }}
+          >
+            <Input
+              autoFocus
+              aria-label="Where do you want to go?"
+              placeholder="e.g. Rishikesh, Goa, Spiti"
+              value={destination}
+              onChange={(e) => setDestination(e.target.value)}
+              className="h-12 text-base"
+            />
+            <Button type="submit" className="btn-hero h-12 px-6" disabled={!destination.trim()}>
+              Plan it
+            </Button>
+          </form>
+          <div className="flex flex-wrap justify-center gap-2">
+            {["Rishikesh", "Goa", "Manali", "Jaipur", "Varanasi", "Kasol"].map((place) => (
+              <Button key={place} type="button" variant="outline" size="sm" className="rounded-full" onClick={() => startTrip(place)}>
+                {place}
+              </Button>
+            ))}
+          </div>
+          <p className="text-sm text-muted-foreground">
+            Friends already planning? Open the invite link they sent you to join their trip.
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   const calculateProgress = (trip: any) => {
     const start = new Date(trip.startDate);

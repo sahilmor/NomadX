@@ -200,7 +200,8 @@ const PrintSummary = () => {
         {/* Budget */}
         {total > 0 && (
           <section className="break-inside-avoid">
-            <h2 className="text-lg font-bold mb-3">Budget summary</h2>
+            <h2 className="text-lg font-bold mb-1">Budget summary</h2>
+            <p className="text-xs text-gray-500 mb-3">Planned prices are AI estimates; logged expenses are what you entered.</p>
             <table className="w-full text-sm">
               <tbody>
                 {categoryTotals.map(([cat, amt]) => (

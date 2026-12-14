@@ -404,6 +404,7 @@ const TripDetail = () => {
               itinerary={itinerary || []}
               pois={pois || []}
               readOnly={readOnly}
+              currency={trip.currency}
             />
           </TabsContent>
 
