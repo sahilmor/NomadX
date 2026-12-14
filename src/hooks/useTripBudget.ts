@@ -132,12 +132,14 @@ export const useTripBudget = (
       });
     }
 
-    // 2) Plan estimates from the itinerary — but ONLY food and activities.
-    //    Stay and Move costs come from the user's picks instead, so they are
-    //    excluded here to avoid double counting.
+    // 2) Itinerary costs. AI plan Stay/Move estimates are skipped: those costs
+    //    come from the user's picks, so counting them would double count.
+    //    Expenses logged by hand on the Budget tab are always counted; they
+    //    are the ones with no start time (AI plan items always carry one —
+    //    the same split migration 018 relies on).
     for (const item of itinerary || []) {
       if (!item.cost || item.cost <= 0) continue;
-      if (item.kind === "STAY" || item.kind === "MOVE") continue;
+      if ((item.kind === "STAY" || item.kind === "MOVE") && item.startTime) continue;
       // AI estimates are one traveler's price; logged expenses are group totals.
       const perPerson = item.isPerPerson && travelers > 1;
       items.push({
