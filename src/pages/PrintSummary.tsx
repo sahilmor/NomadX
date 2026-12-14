@@ -3,6 +3,7 @@
 // layout (TripIt-style), screen chrome hidden by print CSS.
 
 import { useParams, Link } from "react-router-dom";
+import { money } from "@/lib/utils";
 import { format, differenceInDays } from "date-fns";
 import { Printer, ArrowLeft } from "lucide-react";
 import { useTrip } from "@/services/trip.service";
@@ -102,7 +103,7 @@ const PrintSummary = () => {
           <p className="text-sm text-muted-foreground mt-1">
             {format(startDate, "EEEE, MMM d, yyyy")} –{" "}
             {format(endDate, "EEEE, MMM d, yyyy")} ({duration} days)
-            {trip.totalTravelers ? ` · ${trip.totalTravelers} travelers` : ""}
+            {trip.totalTravelers ? ` · ${trip.totalTravelers} ${trip.totalTravelers === 1 ? "person" : "people"}` : ""}
           </p>
           {cityStops && cityStops.length > 0 && (
             <p className="text-sm mt-1">
@@ -135,7 +136,7 @@ const PrintSummary = () => {
                           <li key={item.id} className="text-sm leading-snug">
                             {item.startTime && (
                               <span className="inline-block w-14 font-medium text-muted-foreground">
-                                {item.startTime.slice(0, 5)}
+                                {item.startTime.slice(11, 16)}
                               </span>
                             )}
                             <span className="font-medium">{item.title}</span>
@@ -208,20 +209,20 @@ const PrintSummary = () => {
                   <tr key={cat} className="border-b border-border/60">
                     <td className="py-1">{cat}</td>
                     <td className="py-1 text-right font-medium">
-                      {trip.currency} {Math.round(amt).toLocaleString()}
+                      {money(amt, trip.currency)}
                     </td>
                   </tr>
                 ))}
                 <tr>
                   <td className="py-1.5 font-bold">Total</td>
                   <td className="py-1.5 text-right font-bold">
-                    {trip.currency} {total.toLocaleString()}
+                    {money(total, trip.currency)}
                   </td>
                 </tr>
                 <tr>
                   <td className="py-1 text-muted-foreground">Per person ({travelers})</td>
                   <td className="py-1 text-right font-medium">
-                    {trip.currency} {Math.round(total / travelers).toLocaleString()}
+                    {money(total / travelers, trip.currency)}
                   </td>
                 </tr>
               </tbody>

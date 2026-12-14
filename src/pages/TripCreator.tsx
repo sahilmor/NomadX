@@ -455,7 +455,7 @@ const TripCreator = () => {
                   htmlFor="endDate"
                   className="text-sm font-medium"
                 >
-                  Back
+                  Coming back
                 </Label>
                 <Input
                   id="endDate"
