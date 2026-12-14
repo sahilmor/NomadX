@@ -3,23 +3,18 @@ import {
   BedDouble,
   MapPin,
   Check,
-  IndianRupee,
   ExternalLink,
   Minus,
   Plus,
-  BookOpen,
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { cn, money } from "@/lib/utils";
 import { differenceInDays } from "date-fns";
-import {
-  googleMapsUrl,
-  bookingUrl,
-  type Stay,
-  type CityStopInfo,
-} from "@/services/stays-transport.service";
+import type { Stay, CityStopInfo } from "@/services/stays-transport.service";
+import { bookingUrl, earnsCommission, googleMapsUrl } from "@/lib/bookingLinks";
+import { BookingLink } from "./BookingLink";
 
 interface StaysTabProps {
   stays: Stay[];
@@ -32,9 +27,9 @@ interface StaysTabProps {
 }
 
 const tierConfig: Record<string, { label: string; className: string }> = {
-  BUDGET: { label: "Budget", className: "bg-green-500/15 text-green-600 dark:text-green-400" },
-  MIDRANGE: { label: "Mid-range", className: "bg-blue-500/15 text-blue-600 dark:text-blue-400" },
-  UNIQUE: { label: "Unique stay", className: "bg-purple-500/15 text-purple-600 dark:text-purple-400" },
+  BUDGET: { label: "Budget", className: "bg-mustard text-foreground" },
+  MIDRANGE: { label: "Mid-range", className: "bg-secondary text-foreground" },
+  UNIQUE: { label: "Unique stay", className: "bg-coral-light text-foreground" },
 };
 
 const StaysTab = ({ stays, cityStops, tripNights, travelers = 1, onSetNights, isSetting, readOnly = false }: StaysTabProps) => {
@@ -57,6 +52,7 @@ const StaysTab = ({ stays, cityStops, tripNights, travelers = 1, onSetNights, is
     cityStops.forEach((cs) => (map[cs.id] = cs.name));
     return map;
   }, [cityStops]);
+  const stopById = useMemo(() => new Map(cityStops.map((cs) => [cs.id, cs])), [cityStops]);
 
   const grouped = useMemo(() => {
     const map = new Map<string, Stay[]>();
@@ -100,12 +96,11 @@ const StaysTab = ({ stays, cityStops, tripNights, travelers = 1, onSetNights, is
     <div className="space-y-6">
       <div className="rounded-lg border bg-muted/40 p-3 flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs sm:text-sm text-muted-foreground">
-          Assign nights to stays — same city can split across multiple stays. Your budget only counts what you assign. Names and prices are AI estimates: check the real price and availability before you book.
+          Assign nights to stays — same city can split across multiple stays. Your budget only counts what you assign. Names and prices are AI estimates: check the real price and availability before you book.{earnsCommission && " Booking links may earn NomadX a small commission; your price stays the same."}
         </p>
         {totalPicked > 0 && (
           <Badge variant="secondary" className="whitespace-nowrap">
-            {totalPicked}/{tripNights} nights &bull; {"\u20B9"}
-            {totalStayCost.toLocaleString()}
+            {totalPicked}/{tripNights} nights &bull; {money(totalStayCost)}
           </Badge>
         )}
       </div>
@@ -155,42 +150,31 @@ const StaysTab = ({ stays, cityStops, tripNights, travelers = 1, onSetNights, is
                           <MapPin className="w-3 h-3 flex-shrink-0" /> {stay.location}
                         </p>
                       )}
-                      <div className="flex items-baseline gap-1">
-                        <IndianRupee className="w-3.5 h-3.5 text-primary" />
-                        <span className="text-lg font-bold">
-                          {stay.costPerNight.toLocaleString()}
-                        </span>
+                      <div className="flex items-baseline gap-1 flex-wrap">
+                        <span className="text-lg font-bold nums">{money(stay.costPerNight)}</span>
                         <span className="text-xs text-muted-foreground">
-                          /night{stay.isPerPerson && travelers > 1 ? ` \u00d7 ${travelers} travelers` : " \u00b7 per room/bed"}
+                          /night{stay.isPerPerson && travelers > 1 ? ` \u00d7 ${travelers} people` : " \u00b7 per room/bed"}
                         </span>
                         {picked && (
-                          <span className="text-xs text-muted-foreground ml-auto">
-                            = {"\u20B9"}{(stay.nights * stay.costPerNight * (stay.isPerPerson ? travelers : 1)).toLocaleString()}
+                          <span className="text-xs text-muted-foreground ml-auto nums">
+                            = {money(stay.nights * stay.costPerNight * (stay.isPerPerson ? travelers : 1))}
                           </span>
                         )}
                       </div>
 
                       <div className="flex gap-1.5">
-                        <a
-                          href={googleMapsUrl(stay)}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="flex-1"
-                        >
-                          <Button size="sm" variant="outline" className="w-full text-xs h-8">
+                        <Button asChild size="sm" variant="outline" className="flex-1 h-8 text-xs">
+                          <a href={googleMapsUrl(stay)} target="_blank" rel="noopener noreferrer">
                             <ExternalLink className="w-3 h-3 mr-1" /> Maps
-                          </Button>
-                        </a>
-                        <a
-                          href={bookingUrl(stay)}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="flex-1"
+                          </a>
+                        </Button>
+                        <BookingLink
+                          site="booking.com"
+                          kind="stay"
+                          href={bookingUrl(stay, stay.cityStopId ? stopById.get(stay.cityStopId) : undefined, travelers)}
                         >
-                          <Button size="sm" variant="outline" className="w-full text-xs h-8">
-                            <BookOpen className="w-3 h-3 mr-1" /> Book
-                          </Button>
-                        </a>
+                          Book
+                        </BookingLink>
                       </div>
 
                       <div className="flex items-center justify-between rounded-md border p-1">

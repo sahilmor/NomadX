@@ -6,21 +6,18 @@ import {
   Car,
   Plane,
   Footprints,
-  IndianRupee,
   Check,
   Lightbulb,
   ArrowRight,
   MapPin,
-  ExternalLink,
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { cn, money } from "@/lib/utils";
 import type { TransportOption, CityStopInfo } from "@/services/stays-transport.service";
-
-const slugify = (s: string | null | undefined) =>
-  (s || "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+import { earnsCommission, ixigoTrainUrl, mmtBusUrl, redbusUrl } from "@/lib/bookingLinks";
+import { BookingLink } from "./BookingLink";
 
 interface TransportTabProps {
   options: TransportOption[];
@@ -65,6 +62,14 @@ const TransportTab = ({ options, cityStops = [], travelers = 1, onToggle, isTogg
     const ti = cityOrder.get((to || "").toLowerCase());
     if (fi == null || ti == null || fi === ti) return null;
     return fi < ti ? "outbound" : "return";
+  };
+
+  // Travel day for a leg: arrival at the next stop, or leaving the last one on the way back.
+  const legDate = (from: string, to: string) => {
+    const stop = (name: string) => cityStops.find((cs) => cs.name.toLowerCase() === name.toLowerCase());
+    return legDirection(from, to) === "return"
+      ? stop(from)?.departure
+      : stop(to)?.arrival ?? stop(from)?.departure;
   };
   const intercityLegs = useMemo(() => {
     const map = new Map<string, TransportOption[]>();
@@ -137,10 +142,7 @@ const TransportTab = ({ options, cityStops = [], travelers = 1, onToggle, isTogg
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               {opt.cost != null ? (
-                <span className="text-sm font-bold flex items-center">
-                  <IndianRupee className="w-3.5 h-3.5 text-primary" />
-                  {opt.cost.toLocaleString()}
-                </span>
+                <span className="text-sm font-bold nums">{money(opt.cost)}</span>
               ) : (
                 <span className="text-sm text-muted-foreground">Varies</span>
               )}
@@ -148,13 +150,13 @@ const TransportTab = ({ options, cityStops = [], travelers = 1, onToggle, isTogg
                 <span className="text-xs text-muted-foreground">
                   {opt.isPerPerson
                     ? travelers > 1
-                      ? `per person \u00b7 \u20b9${(opt.cost * travelers).toLocaleString()} total`
+                      ? `per person \u00b7 ${money(opt.cost * travelers)} total`
                       : "per person"
                     : "for the group"}
                 </span>
               )}
               {opt.duration && (
-                <span className="text-xs text-muted-foreground">&bull; {opt.duration}</span>
+                <span className="text-xs text-muted-foreground whitespace-nowrap">&bull; {opt.duration}</span>
               )}
             </div>
             {readOnly ? (
@@ -173,48 +175,30 @@ const TransportTab = ({ options, cityStops = [], travelers = 1, onToggle, isTogg
 
           {opt.tips && (
             <p className="text-xs text-muted-foreground flex gap-1.5 pt-1 border-t">
-              <Lightbulb className="w-3.5 h-3.5 flex-shrink-0 mt-0.5 text-amber-500" />
+              <Lightbulb className="w-3.5 h-3.5 flex-shrink-0 mt-0.5 text-foreground" />
               {opt.tips}
             </p>
           )}
 
-          {opt.scope === "INTERCITY" && (opt.mode === "BUS" || opt.mode === "TRAIN") && (
+          {opt.scope === "INTERCITY" && opt.fromCity && opt.toCity && (opt.mode === "BUS" || opt.mode === "TRAIN") && (
             <div className="flex gap-1.5 pt-1 border-t">
-              {opt.mode === "BUS" && (
+              {opt.mode === "BUS" ? (
                 <>
-                  <a
-                    className="flex-1"
-                    target="_blank"
-                    rel="noreferrer"
-                    href={`https://www.redbus.in/bus-tickets/${slugify(opt.fromCity)}-to-${slugify(opt.toCity)}`}
+                  <BookingLink site="redbus" kind="bus" href={redbusUrl(opt.fromCity, opt.toCity)}>
+                    RedBus
+                  </BookingLink>
+                  <BookingLink
+                    site="makemytrip"
+                    kind="bus"
+                    href={mmtBusUrl(opt.fromCity, opt.toCity, legDate(opt.fromCity, opt.toCity))}
                   >
-                    <Button size="sm" variant="outline" className="w-full text-xs h-7">
-                      <ExternalLink className="w-3 h-3 mr-1" /> RedBus
-                    </Button>
-                  </a>
-                  <a
-                    className="flex-1"
-                    target="_blank"
-                    rel="noreferrer"
-                    href={`https://www.makemytrip.com/bus-tickets/onward/${slugify(opt.fromCity)}-to-${slugify(opt.toCity)}-buses.html`}
-                  >
-                    <Button size="sm" variant="outline" className="w-full text-xs h-7">
-                      <ExternalLink className="w-3 h-3 mr-1" /> MakeMyTrip
-                    </Button>
-                  </a>
+                    MakeMyTrip
+                  </BookingLink>
                 </>
-              )}
-              {opt.mode === "TRAIN" && (
-                <a
-                  className="flex-1"
-                  target="_blank"
-                  rel="noreferrer"
-                  href={`https://www.ixigo.com/trains/from-${slugify(opt.fromCity)}/to-${slugify(opt.toCity)}`}
-                >
-                  <Button size="sm" variant="outline" className="w-full text-xs h-7">
-                    <ExternalLink className="w-3 h-3 mr-1" /> Check on ixigo
-                  </Button>
-                </a>
+              ) : (
+                <BookingLink site="ixigo" kind="train" href={ixigoTrainUrl(opt.fromCity, opt.toCity)}>
+                  Check on ixigo
+                </BookingLink>
               )}
             </div>
           )}
@@ -227,12 +211,11 @@ const TransportTab = ({ options, cityStops = [], travelers = 1, onToggle, isTogg
     <div className="space-y-6">
       <div className="rounded-lg border bg-muted/40 p-3 flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs sm:text-sm text-muted-foreground">
-          Pick how you travel, leg by leg — mix and match as many options as you want. Each pick lands in your budget. Fares and timings are AI estimates: check them on the booking site before you pay.
+          Pick how you travel, leg by leg — mix and match as many options as you want. Each pick lands in your budget. Fares and timings are AI estimates: check them on the booking site before you pay.{earnsCommission && " Booking links may earn NomadX a small commission; your price stays the same."}
         </p>
         {picked.length > 0 && (
           <Badge variant="secondary" className="whitespace-nowrap">
-            {picked.length} picked &bull; {"\u20B9"}
-            {pickedTotal.toLocaleString()}
+            {picked.length} picked &bull; {money(pickedTotal)}
           </Badge>
         )}
       </div>

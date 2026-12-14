@@ -83,16 +83,6 @@ export const useTripCityStops = (tripId: string) =>
     enabled: !!tripId,
   });
 
-export const googleMapsUrl = (stay: { name: string; location: string | null }) => {
-  const q = encodeURIComponent([stay.name, stay.location].filter(Boolean).join(', '));
-  return `https://www.google.com/maps/search/?api=1&query=${q}`;
-};
-
-export const bookingUrl = (stay: { name: string; location: string | null }) => {
-  const q = encodeURIComponent([stay.name, stay.location].filter(Boolean).join(', '));
-  return `https://www.booking.com/search.html?ss=${q}`;
-};
-
 /**
  * Keeps exactly one Expense row per picked stay. Its amount always equals
  * costPerNight x assigned nights. Deleting the pick deletes the expense.

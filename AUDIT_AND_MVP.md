@@ -212,6 +212,26 @@ Create trip (origin → destination, dates, people, budget, style)
 - **AI quota** was already in place from Phase 0 (`AI_DAILY_LIMIT`, default 5/day; full plans and redone days both count).
 - The Privacy Policy names PostHog and Sentry and what each receives.
 
+## Status: Phase 5 (look and feel)
+
+- Poster look with ticket details: cream paper, ink, one colour per trip (`src/lib/tripColor.ts`), Bricolage Grotesque and IBM Plex Mono, dashed tear lines and stamps (`.tear`, `.stamp`, `.sticker`, `.nums` in `index.css`).
+- New landing page around a sample trip; dashboard and My trips use trip tickets (`TripPoster`); trip page has a poster header with the per-person sticker and pinned tabs that fit a phone.
+- Money shows as ₹ with Indian grouping everywhere (`money()` in `src/lib/utils.ts`).
+
+## Status: Phase 6 (monetize: affiliate links)
+
+- **Booking links fixed.** MakeMyTrip bus links were 404s and ixigo train links fell back to a generic list. They now open the route (`src/lib/bookingLinks.ts`): Booking.com with the stop's dates and group size, MakeMyTrip with the travel day, RedBus and ixigo on the route page.
+- **Affiliate ids** are read from `VITE_BOOKING_AID` (Booking.com's `aid`) and `VITE_AFFILIATE_LINK` (an affiliate network's redirect link with `{url}`, used for every other shop). Both are empty, so links earn nothing until you set them. Links carry `rel="sponsored"`.
+- **Disclosure**: when an id is set, the Stays and Travel tabs say links may earn a commission; Terms and Privacy say so either way.
+- **Measured**: every booking click sends `booking_clicked` to PostHog with `site` (booking.com, redbus, makemytrip, ixigo) and `kind` (stay, bus, train). Affiliate programs ask for traffic numbers when you apply; this is where they come from.
+- Check: `node src/lib/bookingLinks.check.ts`.
+- **Razorpay paywall: not built.** The roadmap adds it only if AI cost demands it. On 14 Dec 2026 there had been 13 AI requests in total, all from test accounts, on Gemini Flash-Lite, with a limit of 5 a day per account. Build it when the Gemini bill (Google AI Studio → usage) passes what affiliate income covers, or when people regularly hit the daily limit (`ai_failed` events with status 429 in PostHog). The `Subscription` table is still unused and ready for it.
+
+**To turn the money on (needs you):**
+1. Apply to an Indian affiliate network that covers MakeMyTrip, RedBus and ixigo (for example Cuelinks, EarnKaro or vCommission) and copy its "deep link" format. Set it on Vercel as `VITE_AFFILIATE_LINK`, with `{url}` where the shop link goes.
+2. Optional: apply to Booking.com's Affiliate Partner Programme and set the partner id as `VITE_BOOKING_AID` (it then overrides the network for Booking.com links).
+3. Redeploy, open a trip's Stays tab on the live site, and check that the Book link carries your id.
+
 ## Before launch
 
 **Done 2026-12-14.** Daily AI limit kept at 5 (the default; no secret set). Leaked-password protection still shows as off in the security advisor; it needs Supabase's Pro plan.
