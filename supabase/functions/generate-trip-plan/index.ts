@@ -6,6 +6,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 const ALLOWED_ORIGINS = [
   "https://x-nomad.vercel.app",
   "http://localhost:8080",
+  "http://127.0.0.1:8080", // second local session for two-account tests
 ];
 
 declare const Deno: {
