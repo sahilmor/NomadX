@@ -1,6 +1,6 @@
 # NomadX
 
-**Live app:** [x-nomad.vercel.app](https://x-nomad.vercel.app)
+**Live app:** [nomadx.site](https://nomadx.site)
 
 AI trip planner for budget group trips in India: get a full plan with realistic prices, see the cost per person, plan live with friends, then split and settle on the trip.
 
