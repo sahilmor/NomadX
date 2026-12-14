@@ -34,7 +34,7 @@ const privacy: Section[] = [
     h: "Who can see it",
     p: [
       "Members of a trip see that trip, including the expenses and who paid. If you turn on a public share link, anyone with the link can see the itinerary (not expenses).",
-      "Service providers that process data for us: Supabase (database and sign-in), Vercel (hosting), PostHog (usage statistics), and Google (Gemini AI, Google sign-in and the Gmail account that sends our emails). Your data may be processed outside India.",
+      "Service providers that process data for us: Supabase (database and sign-in), Vercel (hosting), PostHog (usage statistics), Sentry (error reports and page-load timing: what broke or was slow, on which page and browser, tied to your account's random ID, without your IP address), and Google (Gemini AI, Google sign-in and the Gmail account that sends our emails). Your data may be processed outside India.",
       "We don't sell your data or share it for advertising.",
     ],
   },
