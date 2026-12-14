@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import type { Session, User } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
+import { track } from '@/lib/analytics';
 
 interface AuthContextType {
   user: User | null;
@@ -42,6 +43,13 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       
       // Handle OAuth callback events
       if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') {
+        const u = session?.user;
+        // Google sign-ups: first sign-in happens the moment the account is made.
+        // Email sign-ups are counted in signUpWithPassword.
+        if (event === 'SIGNED_IN' && u && u.app_metadata?.provider !== 'email' && u.last_sign_in_at
+            && Math.abs(Date.parse(u.last_sign_in_at) - Date.parse(u.created_at)) < 60_000) {
+          track('signed_up', { method: u.app_metadata?.provider }, u.id);
+        }
         setSession(session);
         setUser(session?.user ?? null);
       } else if (event === 'SIGNED_OUT') {

@@ -73,6 +73,7 @@ import {
 
 type ItineraryItem = Tables<"ItineraryItem">;
 import type { TripWithOwner } from "@/services/trip.service";
+import { track } from "@/lib/analytics";
 
 // -------------------- ROW ACTIONS (EDIT + DELETE) --------------------
 
@@ -306,6 +307,7 @@ const ExpenseDialog: React.FC<ExpenseDialogProps> = ({
 
       createMutation.mutate(payload as TablesInsert<"ItineraryItem">, {
         onSuccess: () => {
+          track("expense_logged", { trip_id: tripId });
           toast({
             title: "Expense Added",
             description: `${formData.title} has been added.`,

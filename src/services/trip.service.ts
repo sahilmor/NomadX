@@ -1,6 +1,7 @@
 import { supabase } from '@/integrations/supabase/client';
 import type { Tables, TablesInsert, TablesUpdate } from '@/integrations/supabase/types';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'; 
+import { track } from '@/lib/analytics';
 
 type Trip = Tables<'Trip'>;
 type TripInsert = TablesInsert<'Trip'>;
@@ -76,7 +77,9 @@ export const generateTripPlan = async (
       }),
     });
 
+    const kind = "mode" in tripData ? (tripData.cheaper ? "cheaper" : "new_ideas") : "full_plan";
     if (!response.ok) {
+      track('ai_failed', { kind, status: response.status });
       let errorMessage = 'Failed to generate travel plan';
       try {
         const errorData = await response.json();
@@ -99,6 +102,7 @@ export const generateTripPlan = async (
     }
 
     const result = await response.json();
+    track('ai_used', { kind, trip_id: tripId });
     return { data: result, error: null };
   } catch (error: any) {
     console.error('Error generating trip plan:', {
@@ -126,6 +130,7 @@ export const createTrip = async (tripData: TripInsert) => {
       return { data: null, error };
     }
 
+    track('trip_created', { trip_id: data.id });
     return { data: data as Trip, error: null };
   } catch (error: any) {
     console.error('Error in createTrip:', error);
@@ -498,6 +503,7 @@ export const getTripInvitePreview = async (code: string) => {
 export const joinTripByCode = async (code: string) => {
   const { data, error } = await supabase.rpc('join_trip', { c: code });
   if (error) throw error;
+  track('trip_joined', { trip_id: data });
   return data;
 };
 

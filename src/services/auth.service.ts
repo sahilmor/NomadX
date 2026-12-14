@@ -1,6 +1,7 @@
 import { supabase } from '@/integrations/supabase/client';
 import type { SignUpWithPasswordCredentials, SignInWithPasswordCredentials } from '@supabase/supabase-js';
 import { ensureUserExists } from './user.service';
+import { track } from '@/lib/analytics';
 
 // Sign up with email and password
 export const signUpWithPassword = async (credentials: SignUpWithPasswordCredentials) => {
@@ -8,6 +9,7 @@ export const signUpWithPassword = async (credentials: SignUpWithPasswordCredenti
   // We use the standard supabase.auth.signUp, not the RPC function.
   const result = await supabase.auth.signUp(credentials);
   // --- END FIX ---
+  if (result.data.user) track('signed_up', { method: 'email' }, result.data.user.id);
   
   // If signup successful, our DB trigger will handle creating the user.
   // The trigger might fail if the username is taken, which is what we want.

@@ -19,6 +19,7 @@ const privacy: Section[] = [
       "Profile: home city, interests and currency, if you add them.",
       "Trips: destinations, dates, budgets, plans, stays, transport, expenses and how they're split.",
       "Technical: your sign-in session is stored in your browser. Our hosting providers keep standard server logs, including IP addresses. We don't use advertising or analytics cookies.",
+      "Usage: when you sign up, create or join a trip, use AI planning or log an expense, we record that it happened, tied to your account's random ID (not your name or email), so we can see which parts of NomadX people use. These events go to PostHog.",
     ],
   },
   {
@@ -33,7 +34,7 @@ const privacy: Section[] = [
     h: "Who can see it",
     p: [
       "Members of a trip see that trip, including the expenses and who paid. If you turn on a public share link, anyone with the link can see the itinerary (not expenses).",
-      "Service providers that process data for us: Supabase (database and sign-in), Vercel (hosting), and Google (Gemini AI, Google sign-in and the Gmail account that sends our emails). Your data may be processed outside India.",
+      "Service providers that process data for us: Supabase (database and sign-in), Vercel (hosting), PostHog (usage statistics), and Google (Gemini AI, Google sign-in and the Gmail account that sends our emails). Your data may be processed outside India.",
       "We don't sell your data or share it for advertising.",
     ],
   },
