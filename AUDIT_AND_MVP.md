@@ -145,7 +145,8 @@ Create trip (origin → destination, dates, people, budget, style)
 | **2 — Core loop** | Structured trip form, profile → AI context, per-person cost headline, invite-by-link, OG previews | 1–2 weeks |
 | **3 — Trust and polish** | Password reset, account deletion, Terms/Privacy, "AI estimate" labels and booking links, onboarding | 1 week |
 | **4 — Measure** | PostHog funnel, Sentry, AI quota, then launch to 50 real friend groups | 3–4 days |
-| **5 — Monetize** | Affiliate links first, then a Razorpay paywall if AI cost demands it | 1 week |
+| **5 — Look and feel** | Replace the template look (gradients, gradient text, icon-tile grids, emoji greetings, Poppins) with one chosen visual direction; rebuild the landing page around the real product; phone-first trip page (tabs visible, no nested cards, ₹ not $); remove the "thousands of travelers" claim | 1–2 weeks |
+| **6 — Monetize** | Affiliate links first, then a Razorpay paywall if AI cost demands it | 1 week |
 
 ---
 
