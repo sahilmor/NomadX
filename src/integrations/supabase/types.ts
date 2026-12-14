@@ -684,6 +684,14 @@ export type Database = {
         Args: { c: string }
         Returns: string
       }
+      export_my_data: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      delete_my_account: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
     }
     Enums: {
       ExpenseCategory:

@@ -175,6 +175,11 @@ const Signup = () => {
             >
               {loading ? "Creating account..." : "Sign Up"}
             </Button>
+            <p className="text-center text-xs text-muted-foreground">
+              By signing up you agree to our{" "}
+              <Link to="/terms" className="underline">Terms</Link> and{" "}
+              <Link to="/privacy" className="underline">Privacy Policy</Link>.
+            </p>
           </form>
 
           <div className="relative my-6 sm:my-8">

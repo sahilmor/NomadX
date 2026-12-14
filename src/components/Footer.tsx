@@ -59,8 +59,8 @@ const Footer = () => {
               </li>
               <li className="flex items-center space-x-2">
                 <Mail className="w-4 h-4 text-primary" />
-                <a href="mailto:hello@nomadx.app" className="hover:text-primary transition-colors">
-                  hello@nomadx.app
+                <a href="mailto:nomadx.trips@gmail.com" className="hover:text-primary transition-colors">
+                  nomadx.trips@gmail.com
                 </a>
               </li>
             </ul>
@@ -74,8 +74,8 @@ const Footer = () => {
           </p>
           
           <div className="flex items-center gap-6 text-xs text-muted-foreground">
-            <Link to="#" className="hover:text-foreground transition-colors">Privacy Policy</Link>
-            <Link to="#" className="hover:text-foreground transition-colors">Terms of Service</Link>
+            <Link to="/privacy" className="hover:text-foreground transition-colors">Privacy Policy</Link>
+            <Link to="/terms" className="hover:text-foreground transition-colors">Terms of Service</Link>
             <div className="flex items-center gap-1 bg-muted/50 px-2 py-1 rounded-md">
               <span>Built with</span>
               <Heart className="w-3 h-3 text-coral fill-coral animate-pulse" />

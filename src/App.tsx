@@ -28,6 +28,7 @@ const MyTrips = lazy(() => import("./pages/MyTrips"));
 const Friends = lazy(() => import("./pages/Friends"));
 const PublicTrip = lazy(() => import("./pages/PublicTrip"));
 const ResetPassword = lazy(() => import("./pages/ResetPassword"));
+const Legal = lazy(() => import("./pages/Legal"));
 
 const queryClient = new QueryClient();
 
@@ -69,6 +70,8 @@ const App = () => (
 
               {/* Public share links — no auth, but still branded */}
               <Route path="/t/:publicId" element={<PublicTrip />} />
+              <Route path="/privacy" element={<Legal />} />
+              <Route path="/terms" element={<Legal />} />
             </Route>
 
             {/* Auth routes can have their own layout (without the main header) */}

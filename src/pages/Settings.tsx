@@ -10,6 +10,8 @@ import {
   Heart,
   User,
   PersonStanding,
+  Download,
+  Trash2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -35,6 +37,17 @@ import {
   updateAuthUserMetadata,
 } from "@/services/user.service";
 import LoadingSpinner from "@/components/LoadingSpinner";
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { supabase } from "@/integrations/supabase/client";
 
 const currencies = [{ value: "INR", label: "INR - Indian Rupee" }];
 
@@ -413,8 +426,109 @@ const Settings = () => {
             </div>
           </div>
         </form>
+
+        <YourData />
       </div>
     </div>
+  );
+};
+
+/** Download my data / delete my account (India's DPDP Act). */
+const YourData = () => {
+  const navigate = useNavigate();
+  const { toast } = useToast();
+  const [busy, setBusy] = useState<"export" | "delete" | null>(null);
+  const [confirmText, setConfirmText] = useState("");
+
+  const download = async () => {
+    setBusy("export");
+    const { data, error } = await supabase.rpc("export_my_data");
+    setBusy(null);
+    if (error) {
+      toast({ title: "Couldn't export your data", description: error.message, variant: "destructive" });
+      return;
+    }
+    const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+    const a = Object.assign(document.createElement("a"), { href: url, download: "nomadx-my-data.json" });
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const deleteAccount = async () => {
+    setBusy("delete");
+    const { error } = await supabase.rpc("delete_my_account");
+    if (error) {
+      setBusy(null);
+      toast({ title: "Couldn't delete your account", description: error.message, variant: "destructive" });
+      return;
+    }
+    // The sign-in no longer exists on the server; just clear it here.
+    await supabase.auth.signOut({ scope: "local" });
+    toast({ title: "Account deleted", description: "Your account and personal data have been removed." });
+    navigate("/", { replace: true });
+  };
+
+  return (
+    <Card className="border-0 bg-card mt-8 sm:mt-10">
+      <CardHeader className="pb-4 sm:pb-6">
+        <CardTitle className="text-lg sm:text-xl">Your data</CardTitle>
+        <CardDescription className="text-sm sm:text-base">
+          See our <Link to="/privacy" className="underline">Privacy Policy</Link> for what we keep and why.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <p className="text-sm text-muted-foreground">
+            Download your profile, trips, expenses and splits as a JSON file.
+          </p>
+          <Button type="button" variant="outline" onClick={download} disabled={busy !== null}>
+            <Download className="w-4 h-4 mr-2" />
+            {busy === "export" ? "Preparing..." : "Download my data"}
+          </Button>
+        </div>
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-t pt-6">
+          <p className="text-sm text-muted-foreground">
+            Permanently delete your account. Trips you share are handed to another member; trips only you are in
+            are deleted.
+          </p>
+          <AlertDialog onOpenChange={() => setConfirmText("")}>
+            <AlertDialogTrigger asChild>
+              <Button type="button" variant="destructive" disabled={busy !== null}>
+                <Trash2 className="w-4 h-4 mr-2" />
+                Delete my account
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Delete your account?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  This can't be undone. Your profile and sign-in are erased, trips only you are in are deleted,
+                  and shared trips go to another member. Expenses you logged in shared trips stay so your group's
+                  balances still add up, shown as "Deleted user". Type DELETE to confirm.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <Input
+                aria-label="Type DELETE to confirm"
+                value={confirmText}
+                onChange={(e) => setConfirmText(e.target.value)}
+                placeholder="DELETE"
+              />
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <Button
+                  type="button"
+                  variant="destructive"
+                  onClick={deleteAccount}
+                  disabled={confirmText !== "DELETE" || busy !== null}
+                >
+                  {busy === "delete" ? "Deleting..." : "Delete forever"}
+                </Button>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        </div>
+      </CardContent>
+    </Card>
   );
 };
 
