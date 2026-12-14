@@ -16,7 +16,7 @@ export default defineConfig({
   plugins: [
     react(),
     sentryVitePlugin({
-      org: "test-explorer",
+      org: "developer-builds",
       project: "nomadx-frontend",
       authToken: process.env.SENTRY_AUTH_TOKEN,
       disable: !process.env.SENTRY_AUTH_TOKEN,
