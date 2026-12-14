@@ -107,7 +107,7 @@ const Login = () => {
                   Password
                 </Label>
                 <Link
-                  to="#"
+                  to="/forgot-password"
                   className="text-xs sm:text-sm font-medium text-blue-600 hover:underline"
                 >
                   Forgot password?

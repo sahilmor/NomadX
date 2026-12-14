@@ -27,6 +27,7 @@ const TripDetail = lazy(() => import("./pages/TripDetail"));
 const MyTrips = lazy(() => import("./pages/MyTrips"));
 const Friends = lazy(() => import("./pages/Friends"));
 const PublicTrip = lazy(() => import("./pages/PublicTrip"));
+const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 
 const queryClient = new QueryClient();
 
@@ -73,6 +74,8 @@ const App = () => (
             {/* Auth routes can have their own layout (without the main header) */}
             <Route path="/login" element={<Login />} />
             <Route path="/signup" element={<Signup />} />
+            <Route path="/forgot-password" element={<ResetPassword />} />
+            <Route path="/reset-password" element={<ResetPassword />} />
 
             <Route path="*" element={<NotFound />} />
           </Routes>
