@@ -50,51 +50,117 @@ const clean = (v: unknown, max = 80): string =>
 const cleanList = (v: unknown, maxItems = 8): string[] =>
   Array.isArray(v) ? v.map((x) => clean(x)).filter(Boolean).slice(0, maxItems) : [];
 
-// Models tried in order: a 503 on one model shouldn't kill the plan.
-// NOTE: verified live on 2026-09-03 — gemini-flash-latest hangs >120s and
-// 2.5/2.0-flash return 404 for new API keys. flash-lite answers in ~7-11s.
-const GEMINI_MODELS = ["gemini-flash-lite-latest", "gemini-flash-latest"];
+// Only flash-lite: gemini-flash-latest hangs >120s (2026-09-03, again 2026-12-16)
+// until Supabase kills the function, and 2.5/2.0-flash return 404 for new keys.
+const GEMINI_MODEL = "gemini-flash-lite-latest";
+const GEMINI_TRIES = 3;
+// Supabase stopped the function at ~92s (546): give up before that, leaving time to save.
+const GEMINI_DEADLINE_MS = 75_000;
 
-/** Ask Gemini for JSON; returns the parsed object or an error string. */
-async function askGemini(prompt: string, apiKey: string): Promise<{ json?: any; error?: string }> {
+// No "token" in these: the app shows "Authentication failed" for errors containing that word.
+const TOO_LONG = "This trip is too long for the AI to plan in one go. Try fewer days or cities";
+const BUSY = "The AI is busy right now. Try again in a minute";
+
+// Structured output: with a schema Gemini can only write JSON of this shape. Without
+// one it wrote `},{"accommodation"` mid-plan (2026-12-16). Only the fields the app saves.
+const str = { type: "STRING" };
+const num = { type: "NUMBER" };
+const arr = (items: unknown) => ({ type: "ARRAY", items });
+const obj = (properties: Record<string, unknown>) => ({
+  type: "OBJECT",
+  properties,
+  required: Object.keys(properties),
+  propertyOrdering: Object.keys(properties), // otherwise alphabetical: titles after costs
+});
+const stayTier = obj({ type: str, name: str, cost: num, currency: str, location: str });
+const PLAN_SCHEMA = obj({
+  cityStops: arr(obj({
+    tempId: str, name: str, lat: num, lng: num, arrival: str, departure: str, order: { type: "INTEGER" }, notes: str,
+  })),
+  transportation: obj({
+    routes: arr(obj({
+      from: str, to: str,
+      options: arr(obj({ mode: str, duration: str, cost: num, currency: str, tips: str })),
+    })),
+    localTransportOptions: arr(obj({ city: str, mode: str, cost: num, currency: str, duration: str, tips: str })),
+  }),
+  accommodation: arr(obj({ city: str, budget: stayTier, midrange: stayTier, unique: stayTier })),
+  pois: arr(obj({
+    tempId: str, cityTempId: str, name: str, lat: num, lng: num, style: str, category: str,
+    description: str, cost: num, duration: str,
+  })),
+  itinerary: arr(obj({
+    date: str,
+    items: arr(obj({
+      title: str, poiTempId: str,
+      kind: { type: "STRING", enum: ["MOVE", "STAY", "FOOD", "SIGHT", "ACTIVITY", "REST"] }, // DB enum
+      startTime: str, endTime: str, cost: num, notes: str,
+    })),
+  })),
+});
+
+/** Ask Gemini for JSON (shaped by `schema` when given); returns the parsed object or an error string. */
+async function askGemini(prompt: string, apiKey: string, schema?: unknown): Promise<{ json?: any; error?: string }> {
+  const deadline = Date.now() + GEMINI_DEADLINE_MS;
   let lastError = "";
-  for (const model of GEMINI_MODELS) {
-    const attempt = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: {
-            temperature: 0.8,
-            topK: 40,
-            topP: 0.95,
-            maxOutputTokens: 8192,
-            responseMimeType: "application/json",
-          },
-        }),
-      }
-    );
+  for (let i = 0; i < GEMINI_TRIES; i++) {
+    // Free-tier keys get 503 "high demand" at random (1 in 6 in a test on 2026-12-16); a short wait usually clears it.
+    if (i > 0) await new Promise((r) => setTimeout(r, 2000 * i));
+    let attempt: Response;
+    try {
+      attempt = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${apiKey}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          signal: AbortSignal.timeout(Math.max(1000, deadline - Date.now())),
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: {
+              temperature: 0.8,
+              topK: 40,
+              topP: 0.95,
+              // A long multi-city plan passed 8192 and came back cut off mid-JSON.
+              maxOutputTokens: 32768,
+              responseMimeType: "application/json",
+              ...(schema ? { responseSchema: schema } : {}),
+            },
+          }),
+        }
+      );
+    } catch {
+      return { error: BUSY }; // no answer before the deadline
+    }
     if (attempt.ok) {
       const data = await attempt.json();
-      const text: string = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+      // Cut off at the limit: the JSON is unfinished, so say why instead of a parse error.
+      if (data.candidates?.[0]?.finishReason === "MAX_TOKENS") return { error: TOO_LONG };
+      // A long answer can come in several parts; parts[0] alone is half a JSON. Skip "thought" parts.
+      const parts: { text?: string; thought?: boolean }[] = data.candidates?.[0]?.content?.parts || [];
+      const text = parts.filter((p) => !p.thought).map((p) => p.text || "").join("");
       const startIndex = text.indexOf("{");
       const endIndex = text.lastIndexOf("}");
       if (startIndex === -1 || endIndex < startIndex) return { error: "No valid JSON object found in AI response." };
       try {
         return { json: JSON.parse(text.substring(startIndex, endIndex + 1)) };
       } catch (e: any) {
+        console.error("Unparseable AI answer:", JSON.stringify({
+          finishReason: data.candidates?.[0]?.finishReason,
+          parts: parts.length,
+          chars: text.length,
+          error: e.message,
+          near: text.substring(startIndex).slice(Math.max(0, (Number(e.message.match(/position (\d+)/)?.[1]) || 0) - 200)).slice(0, 400),
+          end: text.slice(-200),
+        }));
         return { error: `Failed to parse AI response: ${e.message}` };
       }
     }
     lastError = await attempt.text();
-    console.error(`Gemini model ${model} failed:`, lastError);
-    // Next model on rate limits, server errors, or a model this key can't use
-    // (404). Other 4xx = our bug.
-    if (attempt.status !== 404 && attempt.status !== 429 && attempt.status < 500) break;
+    console.error(`Gemini try ${i + 1} failed (${attempt.status}):`, lastError);
+    // Retry only when Google is busy (429) or failing (5xx). Other 4xx = our bug.
+    if (attempt.status !== 429 && attempt.status < 500) return { error: lastError || "AI request failed" };
   }
-  return { error: lastError || "AI request failed" };
+  return { error: BUSY };
 }
 
 // AI sometimes sends time-only strings ("10:00"), which Postgres rejects for a
@@ -473,12 +539,6 @@ OUTPUT FORMAT - Return ONLY valid JSON (no markdown, no code blocks) with this e
         ]
       }
     ],
-    "localTransport": {
-      "city": "City Name",
-      "modes": ["metro", "bus", "bike", "walking"],
-      "recommendations": "Best way to get around",
-      "cost": "Daily pass cost"
-    },
     "localTransportOptions": [
       {
         "city": "City Name",
@@ -514,23 +574,6 @@ OUTPUT FORMAT - Return ONLY valid JSON (no markdown, no code blocks) with this e
       }
     }
   ],
-  "food": [
-    {
-      "city": "City Name",
-      "mustTry": ["Dish 1", "Dish 2"],
-      "budgetRestaurants": [
-        {
-          "name": "Restaurant Name",
-          "type": "Street food/Local eatery",
-          "specialty": "What to order",
-          "cost": 5,
-          "location": "Area/Street name"
-        }
-      ],
-      "markets": ["Market name and what to find"],
-      "tips": "Food tips for this city"
-    }
-  ],
   "pois": [
     {
       "tempId": "p1",
@@ -538,22 +581,16 @@ OUTPUT FORMAT - Return ONLY valid JSON (no markdown, no code blocks) with this e
       "name": "Attraction/Location Name",
       "lat": 40.7128,
       "lng": -74.0060,
-      "city": "City Name",
       "style": "famous/offbeat",
       "category": "museum/beach/hiking/cultural",
       "description": "Why visit, what to expect",
       "cost": 10,
-      "currency": "INR",
-      "duration": "2-3 hours",
-      "bestTime": "Morning/Afternoon",
-      "tips": "Booking info, insider tips"
+      "duration": "2-3 hours"
     }
   ],
   "itinerary": [
     {
-      "day": "Day 1",
       "date": "YYYY-MM-DD",
-      "city": "City Name",
       "items": [
         {
           "title": "Activity Name",
@@ -566,36 +603,15 @@ OUTPUT FORMAT - Return ONLY valid JSON (no markdown, no code blocks) with this e
         }
       ]
     }
-  ],
-  "budgetBreakdown": {
-    "accommodation": 300,
-    "food": 200,
-    "transportation": 400,
-    "activities": 150,
-    "miscellaneous": 50,
-    "total": 1100,
-    "currency": "INR"
-  },
-  "tips": [
-    "General travel tip 1",
-    "Money-saving tip 2",
-    "Safety tip 3"
-  ],
-  "guide": {
-    "bestTime": "When to visit",
-    "customs": "Local customs to know",
-    "language": "Basic phrases",
-    "safety": "Safety considerations",
-    "packing": "What to pack",
-    "visa": "Visa requirements",
-    "currency": "Currency and payment tips"
-  }
+  ]
 }
 
 IMPORTANT:
+- Return compact JSON: no indentation and no line breaks, so the whole plan fits in one answer
 - Generate AT LEAST 12 POIs total (for a multi-day trip, aim for 5-8 per day) — a plan with only a handful of places is a failure
 - Include a mix of famous AND off-beat locations (at least 30% off-beat/hidden gems)
 - Every day in the itinerary MUST have 4-7 scheduled items with specific times
+- An item's poiTempId is the tempId of the POI it visits, or "" when it isn't at a POI (meals at no listed place, travel)
 - ITINERARY ITEM cost is PER PERSON: what ONE traveler pays for that meal, ticket, entry fee or activity. Never the group total; the app multiplies by the number of travelers. Use 0 for free things.
 - For accommodation: ALWAYS give all three tiers (budget/midrange/unique) per city with REALISTIC prices for that city, real hostels/hotels/homestays where possible. COST BASIS MATTERS: hostel/dorm/guesthouse prices are PER PERSON PER NIGHT (a bed), hotel/homestay/apartment prices are PER ROOM PER NIGHT (a room that fits 2-3 people). The trip has ${planRequest.travelers || 1} traveler(s) — scale sensibly for the group.
 - For transportation: ALWAYS include budget alternates — bike/scooty rentals, local buses, metro, autos — alongside cabs and flights, with realistic per-day or per-ride costs and money-saving tips. COST BASIS: bus/train/flight/metro/ferry prices are PER PERSON; cab/taxi/car prices are PER VEHICLE (total for the group, one cab fits 4).
@@ -611,11 +627,14 @@ IMPORTANT:
 - Include practical tips and insider knowledge
 - Consider the number of travelers in recommendations`;
 
-    const ai = await askGemini(prompt, GEMINI_API_KEY);
+    const ai = await askGemini(prompt, GEMINI_API_KEY, PLAN_SCHEMA);
     if (!ai.json) {
       return new Response(
-        JSON.stringify({ error: "Failed to generate travel plan", details: ai.error }),
-        { status: 500, headers: { "Content-Type": "application/json", ...corsHeaders } }
+        JSON.stringify({
+          error: ai.error === TOO_LONG || ai.error === BUSY ? ai.error : "Failed to generate travel plan",
+          details: ai.error,
+        }),
+        { status: ai.error === BUSY ? 503 : 500, headers: { "Content-Type": "application/json", ...corsHeaders } }
       );
     }
     const travelPlan: any = ai.json;
