@@ -19,8 +19,8 @@ import { cn } from "@/lib/utils";
 
 const typeIcons: Record<string, { icon: typeof Bell; classes: string }> = {
   FRIEND_ADDED: { icon: UserPlus, classes: "bg-primary/10 text-primary" },
-  TRIP_INVITE: { icon: CalendarPlus, classes: "bg-mustard/10 text-mustard" },
-  PLAN_READY: { icon: CalendarCheck, classes: "bg-coral/10 text-coral" },
+  TRIP_INVITE: { icon: CalendarPlus, classes: "bg-warning/10 text-warning" },
+  PLAN_READY: { icon: CalendarCheck, classes: "bg-route/10 text-route" },
   WELCOME: { icon: Bell, classes: "bg-success/10 text-success" },
 };
 
@@ -85,7 +85,7 @@ const Notifications = () => {
       <main className="pt-10 sm:pt-12 max-w-2xl mx-auto px-4 sm:px-6 py-6 sm:py-8 pb-16">
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tighter leading-[0.95]">
+            <h1 className="title">
               Notifications
             </h1>
             {unread.length > 0 && (
@@ -110,7 +110,7 @@ const Notifications = () => {
         {isLoading ? (
           <LoadingSpinner text="Loading notifications..." />
         ) : !notifications || notifications.length === 0 ? (
-          <Card className="border-0 bg-card">
+          <Card>
             <CardContent className="py-12 text-center">
               <Bell className="w-10 h-10 mx-auto text-muted-foreground opacity-40" />
               <p className="mt-3 text-sm text-muted-foreground">
@@ -135,7 +135,7 @@ const Notifications = () => {
                   type="button"
                   onClick={() => handleClick(notif)}
                   className={cn(
-                    "w-full text-left rounded-xl bg-card border-0 p-4 flex items-start gap-3 transition-colors hover:bg-muted/30 cursor-pointer",
+                    "w-full text-left rounded-xl bg-card p-4 flex items-start gap-3 transition-colors hover:bg-muted/30 cursor-pointer",
                     !notif.is_read && "bg-primary/5"
                   )}
                 >

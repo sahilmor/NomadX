@@ -402,7 +402,7 @@ const ExpenseDialog: React.FC<ExpenseDialogProps> = ({
                   value={formData.kind}
                   onChange={handleChange}
                   disabled={isPending || readOnlyMeta}
-                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="flex h-11 w-full rounded-md border-[1.5px] border-input bg-card px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {itemKinds.map((kind) => (
                     <option key={kind} value={kind}>
@@ -453,7 +453,7 @@ const ExpenseDialog: React.FC<ExpenseDialogProps> = ({
             >
               Cancel
             </Button>
-            <Button type="submit" className="btn-coral" disabled={isPending}>
+            <Button type="submit" disabled={isPending}>
               {isPending
                 ? "Saving..."
                 : mode === "create"
@@ -492,10 +492,10 @@ const categoryToExpenseEnum: Record<Category, "TRANSPORT" | "STAY" | "FOOD" | "E
 
 const categoryMeta: Record<Category, { icon: typeof Home; color: string; badgeClass: string }> = {
   Stay: { icon: Home, color: "text-primary", badgeClass: "bg-primary/10 text-primary" },
-  Food: { icon: Utensils, color: "text-coral", badgeClass: "bg-coral/10 text-coral" },
-  Transport: { icon: Car, color: "text-mustard", badgeClass: "bg-mustard/10 text-mustard" },
+  Food: { icon: Utensils, color: "text-route", badgeClass: "bg-route/10 text-route" },
+  Transport: { icon: Car, color: "text-warning", badgeClass: "bg-warning/10 text-warning" },
   Activities: { icon: Ticket, color: "text-success", badgeClass: "bg-success/10 text-success" },
-  Shopping: { icon: ShoppingBag, color: "text-purple-500", badgeClass: "bg-purple-500/10 text-purple-500" },
+  Shopping: { icon: ShoppingBag, color: "text-foreground", badgeClass: "bg-secondary text-foreground" },
   Other: { icon: Receipt, color: "text-muted-foreground", badgeClass: "bg-muted text-muted-foreground" },
 };
 
@@ -732,7 +732,7 @@ const BudgetTab: React.FC<BudgetTabProps> = ({
         <Card>
           <CardHeader>
             <CardTitle className="text-lg sm:text-xl flex items-center gap-2">
-              <Users className="w-5 h-5 text-mustard" />
+              <Users className="w-5 h-5 text-warning" />
               Split &amp; Settle
             </CardTitle>
           </CardHeader>
@@ -840,7 +840,7 @@ const BudgetTab: React.FC<BudgetTabProps> = ({
           {!readOnly && (
             <Button
               size="sm"
-              className="btn-coral self-start sm:self-auto"
+              className="self-start sm:self-auto"
               onClick={handleOpenCreateExpense}
             >
               <Plus className="w-4 h-4 mr-2" />
@@ -877,8 +877,8 @@ const BudgetTab: React.FC<BudgetTabProps> = ({
                       <TableCell className="font-medium text-xs sm:text-sm">
                         {item.title}
                         {item.source === "pick" && (
-                          <span className="block text-[10px] uppercase tracking-wide text-muted-foreground">
-                            picked · exact
+                          <span className="block text-xs uppercase tracking-wide text-muted-foreground">
+                            picked, exact
                           </span>
                         )}
                       </TableCell>
@@ -906,7 +906,7 @@ const BudgetTab: React.FC<BudgetTabProps> = ({
                                   : `Group total — click if this cost is per person (then it counts as ${(item.baseAmount! * (trip.totalTravelers || 1)).toFixed(2)}).`
                               }
                               disabled={readOnly || updateExpenseMutation.isPending || updateItineraryBasis.isPending}
-                              className="h-5 px-1.5 text-[10px] text-muted-foreground disabled:opacity-100"
+                              className="h-5 px-1.5 text-xs text-muted-foreground disabled:opacity-100"
                               onClick={() => {
                                 const updates = { isPerPerson: !item.isPerPerson };
                                 const handlers = {
@@ -973,7 +973,7 @@ const BudgetTab: React.FC<BudgetTabProps> = ({
                             onEdit={handleEditExpense}
                           />
                         ) : (
-                          <span className="text-[10px] text-muted-foreground">
+                          <span className="text-xs text-muted-foreground">
                             manage in Stays / Transport
                           </span>
                         )}
@@ -1217,7 +1217,7 @@ const SplitDialog: React.FC<SplitDialogProps> = ({
                   id="split-payer"
                   value={payer}
                   onChange={(e) => setPayer(e.target.value)}
-                  className="flex h-9 w-full rounded-md border border-input bg-background px-2 py-1 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="flex h-9 w-full rounded-md border-[1.5px] border-input bg-card px-2 py-1 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   {people.map((p) => (
                     <option key={p.id} value={p.id}>
@@ -1273,7 +1273,7 @@ const SplitDialog: React.FC<SplitDialogProps> = ({
                       />
                       <span className="text-sm">{p.label}</span>
                       {isPayer && (
-                        <span className="text-[10px] uppercase tracking-wide text-muted-foreground">
+                        <span className="text-xs uppercase tracking-wide text-muted-foreground">
                           paid
                         </span>
                       )}
@@ -1349,7 +1349,7 @@ const SplitDialog: React.FC<SplitDialogProps> = ({
                 }`}
               >
                 {mode === "percent"
-                  ? `Total ${sumPct.toFixed(1)}% of 100% · ${shareSum.toFixed(2)} ${currency}`
+                  ? `Total ${sumPct.toFixed(1)}% of 100%, ${shareSum.toFixed(2)} ${currency}`
                   : `Total ${shareSum.toFixed(2)} of ${expense.amount.toFixed(2)} ${currency}`}
                 {validationError
                   ? ` — ${validationError}`
@@ -1374,7 +1374,7 @@ const SplitDialog: React.FC<SplitDialogProps> = ({
               </Button>
               <Button
                 type="button"
-                className="btn-coral"
+               
                 disabled={isSaving || selected.size === 0 || shareMismatch || !payer}
                 onClick={() =>
                   onSave({

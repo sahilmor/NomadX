@@ -2,7 +2,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { lazy, Suspense } from "react";
-import { BrowserRouter, Routes, Route, Outlet } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Outlet, useMatch, useLocation } from "react-router-dom";
 import Index from "./pages/Index";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
@@ -33,17 +33,23 @@ const Legal = lazy(() => import("./pages/Legal"));
 const queryClient = new QueryClient();
 
 // Create a layout component to wrap pages with the header
-const MainLayout = () => (
-  <>
-    <Header />
-    <main className="pt-14 sm:pt-16"> {/* Padding to avoid content hiding behind fixed header */}
-      <Suspense fallback={<LoadingSpinner text="Loading..." />}>
-        <Outlet />
-      </Suspense>
-    </main>
-    <Footer />
-  </>
-);
+const MainLayout = () => {
+  const onTrip = useMatch("/my-trips/:tripId");
+  const onLanding = useLocation().pathname === "/";
+  return (
+    <>
+      <Header />
+      {/* Padding to avoid content hiding behind the fixed header */}
+      <main className={onLanding ? "" : "min-h-screen pt-14 sm:pt-16"}>
+        <Suspense fallback={<LoadingSpinner text="Loading..." />}>
+          <Outlet />
+        </Suspense>
+      </main>
+      {/* The trip page is a full-height map with its own bottom bar on phones. */}
+      {!onTrip && <Footer />}
+    </>
+  );
+};
 
 const App = () => (
   <QueryClientProvider client={queryClient}>

@@ -14,10 +14,13 @@ export default {
       },
     },
     extend: {
+      // Overpass runs small, so the two smallest sizes are a notch bigger.
+      fontSize: {
+        xs: ["0.8125rem", "1.125rem"],
+        sm: ["0.9375rem", "1.375rem"],
+      },
       fontFamily: {
-        sans: ['"Bricolage Grotesque"', "system-ui", "sans-serif"],
-        display: ['"Bricolage Grotesque"', "system-ui", "sans-serif"],
-        mono: ['"IBM Plex Mono"', "ui-monospace", "monospace"],
+        sans: ["Overpass", "Helvetica Neue", "Arial", "sans-serif"],
       },
       colors: {
         border: "hsl(var(--border))",
@@ -29,18 +32,12 @@ export default {
         // Brand Colors
         primary: {
           DEFAULT: "hsl(var(--primary))",
-          light: "hsl(var(--primary-light))",
           foreground: "hsl(var(--primary-foreground))",
         },
-        coral: {
-          DEFAULT: "hsl(var(--coral))",
-          light: "hsl(var(--coral-light))",
-          foreground: "hsl(var(--coral-foreground))",
-        },
-        mustard: {
-          DEFAULT: "hsl(var(--mustard))",
-          light: "hsl(var(--mustard-light))",
-          foreground: "hsl(var(--mustard-foreground))",
+        route: {
+          DEFAULT: "hsl(var(--route))",
+          light: "hsl(var(--route-light))",
+          foreground: "hsl(var(--route-foreground))",
         },
         
         // Semantic Colors

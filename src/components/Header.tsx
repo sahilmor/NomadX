@@ -89,7 +89,7 @@ const NotificationBell = ({ isMobile = false }: { isMobile?: boolean }) => {
           {isMobile && <span>Notifications</span>}
           {hasUnread && (
             <span className="absolute top-2 right-2 flex h-2 w-2">
-                            <span className="relative inline-flex rounded-full h-2 w-2 bg-coral" />
+                            <span className="relative inline-flex rounded-full h-2 w-2 bg-route" />
             </span>
           )}
         </Button>
@@ -178,12 +178,12 @@ const Header = () => {
               if (isMobile && onLinkClick) onLinkClick();
             }}
             className={cn(
-              "flex items-center space-x-2 px-3.5 py-2 rounded-full transition-colors",
+              "flex h-11 items-center space-x-2 rounded-md px-3.5 transition-colors",
               isMobile
-                ? "text-base hover:bg-secondary"
-                : "text-sm font-medium hover:bg-secondary",
+                ? "text-lg font-semibold hover:bg-secondary"
+                : "font-semibold hover:bg-foreground/5",
               isActive(link.href) &&
-                "bg-foreground text-background hover:bg-foreground font-semibold"
+                "bg-foreground text-background hover:bg-foreground"
             )}
           >
             {isMobile && <Icon className="w-5 h-5" />}
@@ -197,7 +197,7 @@ const Header = () => {
   const DesktopAuth = () => {
     if (!user) {
       return (
-        <Button asChild>
+        <Button asChild variant="outline" className="border-transparent">
           <Link to="/login">Log in</Link>
         </Button>
       );
@@ -253,11 +253,17 @@ const Header = () => {
   };
 
   return (
-    <header className="fixed z-50 top-0 left-0 right-0 bg-background border-b-[1.5px] border-foreground">
-      <div className="w-full mx-auto px-4 sm:px-6 lg:px-8">
+    <header
+      className={cn(
+        "top-0 left-0 right-0 z-50",
+        // The landing map runs up behind the header.
+        location.pathname === "/" ? "absolute" : "fixed border-b border-border bg-card"
+      )}
+    >
+      <div className="mx-auto w-full max-w-[1400px] px-5 sm:px-8 lg:px-14">
         <div className="flex justify-between items-center h-14 sm:h-16">
           {/* Logo */}
-          <Link to="/" className="font-display font-extrabold text-2xl sm:text-[28px] tracking-tighter leading-none">
+          <Link to="/" className="text-[26px] font-black leading-none tracking-[-0.03em]">
             nomadx
           </Link>
 

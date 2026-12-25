@@ -20,6 +20,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import LoadingSpinner from "@/components/LoadingSpinner";
+import RouteMap, { cityRoute } from "@/components/trip-details/RouteMap";
 
 type PublicTripData = {
   trip: {
@@ -35,6 +36,8 @@ type PublicTripData = {
     name: string;
     arrival: string;
     departure: string;
+    lat?: number;
+    lng?: number;
     order: number;
     notes: string | null;
   }[];
@@ -69,8 +72,8 @@ type PublicTripData = {
 
 const kindColors: Record<string, string> = {
   STAY: "bg-primary/10 text-primary",
-  FOOD: "bg-coral/10 text-coral",
-  MOVE: "bg-mustard text-foreground",
+  FOOD: "bg-route/10 text-route",
+  MOVE: "bg-primary/10 text-primary",
   SIGHT: "bg-success/10 text-success",
   ACTIVITY: "bg-success/10 text-success",
   REST: "bg-muted text-muted-foreground",
@@ -160,6 +163,7 @@ const PublicTrip = () => {
     byDay.set(key, arr);
   });
 
+  const route = cityRoute(cityStops);
   const cityName = (cityStopId: string | null) =>
     cityStops.find((c) => c.id === cityStopId)?.name || "Somewhere nice";
 
@@ -180,9 +184,9 @@ const PublicTrip = () => {
         <div className="mb-8 space-y-2">
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <Globe className="w-3.5 h-3.5" />
-            Shared itinerary — read only
+            Shared trip, view only
           </div>
-          <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tighter leading-[0.95] break-words">
+          <h1 className="title break-words">
             {trip.title}
           </h1>
           <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs sm:text-sm text-muted-foreground">
@@ -202,7 +206,7 @@ const PublicTrip = () => {
               {cityStops.map((c, i) => (
                 <span key={c.id} className="flex items-center gap-1.5">
                   {i > 0 && <ArrowRight className="w-3 h-3 text-muted-foreground" />}
-                  <Badge variant="secondary" className="text-[10px]">
+                  <Badge variant="secondary" className="text-xs">
                     {c.name}
                   </Badge>
                 </span>
@@ -211,9 +215,15 @@ const PublicTrip = () => {
           )}
         </div>
 
+        {route.length > 0 && (
+          <div className="mb-6 h-[300px] overflow-hidden rounded-xl border border-border sm:h-[440px]">
+            <RouteMap points={route} />
+          </div>
+        )}
+
         {/* Route */}
         {intercityLegs.size > 0 && (
-          <Card className="border-0 bg-card mb-6">
+          <Card className="mb-6">
             <CardContent className="p-4 sm:p-5">
               <h2 className="text-sm font-semibold flex items-center gap-2 mb-3">
                 <BusFront className="w-4 h-4" />
@@ -234,10 +244,10 @@ const PublicTrip = () => {
                         <Badge
                           key={o.id}
                           variant="outline"
-                          className="text-[10px] font-normal"
+                          className="text-xs font-normal"
                         >
                           {o.mode.replace(/_/g, " ").toLowerCase()}
-                          {o.duration ? ` · ${o.duration}` : ""}
+                          {o.duration ? `, ${o.duration}` : ""}
                         </Badge>
                       ))}
                     </div>
@@ -249,7 +259,7 @@ const PublicTrip = () => {
         )}
 
         {/* Day by day */}
-        <Card className="border-0 bg-card mb-6">
+        <Card className="mb-6">
           <CardContent className="p-4 sm:p-5">
             <h2 className="text-sm font-semibold flex items-center gap-2 mb-4">
               <List className="w-4 h-4 text-primary" />
@@ -276,7 +286,7 @@ const PublicTrip = () => {
                           >
                             <Badge
                               variant="outline"
-                              className={`text-[10px] flex-shrink-0 ${
+                              className={`text-xs flex-shrink-0 ${
                                 kindColors[item.kind] || "bg-muted text-muted-foreground"
                               }`}
                             >
@@ -291,7 +301,7 @@ const PublicTrip = () => {
                                   {item.startTime
                                     ? format(new Date(item.startTime), "HH:mm")
                                     : ""}
-                                  {item.startTime && item.notes ? " · " : ""}
+                                  {item.startTime && item.notes ? ". " : ""}
                                   {item.notes || ""}
                                 </p>
                               )}
@@ -309,7 +319,7 @@ const PublicTrip = () => {
 
         {/* Stays */}
         {stays.length > 0 && (
-          <Card className="border-0 bg-card">
+          <Card>
             <CardContent className="p-4 sm:p-5">
               <h2 className="text-sm font-semibold flex items-center gap-2 mb-4">
                 <BedDouble className="w-4 h-4 text-primary" />
@@ -327,7 +337,7 @@ const PublicTrip = () => {
                       <p className="text-xs text-muted-foreground flex items-center gap-1.5">
                         <MapPin className="w-3 h-3" />
                         {s.location || cityName(s.cityStopId)}
-                        {s.nights > 0 ? ` · ${s.nights}N` : ""}
+                        {s.nights > 0 ? `, ${s.nights} ${s.nights === 1 ? "night" : "nights"}` : ""}
                       </p>
                     </div>
                   ))}

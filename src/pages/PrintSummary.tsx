@@ -90,20 +90,20 @@ const PrintSummary = () => {
           <ArrowLeft className="w-3.5 h-3.5 mr-1.5" />
           Back to trip
         </Link>
-        <Button size="sm" className="btn-coral" onClick={() => window.print()}>
+        <Button size="sm" onClick={() => window.print()}>
           <Printer className="w-4 h-4 mr-2" />
           Print / Save as PDF
         </Button>
       </div>
 
       {/* Document */}
-      <main className="print-view pt-16 sm:pt-16 max-w-3xl mx-auto px-6 sm:px-8 py-8 text-foreground bg-background">
+      <main className="print-view pt-16 sm:pt-16 max-w-3xl mx-auto px-6 sm:px-8 py-8 text-foreground bg-card">
         <header className="mb-6 pb-4 border-b-2 border-foreground/80">
-          <h1 className="text-3xl font-extrabold tracking-tighter">{trip.title}</h1>
+          <h1 className="text-3xl font-black tracking-tight">{trip.title}</h1>
           <p className="text-sm text-muted-foreground mt-1">
             {format(startDate, "EEEE, MMM d, yyyy")} –{" "}
             {format(endDate, "EEEE, MMM d, yyyy")} ({duration} days)
-            {trip.totalTravelers ? ` · ${trip.totalTravelers} ${trip.totalTravelers === 1 ? "person" : "people"}` : ""}
+            {trip.totalTravelers ? `, ${trip.totalTravelers} ${trip.totalTravelers === 1 ? "person" : "people"}` : ""}
           </p>
           {cityStops && cityStops.length > 0 && (
             <p className="text-sm mt-1">
@@ -174,8 +174,8 @@ const PrintSummary = () => {
                     {o.fromCity} → {o.toCity}:
                   </span>{" "}
                   {String(o.mode).toLowerCase().replace(/_/g, " ")}
-                  {o.duration ? ` · ${o.duration}` : ""}
-                  {o.tips ? ` · ${o.tips}` : ""}
+                  {o.duration ? `, ${o.duration}` : ""}
+                  {o.tips ? `. ${o.tips}` : ""}
                 </li>
               ))}
             </ul>
@@ -230,8 +230,8 @@ const PrintSummary = () => {
           </section>
         )}
 
-        <footer className="mt-10 pt-3 border-t border-border text-[10px] text-muted-foreground">
-          Planned with NomadX · {format(new Date(), "PPP")}
+        <footer className="mt-10 pt-3 border-t border-border text-xs text-muted-foreground">
+          Planned with NomadX, {format(new Date(), "PPP")}
         </footer>
       </main>
     </div>

@@ -23,6 +23,8 @@ interface ItineraryItemDialogProps {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
   editingItem: ItineraryItem | null;
+  /** Day a new item starts on (yyyy-MM-dd). */
+  defaultDay?: string;
 }
 
 const itemKinds = ["SIGHT", "FOOD", "ACTIVITY", "MOVE", "STAY", "REST"];
@@ -41,6 +43,7 @@ export const ItineraryItemDialog: React.FC<ItineraryItemDialogProps> = ({
   isOpen,
   onOpenChange,
   editingItem,
+  defaultDay = "",
 }) => {
   const { toast } = useToast();
   const mode: FormMode = editingItem ? "edit" : "create";
@@ -83,14 +86,14 @@ export const ItineraryItemDialog: React.FC<ItineraryItemDialogProps> = ({
       // New item
       setFormData({
         title: "",
-        day: "",
+        day: defaultDay,
         kind: itemKinds[0],
         startTime: "",
         notes: "",
         cost: "",
       });
     }
-  }, [editingItem, isOpen]);
+  }, [editingItem, isOpen, defaultDay]);
 
   const handleChange = (
     e: React.ChangeEvent<
@@ -250,7 +253,7 @@ export const ItineraryItemDialog: React.FC<ItineraryItemDialogProps> = ({
                   value={formData.kind}
                   onChange={handleChange}
                   disabled={isPending}
-                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="flex h-11 w-full rounded-md border-[1.5px] border-input bg-card px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {itemKinds.map((kind) => (
                     <option key={kind} value={kind}>
@@ -302,7 +305,7 @@ export const ItineraryItemDialog: React.FC<ItineraryItemDialogProps> = ({
             </Button>
             <Button
               type="submit"
-              className="btn-hero w-full sm:w-auto"
+              className="w-full sm:w-auto"
               disabled={isPending}
             >
               {isPending

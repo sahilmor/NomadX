@@ -27,9 +27,9 @@ interface StaysTabProps {
 }
 
 const tierConfig: Record<string, { label: string; className: string }> = {
-  BUDGET: { label: "Budget", className: "bg-mustard text-foreground" },
+  BUDGET: { label: "Budget", className: "bg-primary/10 text-primary" },
   MIDRANGE: { label: "Mid-range", className: "bg-secondary text-foreground" },
-  UNIQUE: { label: "Unique stay", className: "bg-coral-light text-foreground" },
+  UNIQUE: { label: "Unique stay", className: "bg-route-light text-foreground" },
 };
 
 const StaysTab = ({ stays, cityStops, tripNights, travelers = 1, onSetNights, isSetting, readOnly = false }: StaysTabProps) => {
@@ -61,8 +61,9 @@ const StaysTab = ({ stays, cityStops, tripNights, travelers = 1, onSetNights, is
       if (!map.has(key)) map.set(key, []);
       map.get(key)!.push(s);
     });
-    return Array.from(map.entries());
-  }, [stays]);
+    const at = ([id]: [string, unknown]) => cityStops.findIndex((c) => c.id === id);
+    return Array.from(map.entries()).sort((a, b) => at(a) - at(b));
+  }, [stays, cityStops]);
 
   const totalPicked = useMemo(
     () => stays.reduce((sum, s) => sum + (s.nights > 0 ? s.nights : 0), 0),
@@ -100,7 +101,7 @@ const StaysTab = ({ stays, cityStops, tripNights, travelers = 1, onSetNights, is
         </p>
         {totalPicked > 0 && (
           <Badge variant="secondary" className="whitespace-nowrap">
-            {totalPicked}/{tripNights} nights &bull; {money(totalStayCost)}
+            {totalPicked}/{tripNights} nights, {money(totalStayCost)}
           </Badge>
         )}
       </div>
@@ -111,15 +112,15 @@ const StaysTab = ({ stays, cityStops, tripNights, travelers = 1, onSetNights, is
         return (
           <div key={cityStopId} className="space-y-3">
             <div className="flex items-center justify-between flex-wrap gap-1">
-              <h3 className="text-sm font-semibold flex items-center gap-1.5">
+              <h3 className="text-xl font-black tracking-tight flex items-center gap-1.5">
                 <MapPin className="w-4 h-4 text-primary" />
                 {cityNames[cityStopId] || "Your trip"}
               </h3>
-              <Badge variant="outline" className="text-[10px]">
+              <Badge variant="outline" className="text-xs">
                 {used}/{budget} nights assigned
               </Badge>
             </div>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {options.map((stay) => {
                 const tier = tierConfig[stay.tier] || tierConfig.BUDGET;
                 const picked = stay.nights > 0;
@@ -134,11 +135,11 @@ const StaysTab = ({ stays, cityStops, tripNights, travelers = 1, onSetNights, is
                   >
                     <CardContent className="p-4 space-y-2.5">
                       <div className="flex items-start justify-between gap-2">
-                        <Badge variant="secondary" className={cn("text-[10px]", tier.className)}>
+                        <Badge variant="secondary" className={cn("text-xs", tier.className)}>
                           {tier.label}
                         </Badge>
                         {picked && (
-                          <Badge className="text-[10px] bg-primary">
+                          <Badge className="text-xs bg-primary">
                             <Check className="w-3 h-3 mr-0.5" />
                             {stay.nights}N
                           </Badge>
@@ -151,12 +152,12 @@ const StaysTab = ({ stays, cityStops, tripNights, travelers = 1, onSetNights, is
                         </p>
                       )}
                       <div className="flex items-baseline gap-1 flex-wrap">
-                        <span className="text-lg font-bold nums">{money(stay.costPerNight)}</span>
+                        <span className="text-lg font-bold tabular-nums">{money(stay.costPerNight)}</span>
                         <span className="text-xs text-muted-foreground">
-                          /night{stay.isPerPerson && travelers > 1 ? ` \u00d7 ${travelers} people` : " \u00b7 per room/bed"}
+                          /night{stay.isPerPerson && travelers > 1 ? ` \u00d7 ${travelers} people` : ", per room/bed"}
                         </span>
                         {picked && (
-                          <span className="text-xs text-muted-foreground ml-auto nums">
+                          <span className="text-xs text-muted-foreground ml-auto tabular-nums">
                             = {money(stay.nights * stay.costPerNight * (stay.isPerPerson ? travelers : 1))}
                           </span>
                         )}

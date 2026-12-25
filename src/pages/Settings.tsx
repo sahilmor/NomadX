@@ -222,7 +222,7 @@ const Settings = () => {
             <span className="text-sm sm:text-base">Back to Profile</span>
           </Button>
           <div>
-            <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tighter leading-[0.95] mb-1 sm:mb-2">
+            <h1 className="title mb-1 sm:mb-2">
               Settings
             </h1>
             <p className="text-sm sm:text-base text-muted-foreground">
@@ -234,7 +234,7 @@ const Settings = () => {
         <form onSubmit={handleSubmit(onSubmit)}>
           <div className="space-y-6 sm:space-y-8">
             {/* Personal Information */}
-            <Card className="border-0 bg-card">
+            <Card>
               <CardHeader className="pb-4 sm:pb-6">
                 <CardTitle className="text-lg sm:text-xl">
                   Personal Information
@@ -300,7 +300,7 @@ const Settings = () => {
                     />
                     <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 sm:w-5 sm:h-5 text-muted-foreground" />
                   </div>
-                  <p className="text-[11px] sm:text-xs text-muted-foreground">
+                  <p className="text-xs sm:text-xs text-muted-foreground">
                     Email cannot be changed. Contact support if you need to
                     update it.
                   </p>
@@ -322,7 +322,7 @@ const Settings = () => {
             </Card>
 
             {/* Travel Preferences */}
-            <Card className="border-0 bg-card">
+            <Card>
               <CardHeader className="pb-4 sm:pb-6">
                 <CardTitle className="text-lg sm:text-xl">
                   Travel Preferences
@@ -353,7 +353,7 @@ const Settings = () => {
                       ))}
                     </SelectContent>
                   </Select>
-                  <p className="text-[11px] sm:text-xs text-muted-foreground">
+                  <p className="text-xs sm:text-xs text-muted-foreground">
                     This will be used as the default currency for your trips
                   </p>
                 </div>
@@ -361,7 +361,7 @@ const Settings = () => {
             </Card>
 
             {/* Interests */}
-            <Card className="border-0 bg-card">
+            <Card>
               <CardHeader className="pb-4 sm:pb-6">
                 <CardTitle className="flex items-center space-x-2">
                   <Heart className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -380,13 +380,10 @@ const Settings = () => {
                       <Button
                         key={interest}
                         type="button"
-                        variant={isSelected ? "default" : "outline"}
+                        variant={isSelected ? "secondary" : "outline"}
+                        aria-pressed={isSelected}
                         onClick={() => toggleInterest(interest)}
-                        className={`px-3 py-1.5 text-xs sm:text-sm rounded-full ${
-                          isSelected
-                            ? "bg-foreground text-background"
-                            : ""
-                        }`}
+                        size="sm"
                       >
                         {interest}
                       </Button>
@@ -408,7 +405,7 @@ const Settings = () => {
               </Button>
               <Button
                 type="submit"
-                className="btn-hero w-full sm:w-auto"
+                className="w-full sm:w-auto"
                 disabled={saving}
               >
                 {saving ? (
@@ -469,7 +466,7 @@ const YourData = () => {
   };
 
   return (
-    <Card className="border-0 bg-card mt-8 sm:mt-10">
+    <Card className="mt-8 sm:mt-10">
       <CardHeader className="pb-4 sm:pb-6">
         <CardTitle className="text-lg sm:text-xl">Your data</CardTitle>
         <CardDescription className="text-sm sm:text-base">

@@ -95,16 +95,16 @@ const MyTrips = () => {
   // Loading state
   if (isLoading) {
     return (
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-14 py-6 sm:py-8">
         <LoadingSpinner text="Loading your trips..." />
       </div>
     );
   }
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-12 pb-16">
+    <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-14 pt-10 sm:pt-12 pb-16">
       <div className="mb-8 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
-        <h1 className="font-display font-extrabold text-4xl sm:text-6xl tracking-tighter leading-[0.95]">Your trips</h1>
+        <h1 className="title">Your trips</h1>
         <Button asChild size="lg" className="self-start sm:self-auto">
           <Link to="/trip/new">
             <Plus /> Plan a trip
@@ -125,8 +125,8 @@ const MyTrips = () => {
           ))}
         </div>
       ) : (
-        <div className="rounded-2xl border-[1.5px] border-dashed border-foreground/40 p-10 text-center">
-          <p className="font-display font-extrabold text-2xl">No trips yet</p>
+        <div className="rounded-xl border-[1.5px] border-dashed border-input p-10 text-center">
+          <p className="font-black text-2xl">No trips yet</p>
           <p className="mt-1 text-muted-foreground">Plan one, or open an invite link a friend sent you.</p>
           <Button asChild variant="secondary" className="mt-5">
             <Link to="/trip/new">Plan a trip</Link>

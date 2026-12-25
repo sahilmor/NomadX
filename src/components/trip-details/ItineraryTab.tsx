@@ -2,25 +2,33 @@
 
 import { useState } from "react";
 import { format } from "date-fns";
-import { Pencil, Trash2, Plus, List, Map, PiggyBank, Shuffle } from "lucide-react";
+import { Pencil, Trash2 } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { generateTripPlan } from "@/services/trip.service";
 import { ToastAction } from "@/components/ui/toast";
 import { Tables } from "@/integrations/supabase/types";
-import { money } from "@/lib/utils";
+import { cn, money } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/use-toast";
 import { useDeleteItineraryItem } from "@/services/itinerary.service";
-import { ItineraryItemDialog } from "@/components/trip-details/ItineraryItemDialog";
-import DayMapView from "@/components/trip-details/DayMapView";
+import DayPicker, { type TripDay } from "@/components/trip-details/DayPicker";
 
 type ItineraryItem = Tables<"ItineraryItem">;
 
 interface ItineraryTabProps {
   tripId: string;
   itinerary: ItineraryItem[];
-  pois: Tables<"Poi">[];
+  days: TripDay[];
+  day: string; // the open day (yyyy-MM-dd), or "all"
+  onDayChange: (day: string) => void;
+  /** Where each stop is, by item id. Stops without a known location are missing. */
+  places: Map<string, Tables<"Poi">>;
+  selectedId: string | null;
+  onSelect: (itemId: string) => void;
+  onEdit: (item: ItineraryItem | "new") => void;
+  travelers: number;
+  cost: { each: number; total: number; unpicked: number; budgetLeft: number | null } | null;
   readOnly?: boolean;
   currency?: string;
 }
@@ -30,7 +38,15 @@ type RedoResult = { removed: ItineraryItem[]; added: ItineraryItem[]; before: nu
 const ItineraryTab: React.FC<ItineraryTabProps> = ({
   tripId,
   itinerary,
-  pois,
+  days,
+  day,
+  onDayChange,
+  places,
+  selectedId,
+  onSelect,
+  onEdit,
+  travelers,
+  cost,
   readOnly = false,
   currency = "INR",
 }) => {
@@ -77,17 +93,8 @@ const ItineraryTab: React.FC<ItineraryTabProps> = ({
     });
   };
 
-  const allDays = [...new Set(itinerary.map((i) => i.day.slice(0, 10)))];
+  const plannedDays = [...new Set(itinerary.map((i) => i.day.slice(0, 10)))];
   const deleteItineraryMutation = useDeleteItineraryItem(tripId);
-
-  const [isItineraryModalOpen, setIsItineraryModalOpen] = useState(false);
-  const [editingItem, setEditingItem] = useState<ItineraryItem | null>(null);
-  const [viewMode, setViewMode] = useState<"list" | "map">("list");
-
-  const handleOpenItineraryModal = (item: ItineraryItem | null = null) => {
-    setEditingItem(item);
-    setIsItineraryModalOpen(true);
-  };
 
   const handleDeleteItineraryItem = (itemId: string, title: string) => {
     if (
@@ -114,143 +121,216 @@ const ItineraryTab: React.FC<ItineraryTabProps> = ({
   };
 
   const fmtTime = (t: string | null) => (t ? format(new Date(t), "HH:mm") : "");
-  const days = allDays.map((d) => ({ d, items: itinerary.filter((i) => i.day.slice(0, 10) === d) }));
-  const pill = (on: boolean) =>
-    `inline-flex items-center gap-1 rounded-full px-3 h-8 text-sm font-semibold transition-colors ${
-      on ? "bg-foreground text-background" : "hover:bg-secondary"
-    }`;
+  const shown = days
+    .map(({ day: d, city }, i) => ({ d, city, n: i + 1, items: itinerary.filter((it) => it.day.slice(0, 10) === d) }))
+    .filter(({ d }) => day === "all" || day === d);
+  const eachOn = (items: ItineraryItem[]) =>
+    items.reduce((sum, i) => sum + (i.cost || 0) / (i.isPerPerson ? 1 : travelers), 0);
 
   return (
-    <>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex rounded-full border-[1.5px] border-foreground bg-card p-0.5">
-          <button type="button" className={pill(viewMode === "list")} onClick={() => setViewMode("list")}>
-            <List className="w-4 h-4" /> List
-          </button>
-          <button type="button" className={pill(viewMode === "map")} onClick={() => setViewMode("map")}>
-            <Map className="w-4 h-4" /> Map
-          </button>
-        </div>
-        {!readOnly && (
-          <div className="flex gap-2">
-            {allDays.length > 0 && (
-              <Button variant="secondary" disabled={redoing !== null} onClick={() => redo(allDays, true, "all")}>
-                <PiggyBank />
+    <div className="space-y-5">
+      <div className="lg:hidden">
+        <DayPicker days={days} value={day} onChange={onDayChange} />
+      </div>
+
+      {cost && (
+        <div>
+          <div
+            className={cn(
+              "flex flex-wrap items-center justify-between gap-x-2 gap-y-3 rounded-lg px-4 py-3.5 text-primary-foreground",
+              cost.budgetLeft != null && cost.budgetLeft < 0 ? "bg-warning" : "bg-primary"
+            )}
+          >
+            <div>
+              <strong className="block whitespace-nowrap text-2xl font-black sm:text-[27px] leading-tight tracking-tight">
+                {money(cost.each, currency)}
+                {travelers > 1 && " each"}
+              </strong>
+              {cost.budgetLeft != null && (
+                <span className="block text-[15px] font-semibold leading-tight sm:text-base">
+                  {money(Math.abs(cost.budgetLeft), currency)} {cost.budgetLeft < 0 ? "over" : "under"} budget
+                </span>
+              )}
+            </div>
+            {!readOnly && plannedDays.length > 0 && (
+              <Button
+                variant="outline"
+                className="border-transparent px-3 sm:px-4"
+                disabled={redoing !== null}
+                onClick={() => redo(plannedDays, true, "all")}
+              >
                 {redoing === "all" ? "Finding cheaper…" : "Make it cheaper"}
               </Button>
             )}
-            <Button onClick={() => handleOpenItineraryModal()}>
-              <Plus /> Add
-            </Button>
           </div>
-        )}
-      </div>
-      <p className="mt-2 text-xs text-muted-foreground">Prices are AI estimates. Check them before you book.</p>
+          <p className="mt-2 text-sm text-muted-foreground">
+            AI estimate, {money(cost.total, currency)} for {travelers === 1 ? "one person" : `${travelers} people`}
+            {cost.unpicked > 0 &&
+              `, including ${money(cost.unpicked, currency)} for the cheapest stays and travel you haven't picked yet`}
+            . Check prices before you book.
+          </p>
+        </div>
+      )}
 
-      <div className="mt-5 space-y-5">
-        {viewMode === "map" ? (
-          <div className="rounded-2xl border-[1.5px] border-foreground overflow-hidden bg-card p-3">
-            <DayMapView tripId={tripId} itinerary={itinerary || []} pois={pois} />
-          </div>
-        ) : days.length === 0 ? (
-          <div className="rounded-2xl border-[1.5px] border-dashed border-foreground/40 p-8 text-center">
-            <p className="font-display font-extrabold text-2xl">No plan yet</p>
-            <p className="mt-1 text-muted-foreground">Add stops yourself, or generate a plan when you create a trip.</p>
-          </div>
-        ) : (
-          days.map(({ d, items }, n) => (
-            <section key={d} className="rounded-2xl border-[1.5px] border-foreground bg-card overflow-hidden">
-              <div className="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-5 py-3 border-b-[1.5px] border-foreground">
-                <h3 className="font-mono text-xs uppercase tracking-wider">
-                  <span className="font-display font-extrabold text-base normal-case tracking-tight mr-2">Day {n + 1}</span>
-                  {format(new Date(d), "EEE d MMM")}
-                </h3>
-                {!readOnly && (
-                  <div className="flex gap-1">
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      className="h-8"
-                      disabled={redoing !== null}
-                      onClick={() => redo([d], true, d)}
-                      title="Rewrite this day's activities to cost less"
-                    >
-                      <PiggyBank /> {redoing === d ? "Working…" : "Cheaper"}
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      className="h-8"
-                      disabled={redoing !== null}
-                      onClick={() => redo([d], false, d)}
-                      title="Swap this day's activities for different ones"
-                    >
-                      <Shuffle /> New ideas
-                    </Button>
-                  </div>
+      {plannedDays.length === 0 ? (
+        <div className="rounded-lg border-[1.5px] border-dashed border-input p-8 text-center">
+          <p className="text-2xl font-black">No plan yet</p>
+          <p className="mt-1 text-muted-foreground">Add stops yourself, or generate a plan when you create a trip.</p>
+        </div>
+      ) : (
+        shown.map(({ d, city, n, items }) => {
+          const date = new Date(`${d}T12:00:00`);
+          const onMap = items.filter((i) => places.has(i.id));
+          return (
+            <section key={d} className="scroll-mt-24">
+              <h2 className="text-2xl font-black leading-tight tracking-tight">
+                {day === "all" ? (
+                  <button type="button" className="text-left underline-offset-4 hover:underline" onClick={() => onDayChange(d)}>
+                    {format(date, "EEEE")}
+                    {city && ` in ${city}`}
+                  </button>
+                ) : (
+                  <>
+                    {format(date, "EEEE")}
+                    {city && ` in ${city}`}
+                  </>
                 )}
-              </div>
-              <ul className="divide-y-[1.5px] divide-dashed divide-foreground/20">
-                {items.map((item) => (
-                  <li key={item.id} className="group grid grid-cols-[3.25rem_1fr_auto] sm:grid-cols-[4.5rem_1fr_auto] gap-x-3 px-4 sm:px-5 py-3.5">
-                    <div className="nums text-xs pt-1 text-muted-foreground">
-                      {fmtTime(item.startTime)}
-                      {item.endTime && <span className="hidden sm:inline"> –{fmtTime(item.endTime)}</span>}
-                    </div>
-                    <div className="min-w-0">
-                      <h4 className="font-semibold text-base leading-snug break-words">{item.title}</h4>
-                      {item.notes && <p className="mt-0.5 text-sm text-muted-foreground break-words">{item.notes}</p>}
-                      <div className="mt-1.5 flex items-center gap-1">
-                        <span className="stamp text-[10px] rotate-0 text-muted-foreground">{item.kind.toLowerCase()}</span>
+              </h2>
+              <p className="text-[15px] text-muted-foreground">
+                Day {n}, {format(date, "d MMMM")}
+                {eachOn(items) > 0 && `, ${money(Math.round(eachOn(items)), currency)} each`}
+              </p>
+              {items.length > 0 && day !== "all" && (
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {!readOnly && (
+                    <>
+                      <Button
+                        variant="outline"
+                        disabled={redoing !== null}
+                        onClick={() => redo([d], false, d)}
+                        title="Swap this day's activities for different ones"
+                      >
+                        {redoing === d ? "Working…" : "New ideas"}
+                      </Button>
+                      <Button
+                        variant="outline"
+                        disabled={redoing !== null}
+                        onClick={() => redo([d], true, d)}
+                        title="Rewrite this day's activities to cost less"
+                      >
+                        Cheaper
+                      </Button>
+                    </>
+                  )}
+                  {onMap.length > 0 && (
+                    <Button asChild variant="outline">
+                      <a
+                        href={`https://www.google.com/maps/dir/${onMap
+                          .map((i) => `${places.get(i.id)!.lat},${places.get(i.id)!.lng}`)
+                          .join("/")}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        Directions
+                      </a>
+                    </Button>
+                  )}
+                </div>
+              )}
+              {items.length === 0 && <p className="mt-2 text-muted-foreground">Nothing planned for this day yet.</p>}
+              <ol className="mt-4">
+                {items.map((item, i) => {
+                  const mapped = places.has(item.id);
+                  const on = item.id === selectedId;
+                  return (
+                    <li
+                      key={item.id}
+                      id={`stop-${item.id}`}
+                      className="group relative grid scroll-my-32 grid-cols-[30px_minmax(0,1fr)_auto] gap-x-3.5 pb-4"
+                    >
+                      {i < items.length - 1 && (
+                        <span aria-hidden="true" className="absolute bottom-0 left-[13px] top-4 h-full w-1 bg-route" />
+                      )}
+                      <span
+                        aria-hidden="true"
+                        className={cn(
+                          "relative grid h-[30px] w-[30px] place-items-center rounded-full border-[3px] text-[15px] font-bold",
+                          on
+                            ? "border-foreground bg-foreground text-background"
+                            : mapped
+                              ? "border-route bg-route text-route-foreground"
+                              : "border-route bg-card text-foreground"
+                        )}
+                      >
+                        {i + 1}
+                      </span>
+                      <div className="min-w-0 pt-0.5">
+                        <h3 className="break-words text-[17px] font-bold leading-tight">
+                          {mapped && day !== "all" ? (
+                            // Stretched over the row, so the whole stop is the target.
+                            <button
+                              type="button"
+                              className="text-left before:absolute before:inset-0 hover:underline underline-offset-4"
+                              aria-pressed={on}
+                              onClick={() => onSelect(item.id)}
+                            >
+                              {item.title}
+                            </button>
+                          ) : (
+                            item.title
+                          )}
+                        </h3>
+                        <p className="mt-0.5 break-words text-[15px] leading-snug text-muted-foreground">
+                          {fmtTime(item.startTime)}
+                          {item.endTime && ` to ${fmtTime(item.endTime)}`}
+                          {item.startTime && item.notes && ". "}
+                          {item.notes}
+                        </p>
+                      </div>
+                      <div className="flex flex-col items-end pt-0.5 font-bold tabular-nums">
+                        {item.cost != null && (
+                          <span>
+                            {item.cost === 0 ? "Free" : money(item.cost, currency)}
+                            {item.cost > 0 && !item.isPerPerson && travelers > 1 && (
+                              <span className="block text-right text-sm font-normal text-muted-foreground">group</span>
+                            )}
+                          </span>
+                        )}
                         {!readOnly && (
-                          <span className="ml-1 flex sm:opacity-0 sm:group-hover:opacity-100 sm:focus-within:opacity-100 transition-opacity">
-                            <Button variant="ghost" size="icon" className="h-7 w-7" aria-label={`Edit ${item.title}`} onClick={() => handleOpenItineraryModal(item)}>
-                              <Pencil className="!size-3.5" />
+                          <span className="relative -mr-2.5 flex transition-opacity focus-within:opacity-100 lg:opacity-0 lg:group-hover:opacity-100">
+                            <Button variant="ghost" size="icon" className="h-9 w-9" aria-label={`Edit ${item.title}`} onClick={() => onEdit(item)}>
+                              <Pencil />
                             </Button>
                             <Button
                               variant="ghost"
                               size="icon"
-                              className="h-7 w-7"
+                              className="h-9 w-9 text-destructive"
                               aria-label={`Delete ${item.title}`}
                               onClick={() => handleDeleteItineraryItem(item.id, item.title)}
                               disabled={deleteItineraryMutation.isPending}
                             >
-                              <Trash2 className="!size-3.5 text-destructive" />
+                              <Trash2 />
                             </Button>
                           </span>
                         )}
                       </div>
-                    </div>
-                    <div className="nums text-sm text-right pt-0.5">
-                      {item.cost == null ? (
-                        ""
-                      ) : item.cost === 0 ? (
-                        "free"
-                      ) : (
-                        <>
-                          {money(item.cost, currency)}
-                          <div className="text-[11px] text-muted-foreground">{item.isPerPerson ? "each" : "group"}</div>
-                        </>
-                      )}
-                    </div>
-                  </li>
-                ))}
-              </ul>
+                    </li>
+                  );
+                })}
+              </ol>
+              {day !== "all" && onMap.length > 0 && onMap.length < items.length && (
+                <p className="text-sm text-muted-foreground">Stops with an outlined number aren't on the map.</p>
+              )}
             </section>
-          ))
-        )}
-      </div>
-
-      <ItineraryItemDialog
-        tripId={tripId}
-        isOpen={isItineraryModalOpen}
-        onOpenChange={(open) => {
-          setIsItineraryModalOpen(open);
-          if (!open) setEditingItem(null);
-        }}
-        editingItem={editingItem}
-      />
-    </>
+          );
+        })
+      )}
+      {!readOnly && (
+        <Button size="lg" className="w-full lg:hidden" onClick={() => onEdit("new")}>
+          Add a stop
+        </Button>
+      )}
+    </div>
   );
 };
 

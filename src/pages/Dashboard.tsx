@@ -105,7 +105,7 @@ const Dashboard = () => {
   if (authLoading || loading || isLoadingFriends) {
     return (
       <div className="min-h-screen bg-background">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-14 py-8">
           <LoadingSpinner fullscreen text="Loading dashboard..." />
         </div>
       </div>
@@ -125,7 +125,7 @@ const Dashboard = () => {
       <div className="min-h-screen bg-background flex items-center justify-center px-4 pt-20 pb-12">
         <div className="w-full max-w-xl text-center space-y-6">
           <div className="space-y-2">
-            <h1 className="font-display font-extrabold text-4xl sm:text-6xl tracking-tighter leading-[0.95]">
+            <h1 className="title">
               Where to next, {firstName}?
             </h1>
             <p className="text-muted-foreground">
@@ -146,7 +146,7 @@ const Dashboard = () => {
               placeholder="Rishikesh, Goa, Spiti…"
               value={destination}
               onChange={(e) => setDestination(e.target.value)}
-              className="h-12 text-base rounded-full px-5 border-foreground"
+              className="h-12 text-base"
             />
             <Button
               type="submit"
@@ -165,7 +165,6 @@ const Dashboard = () => {
                   type="button"
                   variant="outline"
                   size="sm"
-                  className="rounded-full"
                   onClick={() => startTrip(place)}
                 >
                   {place}
@@ -186,16 +185,16 @@ const Dashboard = () => {
 
   return (
     <div className="min-h-screen bg-background pb-16">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-12">
+      <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-14 pt-10 sm:pt-12">
         <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-5">
           <div>
-            <p className="nums text-xs uppercase tracking-wider text-muted-foreground">
-              {stats.activeTrips} {stats.activeTrips === 1 ? "trip" : "trips"} ·{" "}
+            <p className="text-base text-muted-foreground">
+              {stats.activeTrips} {stats.activeTrips === 1 ? "trip" : "trips"},{" "}
               {friendsCount} {friendsCount === 1 ? "friend" : "friends"}
               {stats.currency &&
-                ` · ${money(stats.totalSaved, stats.currency)} budget left`}
+                `, ${money(stats.totalSaved, stats.currency)} budget left`}
             </p>
-            <h1 className="mt-2 font-display font-extrabold text-4xl sm:text-6xl tracking-tighter leading-[0.95]">
+            <h1 className="mt-2 title">
               Hey {firstName}.
             </h1>
           </div>
@@ -207,7 +206,7 @@ const Dashboard = () => {
         </div>
 
         <div className="mt-10 flex items-baseline justify-between">
-          <h2 className="font-display font-extrabold text-2xl tracking-tight">
+          <h2 className="font-black text-2xl tracking-tight">
             {upcomingTrips.length ? "Coming up" : "Your trips"}
           </h2>
           <Link

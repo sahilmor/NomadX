@@ -381,10 +381,9 @@ const TripCreator = () => {
                         key={style}
                         type="button"
                         size="sm"
-                        variant={on ? "default" : "outline"}
+                        variant={on ? "secondary" : "outline"}
                         aria-pressed={on}
                         onClick={() => toggleStyle(style)}
-                        className="rounded-full"
                       >
                         {style}
                       </Button>
@@ -758,16 +757,16 @@ const TripCreator = () => {
             <ArrowLeft className="w-4 h-4 mr-2" />
             Dashboard
           </Link>
-          <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tighter leading-[0.95]">
+          <h1 className="title">
             New trip
           </h1>
         </div>
 
-        {/* Stepper: a ticket stub with four punches */}
+        {/* Stepper: four legs of a route */}
         <div className="mb-6">
-          <div className="flex justify-between font-mono text-[11px] uppercase tracking-wider">
+          <div className="flex justify-between text-sm font-semibold">
             <span>
-              Step {currentStep} / {steps.length} · {steps[currentStep - 1].title}
+              Step {currentStep} of {steps.length}: {steps[currentStep - 1].title}
             </span>
             <span className="hidden sm:inline text-muted-foreground">
               {steps.map((st) => st.title).join(" → ")}
@@ -777,8 +776,8 @@ const TripCreator = () => {
             {steps.map((st) => (
               <div
                 key={st.number}
-                className={`h-2 rounded-full border-[1.5px] border-foreground ${
-                  st.number <= currentStep ? "bg-foreground" : "bg-transparent"
+                className={`h-2 rounded-full ${
+                  st.number <= currentStep ? "bg-route" : "bg-input/60"
                 }`}
               />
             ))}

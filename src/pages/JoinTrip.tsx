@@ -38,7 +38,7 @@ const JoinTrip = () => {
 
   return (
     <div className="max-w-md mx-auto px-4 py-16">
-      <Card className="border-0 bg-card">
+      <Card>
         {!invite ? (
           <CardHeader className="text-center">
             <CardTitle>Invite link not valid</CardTitle>
@@ -70,11 +70,11 @@ const JoinTrip = () => {
                 </span>
               </div>
               {invite.is_member ? (
-                <Button className="btn-hero w-full" onClick={() => navigate(`/my-trips/${invite.trip_id}`)}>
+                <Button className="w-full" onClick={() => navigate(`/my-trips/${invite.trip_id}`)}>
                   You're already in. Open trip
                 </Button>
               ) : (
-                <Button className="btn-hero w-full" onClick={handleJoin} disabled={joining}>
+                <Button className="w-full" onClick={handleJoin} disabled={joining}>
                   {joining ? "Joining..." : "Join trip"}
                 </Button>
               )}

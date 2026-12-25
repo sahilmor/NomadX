@@ -117,7 +117,7 @@ const ResetPassword = () => {
     <AuthLayout>
       <Card className="w-full max-w-md">
         <CardHeader className="text-center p-6 sm:p-8">
-          <CardTitle className="text-4xl font-extrabold tracking-tighter">{title}</CardTitle>
+          <CardTitle className="text-4xl font-black tracking-tight">{title}</CardTitle>
         </CardHeader>
         <CardContent className="p-6 sm:p-8 pt-0">
           {body}

@@ -71,7 +71,7 @@ const Login = () => {
     <AuthLayout>
       <Card className="w-full max-w-md sm:max-w-lg">
         <CardHeader className="text-center p-6 sm:p-8">
-          <CardTitle className="text-4xl sm:text-5xl font-extrabold tracking-tighter mb-2">
+          <CardTitle className="text-4xl sm:text-5xl font-black tracking-tight mb-2">
             Welcome back
           </CardTitle>
           <p className="text-muted-foreground text-sm sm:text-lg">

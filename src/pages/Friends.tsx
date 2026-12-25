@@ -240,12 +240,12 @@ const Friends = () => {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-12 pb-10">
+    <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-14 pt-10 sm:pt-12 pb-10">
       {/* Header */}
       <div className="mb-6 sm:mb-8">
         <div className="flex items-center gap-3">
           <div>
-            <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tighter leading-[0.95]">
+            <h1 className="title">
               Friends
             </h1>
             <p className="text-sm sm:text-base text-muted-foreground">
@@ -258,7 +258,7 @@ const Friends = () => {
       {/* Main grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
         {/* Friends list */}
-        <Card className="border-0 bg-card">
+        <Card>
           <CardHeader className="pb-3 sm:pb-4">
             <CardTitle className="text-lg sm:text-xl">
               My Friends
@@ -291,9 +291,9 @@ const Friends = () => {
         {/* Right column: pending + search */}
         <div className="space-y-6 sm:space-y-8">
           {pendingRequests && pendingRequests.length > 0 && (
-            <Card className="border-0 bg-card border-coral/30">
+            <Card className="border-route/30">
               <CardHeader className="pb-3 sm:pb-4">
-                <CardTitle className="text-lg sm:text-xl text-coral">
+                <CardTitle className="text-lg sm:text-xl text-route">
                   Pending Requests
                 </CardTitle>
                 <CardDescription className="text-xs sm:text-sm">
@@ -312,7 +312,7 @@ const Friends = () => {
             </Card>
           )}
 
-          <Card className="border-0 bg-card">
+          <Card>
             <CardHeader className="pb-3 sm:pb-4">
               <CardTitle className="text-lg sm:text-xl">
                 Find New Friends

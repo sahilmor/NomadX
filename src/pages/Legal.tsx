@@ -118,7 +118,7 @@ const Legal = () => {
   const sections = isTerms ? terms : privacy;
   return (
     <main className="pt-24 pb-16 max-w-3xl mx-auto px-4 sm:px-6 [&_a]:text-primary [&_a]:underline">
-      <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tighter">
+      <h1 className="text-3xl sm:text-4xl font-black tracking-tight">
         {isTerms ? "Terms of Service" : "Privacy Policy"}
       </h1>
       <p className="mt-2 text-sm text-muted-foreground">Last updated {UPDATED}</p>

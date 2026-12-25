@@ -80,8 +80,10 @@ const TransportTab = ({ options, cityStops = [], travelers = 1, onToggle, isTogg
         if (!map.has(key)) map.set(key, []);
         map.get(key)!.push(o);
       });
-    return Array.from(map.entries());
-  }, [options]);
+    // In travel order: from home first, then city by city.
+    const at = ([key]: [string, unknown]) => cityOrder.get(key.split("|")[0].toLowerCase()) ?? -1;
+    return Array.from(map.entries()).sort((a, b) => at(a) - at(b));
+  }, [options, cityOrder]);
 
   const localByCity = useMemo(() => {
     const map = new Map<string, TransportOption[]>();
@@ -92,8 +94,9 @@ const TransportTab = ({ options, cityStops = [], travelers = 1, onToggle, isTogg
         if (!map.has(key)) map.set(key, []);
         map.get(key)!.push(o);
       });
-    return Array.from(map.entries());
-  }, [options]);
+    const at = ([city]: [string, unknown]) => cityOrder.get(city.toLowerCase()) ?? -1;
+    return Array.from(map.entries()).sort((a, b) => at(a) - at(b));
+  }, [options, cityOrder]);
 
   const picked = useMemo(() => options.filter((o) => o.selected), [options]);
   const pickedTotal = useMemo(
@@ -130,19 +133,19 @@ const TransportTab = ({ options, cityStops = [], travelers = 1, onToggle, isTogg
               <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
                 <Icon className="w-4 h-4 text-primary" />
               </div>
-              <span className="font-semibold text-sm capitalize">{label}</span>
+              <span className="font-bold capitalize">{label}</span>
             </div>
             {opt.selected && (
-              <Badge className="text-[10px] bg-primary">
+              <Badge className="text-xs bg-primary">
                 <Check className="w-3 h-3 mr-0.5" /> Picked
               </Badge>
             )}
           </div>
 
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex min-w-0 flex-wrap items-baseline gap-x-2">
               {opt.cost != null ? (
-                <span className="text-sm font-bold nums">{money(opt.cost)}</span>
+                <span className="text-lg font-bold tabular-nums">{money(opt.cost)}</span>
               ) : (
                 <span className="text-sm text-muted-foreground">Varies</span>
               )}
@@ -150,13 +153,13 @@ const TransportTab = ({ options, cityStops = [], travelers = 1, onToggle, isTogg
                 <span className="text-xs text-muted-foreground">
                   {opt.isPerPerson
                     ? travelers > 1
-                      ? `per person \u00b7 ${money(opt.cost * travelers)} total`
+                      ? `per person, ${money(opt.cost * travelers)} total`
                       : "per person"
                     : "for the group"}
                 </span>
               )}
               {opt.duration && (
-                <span className="text-xs text-muted-foreground whitespace-nowrap">&bull; {opt.duration}</span>
+                <span className="basis-full text-sm text-muted-foreground">{opt.duration}</span>
               )}
             </div>
             {readOnly ? (
@@ -215,7 +218,7 @@ const TransportTab = ({ options, cityStops = [], travelers = 1, onToggle, isTogg
         </p>
         {picked.length > 0 && (
           <Badge variant="secondary" className="whitespace-nowrap">
-            {picked.length} picked &bull; {money(pickedTotal)}
+            {picked.length} picked, {money(pickedTotal)}
           </Badge>
         )}
       </div>
@@ -225,16 +228,16 @@ const TransportTab = ({ options, cityStops = [], travelers = 1, onToggle, isTogg
         const dir = legDirection(from, to);
         return (
           <div key={key} className="space-y-3">
-            <h3 className="text-sm font-semibold flex items-center gap-1.5 flex-wrap">
+            <h3 className="text-xl font-black tracking-tight flex items-center gap-1.5 flex-wrap">
               {from} <ArrowRight className="w-4 h-4 text-primary" /> {to}
               {dir === "outbound" && (
-                <Badge variant="outline" className="text-[10px]">Outbound</Badge>
+                <Badge variant="outline" className="text-xs">Outbound</Badge>
               )}
               {dir === "return" && (
-                <Badge variant="outline" className="text-[10px]">Return</Badge>
+                <Badge variant="outline" className="text-xs">Return</Badge>
               )}
             </h3>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-3">
               {opts.map(renderOption)}
             </div>
           </div>
@@ -243,11 +246,11 @@ const TransportTab = ({ options, cityStops = [], travelers = 1, onToggle, isTogg
 
       {localByCity.map(([city, opts]) => (
         <div key={city} className="space-y-3">
-          <h3 className="text-sm font-semibold flex items-center gap-1.5">
+          <h3 className="text-xl font-black tracking-tight flex items-center gap-1.5">
             <MapPin className="w-4 h-4 text-primary" />
             Roaming around {city}
           </h3>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-3">
             {opts.map(renderOption)}
           </div>
         </div>

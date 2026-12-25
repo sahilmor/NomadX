@@ -1,5 +1,6 @@
 import { useLocation, Link } from "react-router-dom";
 import { useEffect } from "react";
+import { Button } from "@/components/ui/button";
 
 const NotFound = () => {
   const location = useLocation();
@@ -9,14 +10,12 @@ const NotFound = () => {
   }, [location.pathname]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background">
-      <div className="text-center">
-        <h1 className="mb-4 text-4xl font-bold text-foreground">404</h1>
-        <p className="mb-4 text-xl text-muted-foreground">Oops! Page not found</p>
-        <Link to="/" className="text-primary underline hover:text-primary-light transition-colors">
-          Return to Home
-        </Link>
-      </div>
+    <div className="terrain flex min-h-screen flex-col items-center justify-center gap-6 px-5 text-center">
+      <h1 className="sign px-8 pb-5 pt-6 text-5xl font-black tracking-tight">Road ends here</h1>
+      <p className="text-lg font-semibold">There's no page at this address.</p>
+      <Button asChild size="lg">
+        <Link to="/">Back to the start</Link>
+      </Button>
     </div>
   );
 };

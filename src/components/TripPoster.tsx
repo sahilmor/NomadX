@@ -1,6 +1,5 @@
 import { Link } from "react-router-dom";
 import { money } from "@/lib/utils";
-import { tripColor } from "@/lib/tripColor";
 
 type PosterTrip = {
   id: string;
@@ -16,30 +15,27 @@ type PosterTrip = {
 };
 
 const when = (trip: PosterTrip) => {
-  if (new Date(trip.endDate).getTime() < Date.now()) return "done";
+  if (new Date(trip.endDate).getTime() < Date.now()) return "Done";
   const d = Math.ceil((new Date(trip.startDate).getTime() - Date.now()) / 86_400_000);
-  return d > 0 ? `in ${d} ${d === 1 ? "day" : "days"}` : "on now";
+  return d > 0 ? `In ${d} ${d === 1 ? "day" : "days"}` : "On now";
 };
 
-// A trip as a ticket: its own colour on top, the details on the stub.
+// A trip as a road sign standing on the map, with the details below it.
 const TripPoster = ({ trip }: { trip: PosterTrip }) => (
   <Link
     to={`/my-trips/${trip.id}`}
-    className="group block h-full rounded-2xl border-[1.5px] border-foreground overflow-hidden bg-card transition-transform hover:-translate-y-0.5"
+    className="flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card transition-shadow hover:shadow-[0_8px_24px_hsl(var(--foreground)/0.12)]"
   >
-    <div className="px-5 pt-4 pb-6 text-background" style={{ background: tripColor(trip.id) }}>
-      <div className="flex justify-between gap-3 font-mono text-[11px] uppercase tracking-wider opacity-80">
-        <span>{trip.formattedStartDate || trip.startDate}</span>
-        <span>{when(trip)}</span>
-      </div>
-      <div className="mt-3 font-display font-extrabold text-3xl leading-none tracking-tighter uppercase break-words">
-        {trip.title}
+    <div className="terrain flex min-h-40 flex-1 items-end p-4">
+      <div className="sign max-w-full px-4 pb-2.5 pt-3">
+        <div className="break-words text-2xl font-black leading-[1.05] tracking-tight">{trip.title}</div>
+        <div className="mt-1 font-semibold">{when(trip)}</div>
       </div>
     </div>
-    <div className="tear px-5 py-3 flex justify-between gap-3 nums text-xs">
-      <span>{trip.days || 0} days</span>
+    <div className="flex flex-wrap justify-between gap-x-3 px-4 py-3 text-[15px] font-semibold sm:text-base">
+      <span>{trip.formattedStartDate || trip.startDate}, {trip.days || 0} days</span>
       <span>{Math.max(trip.totalTravelers || 0, trip.membersCount || 1)} going</span>
-      <span>{trip.budgetCap ? money(trip.budgetCap, trip.currency || "INR") : "no budget"}</span>
+      <span>{trip.budgetCap ? money(trip.budgetCap, trip.currency || "INR") : "No budget"}</span>
     </div>
   </Link>
 );

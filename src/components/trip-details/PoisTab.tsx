@@ -4,9 +4,6 @@ import "leaflet/dist/leaflet.css";
 import { useEffect, useMemo, useState } from "react";
 import { MapContainer, TileLayer, Marker, Popup, useMapEvents } from "react-leaflet";
 import L from "leaflet";
-import markerIcon2x from "leaflet/dist/images/marker-icon-2x.png";
-import markerIcon from "leaflet/dist/images/marker-icon.png";
-import markerShadow from "leaflet/dist/images/marker-shadow.png";
 import { Tables, TablesInsert } from "@/integrations/supabase/types";
 import { Landmark, Plus, Trash2 } from "lucide-react";
 import {
@@ -31,14 +28,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 
-// Leaflet icon config
-// @ts-expect-error private Leaflet field, removed so bundled marker icons resolve
-delete L.Icon.Default.prototype._getIconUrl;
-L.Icon.Default.mergeOptions({
-  iconUrl: markerIcon,
-  iconRetinaUrl: markerIcon2x,
-  shadowUrl: markerShadow,
-});
+const pinIcon = L.divIcon({ className: "", html: '<span class="route-pin"></span>', iconSize: [28, 28] });
 
 type Poi = Tables<"Poi">;
 
@@ -65,17 +55,16 @@ const TripMap: React.FC<TripMapProps> = ({ pois, onMapClick }) => {
     [pois]
   );
 
-  const mapCenter: L.LatLngExpression =
-    validPOIs.length > 0
-      ? [validPOIs[0].lat, validPOIs[0].lng]
-      : [51.505, -0.09];
+  // All places in view; all of India until there are any.
+  const view = validPOIs.length
+    ? { bounds: validPOIs.map((p): [number, number] => [p.lat, p.lng]), boundsOptions: { padding: [40, 40] as [number, number], maxZoom: 13 } }
+    : { center: [22.6, 79] as [number, number], zoom: 4 };
 
   return (
     <Card>
       <CardContent className="p-0">
         <MapContainer
-          center={mapCenter}
-          zoom={10}
+          {...view}
           scrollWheelZoom
           className="h-64 sm:h-80 md:h-[500px] w-full rounded-lg"
         >
@@ -88,7 +77,7 @@ const TripMap: React.FC<TripMapProps> = ({ pois, onMapClick }) => {
           <MapClickHandler onMapClick={onMapClick} />
 
           {validPOIs.map((poi) => (
-            <Marker key={poi.id} position={[poi.lat, poi.lng]}>
+            <Marker key={poi.id} position={[poi.lat, poi.lng]} icon={pinIcon} title={poi.name}>
               <Popup>
                 <b>{poi.name}</b>
                 {poi.tags && <br />}
@@ -115,14 +104,14 @@ const PoiCardActions: React.FC<{ poi: Poi; tripId: string }> = ({
     deletePoiMutation.mutate(poi.id, {
       onSuccess: () => {
         toast({
-          title: "POI Deleted",
+          title: "Place removed",
           description: `${poi.name} has been removed.`,
         });
       },
       onError: (e) => {
         toast({
           title: "Error",
-          description: `Failed to delete POI: ${e.message}`,
+          description: `Couldn't remove it: ${e.message}`,
           variant: "destructive",
         });
       },
@@ -260,7 +249,7 @@ const PoiDialog: React.FC<PoiDialogProps> = ({
     createPoiMutation.mutate(payload as TablesInsert<"Poi">, {
       onSuccess: () => {
         toast({
-          title: "POI Added",
+          title: "Place added",
           description: `${name} has been added to this trip.`,
         });
         resetForm();
@@ -269,7 +258,7 @@ const PoiDialog: React.FC<PoiDialogProps> = ({
       onError: (e: any) => {
         toast({
           title: "Error",
-          description: `Failed to add POI: ${e.message}`,
+          description: `Couldn't add it: ${e.message}`,
           variant: "destructive",
         });
       },
@@ -406,10 +395,10 @@ const PoiDialog: React.FC<PoiDialogProps> = ({
             </Button>
             <Button
               type="submit"
-              className="btn-hero w-full sm:w-auto"
+              className="w-full sm:w-auto"
               disabled={isPending}
             >
-              {isPending ? "Saving..." : "Add POI"}
+              {isPending ? "Saving..." : "Add place"}
             </Button>
           </DialogFooter>
         </form>
@@ -446,24 +435,24 @@ const PoisTab: React.FC<PoisTabProps> = ({ tripId, pois, readOnly = false }) => 
             <CardDescription>
               {readOnly
                 ? "Places on this trip. You have view-only access."
-                : "Click on the map to add a POI, or use the button."}
+                : "Click the map to add a place, or use the button."}
             </CardDescription>
           </div>
           {!readOnly && (
           <Button
             size="sm"
-            className="btn-hero w-full md:w-auto"
+            className="w-full md:w-auto"
             onClick={() => {
               setDraftLocation(null); // no preselected coords
               setIsPoiDialogOpen(true);
             }}
           >
             <Plus className="w-4 h-4 mr-2" />
-            Add POI
+            Add place
           </Button>
           )}
         </CardHeader>
-        <CardContent className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <CardContent className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
           {pois && pois.length > 0 ? (
             pois.map((poi) => (
               <Card key={poi.id} className="bg-muted/30 h-full flex flex-col">
@@ -493,7 +482,7 @@ const PoisTab: React.FC<PoisTabProps> = ({ tripId, pois, readOnly = false }) => 
             ))
           ) : (
             <p className="text-muted-foreground text-center col-span-full">
-              No points of interest found.
+              No places yet.
             </p>
           )}
         </CardContent>

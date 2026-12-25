@@ -71,7 +71,7 @@ serve(async (req: Request) => {
   const [cityStops, itinerary, stays, transport] = await Promise.all([
     supabase
       .from("CityStop")
-      .select("id, name, arrival, departure, order, notes")
+      .select("id, name, lat, lng, arrival, departure, order, notes")
       .eq("tripId", trip.id)
       .order("order"),
     supabase

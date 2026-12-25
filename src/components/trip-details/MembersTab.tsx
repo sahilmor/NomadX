@@ -309,7 +309,7 @@ const MembersTab: React.FC<MembersTabProps> = ({
                     {isOwner && (
                         <Button
                             size="sm"
-                            className="btn-hero w-full md:w-auto"
+                            className="w-full md:w-auto"
                             onClick={() => setIsInviteOpen(true)}
                         >
                             <Plus className="w-4 h-4 mr-2" />
@@ -405,7 +405,7 @@ const MembersTab: React.FC<MembersTabProps> = ({
                             Loading members...
                         </p>
                     ) : invitedMembers && invitedMembers.length > 0 ? (
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-3 gap-4">
                             {invitedMembers.map((member) => (
                                 <div
                                     key={member.userId}

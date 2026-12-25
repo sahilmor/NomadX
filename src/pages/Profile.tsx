@@ -93,7 +93,7 @@ const Profile = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-12 pb-16">
+      <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-14 pt-10 sm:pt-12 pb-16">
         {/* Header */}
         <div className="mb-6 sm:mb-8">
           <Link
@@ -105,7 +105,7 @@ const Profile = () => {
           </Link>
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
-              <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tighter leading-[0.95] mb-1 sm:mb-2">
+              <h1 className="title mb-1 sm:mb-2">
                 Profile
               </h1>
               <p className="text-sm sm:text-base text-muted-foreground">
@@ -132,7 +132,7 @@ const Profile = () => {
                       src={displayImage || undefined}
                       alt={displayName}
                     />
-                    <AvatarFallback className="text-3xl sm:text-4xl bg-mustard text-foreground font-display font-extrabold">
+                    <AvatarFallback className="text-3xl sm:text-4xl bg-primary/10 text-primary font-black">
                       {displayName[0]?.toUpperCase() || "T"}
                     </AvatarFallback>
                   </Avatar>
@@ -189,7 +189,7 @@ const Profile = () => {
                     <MapPin className="w-4 h-4 sm:w-5 sm:h-5 text-muted-foreground" />
                     <span className="text-sm sm:text-base font-medium text-foreground">Trips</span>
                   </div>
-                  <span className="nums text-sm text-muted-foreground sm:text-right">{tripsCount}</span>
+                  <span className="tabular-nums text-sm text-muted-foreground sm:text-right">{tripsCount}</span>
                 </div>
 
                 {/* Email */}

@@ -105,7 +105,7 @@ const Signup = () => {
     <AuthLayout>
       <Card className="w-full ">
         <CardHeader className="text-center p-6 sm:p-8">
-          <CardTitle className="text-4xl sm:text-5xl font-extrabold tracking-tighter mb-2">
+          <CardTitle className="text-4xl sm:text-5xl font-black tracking-tight mb-2">
             Make an account
           </CardTitle>
           <p className="text-sm sm:text-lg text-muted-foreground">
@@ -186,7 +186,7 @@ const Signup = () => {
             <div className="absolute inset-0 flex items-center">
               <span className="w-full border-t border-border" />
             </div>
-            <div className="relative flex justify-center text-[11px] sm:text-sm uppercase">
+            <div className="relative flex justify-center text-xs sm:text-sm uppercase">
               <span className="bg-card px-2 text-muted-foreground">
                 Or
               </span>

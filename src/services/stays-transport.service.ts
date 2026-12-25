@@ -36,6 +36,8 @@ export type CityStopInfo = {
   name: string;
   arrival: string;
   departure: string;
+  lat: number;
+  lng: number;
 };
 
 export const useTripStays = (tripId: string) =>
@@ -74,7 +76,7 @@ export const useTripCityStops = (tripId: string) =>
     queryFn: async () => {
       const { data, error } = await supabase
         .from('CityStop')
-        .select('id, name, arrival, departure')
+        .select('id, name, arrival, departure, lat, lng')
         .eq('tripId', tripId)
         .order('order', { ascending: true });
       if (error) throw error;

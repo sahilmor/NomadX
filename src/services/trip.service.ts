@@ -240,7 +240,9 @@ export const getUpcomingTrips = async (userId: string) => {
       return { data: [], error };
     }
 
-    const upcoming = trips.filter(trip => trip.startDate >= today);
+    const upcoming = trips
+      .filter(trip => trip.startDate >= today)
+      .sort((a, b) => (a.startDate < b.startDate ? -1 : 1));
     return { data: upcoming, error: null };
   } catch (error: any) {
     console.error('Error in getUpcomingTrips:', error);

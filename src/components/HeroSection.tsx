@@ -1,16 +1,22 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 
-// A sample trip, drawn the way the real trip page looks.
-const SAMPLE = [
-  { time: "06:10", title: "Shatabdi to Haridwar", cost: "₹745" },
-  { time: "11:30", title: "Mansa Devi ropeway", cost: "₹150" },
-  { time: "17:00", title: "Ganga aarti, Har Ki Pauri", cost: "free" },
-  { time: "20:00", title: "Chotiwala thali", cost: "₹220" },
+// A sample trip, drawn as a route. Positions are percentages of the 900x700 map.
+const CITIES = [
+  { name: "Jaipur", nights: 3, x: 73, y: 49 },
+  { name: "Jodhpur", nights: 2, x: 36, y: 61 },
+  { name: "Jaisalmer", nights: 3, x: 10, y: 26 },
+  { name: "Udaipur", nights: 3, x: 44.6, y: 88 },
 ];
+const LEGS = [
+  { label: "Train ₹160", x: 79, y: 27 },
+  { label: "Night train ₹350", x: 53, y: 46.6 },
+  { label: "Train ₹180", x: 23, y: 47.5 },
+  { label: "Night bus ₹900", x: 15.5, y: 62 },
+];
+const ROUTE =
+  "M790 90C750 170 700 235 632 302C540 312 420 340 324 386C240 340 160 312 90 301C130 450 250 555 401 591";
 
 const HeroSection = () => {
   const [searchQuery, setSearchQuery] = useState("");
@@ -22,73 +28,75 @@ const HeroSection = () => {
   };
 
   return (
-    <section className="px-4 sm:px-6 lg:px-8 pt-10 pb-16 sm:pt-16 sm:pb-24">
-      <div className="max-w-6xl mx-auto grid lg:grid-cols-[1.1fr_0.9fr] gap-12 lg:gap-16 items-center">
-        <div>
-          <p className="stamp text-coral mb-6">Group trips · India · on a budget</p>
-          <h1 className="font-display font-extrabold text-[44px] leading-[0.95] sm:text-7xl lg:text-[84px] tracking-tighter">
+    <section className="terrain overflow-hidden">
+      <div className="mx-auto flex max-w-[1400px] flex-wrap items-center gap-x-6 gap-y-10 px-5 pb-14 pt-24 sm:px-8 lg:min-h-[800px] lg:px-14 lg:pt-20">
+        <div className="min-w-0 flex-[1_1_400px]">
+          <h1 className="text-[clamp(52px,7vw,92px)] font-black leading-[0.94] tracking-[-0.045em]">
             Plan it.
             <br />
-            <span className="sticker bg-mustard -rotate-2 my-1 px-4 sm:px-5">Split it.</span>
+            Split it.
             <br />
-            Actually go.
+            <span className="whitespace-nowrap">Actually go.</span>
           </h1>
-          <p className="mt-6 text-lg sm:text-xl text-muted-foreground max-w-lg leading-snug">
+          <p className="mt-6 max-w-[27em] text-pretty text-lg leading-normal text-muted-foreground sm:text-[19px]">
             Say where and how much. NomadX writes the day-by-day plan with what it costs each of
             you, then keeps track of who paid for what.
           </p>
-
-          <form onSubmit={handleSearch} className="mt-8 flex gap-2 max-w-lg">
-            <Input
+          <form onSubmit={handleSearch} className="floating mt-6 flex max-w-[480px] gap-2 p-2">
+            <input
               type="text"
               aria-label="Where do you want to go?"
-              placeholder="Rishikesh, Goa, Spiti…"
+              placeholder="Rishikesh, Goa…"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="h-14 text-base sm:text-lg rounded-full px-5 border-foreground"
+              className="h-[52px] min-w-0 flex-1 rounded-md bg-transparent px-3.5 text-lg font-semibold placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             />
-            <Button type="submit" size="lg" className="h-14 px-6 shrink-0">
-              Plan it <ArrowRight />
+            <Button type="submit" size="lg" className="shrink-0">
+              Draw my route
             </Button>
           </form>
-          <p className="mt-3 text-sm text-muted-foreground">Free. A full plan takes about a minute.</p>
+          <p className="mt-5 font-semibold text-muted-foreground">Free. A full plan takes about a minute.</p>
         </div>
 
-        {/* The product, not a slogan: a sample trip poster */}
-        <div className="relative max-w-sm w-full mx-auto lg:mx-0 rotate-1">
-          <div className="rounded-3xl border-[1.5px] border-foreground overflow-hidden bg-card">
-            <div className="bg-primary-light text-background px-6 pt-5 pb-8">
-              <div className="flex justify-between font-mono text-[11px] uppercase tracking-wider opacity-80">
-                <span>Sample trip</span>
-                <span>4 friends</span>
-              </div>
-              <div className="font-display font-extrabold text-5xl leading-none tracking-tighter mt-4">
-                HARIDWAR
-              </div>
-              <div className="mt-2 text-sm opacity-90">Fri–Sun · from Delhi</div>
-            </div>
-            <div className="px-6 -mt-5 flex gap-2">
-              <span className="sticker bg-mustard text-foreground text-lg -rotate-3 border-[1.5px] border-foreground">
-                ₹2,960 each
-              </span>
-              <span className="sticker bg-coral-light text-foreground text-sm font-semibold rotate-2 self-center">
-                under budget
-              </span>
-            </div>
-            <div className="px-6 pt-5 pb-6">
-              <div className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
-                Day 1 · Fri
-              </div>
-              <ul className="mt-2 divide-y divide-dashed divide-foreground/25">
-                {SAMPLE.map((r) => (
-                  <li key={r.time} className="grid grid-cols-[3.25rem_1fr_auto] gap-2 py-2 text-sm items-baseline">
-                    <span className="nums text-xs text-muted-foreground">{r.time}</span>
-                    <span className="font-medium">{r.title}</span>
-                    <span className="nums text-xs">{r.cost}</span>
-                  </li>
+        <div className="relative min-w-[min(100%,300px)] flex-[1_1_600px]" role="img" aria-label="Sample trip: Delhi to Jaipur, Jodhpur, Jaisalmer and Udaipur, 12 days for 4 friends, ₹19,435 each">
+          <div className="relative aspect-[900/700] w-full">
+            <svg viewBox="0 0 900 700" className="absolute inset-0 h-full w-full overflow-visible">
+              <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M401 591C590 580 790 400 790 90" className="stroke-route" strokeWidth="4" strokeDasharray="2 13" />
+                <path d={ROUTE} stroke="#fff" strokeWidth="15" />
+                <path d={ROUTE} className="stroke-route" strokeWidth="7" />
+              </g>
+              <g fill="#fff" className="stroke-foreground" strokeWidth="6">
+                {[[790, 90], [632, 302], [324, 386], [90, 301], [401, 591]].map(([x, y]) => (
+                  <circle key={x} cx={x} cy={y} r="11" />
                 ))}
-              </ul>
-            </div>
+              </g>
+            </svg>
+            <span className="absolute left-[87.8%] top-[6.4%] -translate-x-1/2 -translate-y-1/2 text-[17px] font-bold">Delhi</span>
+            {CITIES.map((c) => (
+              <div
+                key={c.name}
+                className="sign absolute origin-top -translate-x-1/2 scale-[0.7] px-3.5 py-2 sm:scale-100"
+                style={{ left: `${c.x}%`, top: `${c.y}%` }}
+              >
+                <strong className="block text-[21px] leading-tight">{c.name}</strong>
+                <span className="block text-sm font-semibold leading-tight">{c.nights} nights</span>
+              </div>
+            ))}
+            {LEGS.map((l) => (
+              <span
+                key={l.label}
+                className="absolute hidden -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-md bg-card px-3 py-1.5 text-sm font-bold sm:block"
+                style={{ left: `${l.x}%`, top: `${l.y}%` }}
+              >
+                {l.label}
+              </span>
+            ))}
+          </div>
+          <div className="floating mt-14 px-5 py-4 sm:absolute sm:bottom-0 sm:right-0 sm:mt-0">
+            <span className="block font-semibold text-muted-foreground">Sample trip, 12 days, 4 friends</span>
+            <strong className="block text-[34px] font-black leading-tight tracking-[-0.03em]">₹19,435 each</strong>
+            <span className="block font-bold text-primary">₹2,260 under budget</span>
           </div>
         </div>
       </div>
