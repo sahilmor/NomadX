@@ -26,7 +26,7 @@ const TripPoster = ({ trip }: { trip: PosterTrip }) => (
     to={`/my-trips/${trip.id}`}
     className="flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card transition-shadow hover:shadow-[0_8px_24px_hsl(var(--foreground)/0.12)]"
   >
-    <div className="terrain flex min-h-40 flex-1 items-end p-4">
+    <div className="terrain flex min-h-40 flex-1 items-end p-4 pt-12">
       <div className="sign max-w-full px-4 pb-2.5 pt-3">
         <div className="break-words text-2xl font-black leading-[1.05] tracking-tight">{trip.title}</div>
         <div className="mt-1 font-semibold">{when(trip)}</div>

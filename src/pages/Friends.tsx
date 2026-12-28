@@ -55,7 +55,7 @@ const UserListCard: React.FC<UserListCardProps> = ({
   onAddFriend,
   isPending,
 }) => (
-  <div className="flex flex-row items-center justify-between p-4 bg-muted/30 rounded-lg">
+  <div className="flex flex-wrap items-center justify-between gap-2 p-4 bg-muted/30 rounded-lg">
     <div className="flex items-center space-x-4">
       <Avatar className="h-12 w-12">
         <AvatarImage src={user.image ?? undefined} />
@@ -64,7 +64,7 @@ const UserListCard: React.FC<UserListCardProps> = ({
         </AvatarFallback>
       </Avatar>
       <div className="flex flex-col items-start max-w-[11rem] sm:max-w-none">
-        <span className="font-medium text-sm sm:text-base text-left break-words">
+        <span className="font-medium text-sm sm:text-base text-left [overflow-wrap:anywhere]">
           {user.name || user.username}
         </span>
         <span className="text-xs text-muted-foreground break-all">
@@ -77,7 +77,7 @@ const UserListCard: React.FC<UserListCardProps> = ({
       variant="outline"
       onClick={() => onAddFriend(user.id)}
       disabled={isFriend || isPending}
-      className="ml-2 whitespace-nowrap text-xs sm:text-sm"
+      className="ml-auto text-xs sm:text-sm"
     >
       {isFriend ? (
         <UserCheck className="w-4 h-4 mr-1" />
@@ -100,7 +100,7 @@ const PendingRequestCard: React.FC<PendingRequestCardProps> = ({
   request,
   onAccept,
 }) => (
-  <div className="flex flex-row items-center justify-between p-4 bg-muted/30 rounded-lg">
+  <div className="flex flex-wrap items-center justify-between gap-2 p-4 bg-muted/30 rounded-lg">
     <div className="flex items-center space-x-4">
       <Avatar className="h-12 w-12">
         <AvatarImage src={request.sender.image ?? undefined} />
@@ -110,7 +110,7 @@ const PendingRequestCard: React.FC<PendingRequestCardProps> = ({
         </AvatarFallback>
       </Avatar>
       <div className="flex flex-col items-start max-w-[11rem] sm:max-w-none">
-        <span className="font-medium text-sm sm:text-base text-left break-words">
+        <span className="font-medium text-sm sm:text-base text-left [overflow-wrap:anywhere]">
           {request.sender.name || request.sender.username}
         </span>
         <span className="text-xs text-muted-foreground break-all">
@@ -121,7 +121,7 @@ const PendingRequestCard: React.FC<PendingRequestCardProps> = ({
     <Button
       size="sm"
       onClick={() => onAccept(request.requestId)}
-      className="text-xs sm:text-sm"
+      className="ml-auto text-xs sm:text-sm"
     >
       <UserCheck className="w-4 h-4 mr-2" />
       Accept

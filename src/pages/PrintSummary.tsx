@@ -82,7 +82,7 @@ const PrintSummary = () => {
   return (
     <div className="min-h-screen bg-background">
       {/* Screen-only toolbar */}
-      <div className="print-hide fixed top-0 inset-x-0 z-10 bg-card border-b border-border px-4 py-2.5 flex items-center justify-between">
+      <div className="print-hide sticky top-[calc(3.5rem+env(safe-area-inset-top))] sm:top-[calc(4rem+env(safe-area-inset-top))] z-10 bg-card border-b border-border px-4 py-2.5 flex items-center justify-between">
         <Link
           to={`/my-trips/${tripId}`}
           className="inline-flex items-center text-xs text-muted-foreground hover:text-foreground"
@@ -97,7 +97,7 @@ const PrintSummary = () => {
       </div>
 
       {/* Document */}
-      <main className="print-view pt-16 sm:pt-16 max-w-3xl mx-auto px-6 sm:px-8 py-8 text-foreground bg-card">
+      <main className="print-view max-w-3xl mx-auto px-6 sm:px-8 py-8 text-foreground bg-card">
         <header className="mb-6 pb-4 border-b-2 border-foreground/80">
           <h1 className="text-3xl font-black tracking-tight">{trip.title}</h1>
           <p className="text-sm text-muted-foreground mt-1">

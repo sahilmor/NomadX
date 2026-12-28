@@ -25,6 +25,10 @@ npm run dev            # http://localhost:8080
 
 CI (`.github/workflows/ci.yml`) runs typecheck, lint and build on every push and PR.
 
+## Phone app (PWA)
+
+The site installs to the home screen: `public/manifest.webmanifest`, `public/sw.js` and `public/offline.html`. The service worker only runs in production builds, so test it with `npm run build && npm run preview`. Bump `PAGES` in `sw.js` when you change `offline.html`.
+
 ## Backend (Supabase)
 
 ```bash

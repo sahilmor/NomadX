@@ -7,6 +7,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { getOrCreateUserProfile } from "@/services/user.service";
 import { getUpcomingTrips, getUserTrips } from "@/services/trip.service";
 import { getUserTotalExpenses } from "@/services/expense.service";
+import InstallApp from "@/components/InstallApp";
 import LoadingSpinner from "@/components/LoadingSpinner";
 import { money } from "@/lib/utils";
 import TripPoster from "@/components/TripPoster";
@@ -176,6 +177,7 @@ const Dashboard = () => {
             Friends already planning? Open the invite link they sent you to join
             their trip.
           </p>
+          <InstallApp dismissible />
         </div>
       </div>
     );
@@ -204,6 +206,8 @@ const Dashboard = () => {
             </Link>
           </Button>
         </div>
+
+        <InstallApp dismissible className="mt-6" />
 
         <div className="mt-10 flex items-baseline justify-between">
           <h2 className="font-black text-2xl tracking-tight">

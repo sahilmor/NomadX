@@ -80,7 +80,7 @@ const MemberSearchResultCard: React.FC<MemberSearchResultCardProps> = ({
                 </AvatarFallback>
             </Avatar>
             <div className="flex flex-col items-start">
-                <span className="font-medium text-sm text-left break-words">
+                <span className="font-medium text-sm text-left [overflow-wrap:anywhere]">
                     {user.name || user.username}
                 </span>
                 <span className="text-xs text-muted-foreground">
@@ -425,10 +425,10 @@ const MembersTab: React.FC<MembersTabProps> = ({
                                                 </AvatarFallback>
                                             </Avatar>
                                             <div className="flex flex-col items-start">
-                                                <span className="font-medium text-sm text-left break-words">
+                                                <span className="font-medium text-sm text-left [overflow-wrap:anywhere]">
                                                     {member.User?.name || member.User?.username}
                                                 </span>
-                                                <span className="font-medium text-xs text-left text-muted-foreground break-words">
+                                                <span className="font-medium text-xs text-left text-muted-foreground [overflow-wrap:anywhere]">
                                                     @{member.User?.username || ""}
                                                 </span>
                                             </div>

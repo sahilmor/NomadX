@@ -9,6 +9,7 @@ import Signup from "./pages/Signup";
 import NotFound from "./pages/NotFound";
 import ProtectedRoute from "./components/ProtectedRoute";
 import LoadingSpinner from "./components/LoadingSpinner";
+import PageErrorBoundary from "./components/PageErrorBoundary";
 import { AuthProvider } from "@/contexts/AuthContext";
 import Header from "./components/Header"; // Import the Header
 import Footer from "./components/Footer";
@@ -32,6 +33,15 @@ const Legal = lazy(() => import("./pages/Legal"));
 
 const queryClient = new QueryClient();
 
+// Every on-demand page needs this around it: without it, opening one blanks the app.
+const Page = () => (
+  <PageErrorBoundary path={useLocation().pathname}>
+    <Suspense fallback={<LoadingSpinner text="Loading..." />}>
+      <Outlet />
+    </Suspense>
+  </PageErrorBoundary>
+);
+
 // Create a layout component to wrap pages with the header
 const MainLayout = () => {
   const onTrip = useMatch("/my-trips/:tripId");
@@ -41,9 +51,7 @@ const MainLayout = () => {
       <Header />
       {/* Padding to avoid content hiding behind the fixed header */}
       <main className={onLanding ? "" : "min-h-screen pt-14 sm:pt-16"}>
-        <Suspense fallback={<LoadingSpinner text="Loading..." />}>
-          <Outlet />
-        </Suspense>
+        <Page />
       </main>
       {/* The trip page is a full-height map with its own bottom bar on phones. */}
       {!onTrip && <Footer />}
@@ -81,12 +89,14 @@ const App = () => (
             </Route>
 
             {/* Auth routes can have their own layout (without the main header) */}
-            <Route path="/login" element={<Login />} />
-            <Route path="/signup" element={<Signup />} />
-            <Route path="/forgot-password" element={<ResetPassword />} />
-            <Route path="/reset-password" element={<ResetPassword />} />
+            <Route element={<Page />}>
+              <Route path="/login" element={<Login />} />
+              <Route path="/signup" element={<Signup />} />
+              <Route path="/forgot-password" element={<ResetPassword />} />
+              <Route path="/reset-password" element={<ResetPassword />} />
 
-            <Route path="*" element={<NotFound />} />
+              <Route path="*" element={<NotFound />} />
+            </Route>
           </Routes>
         </AuthProvider>
       </BrowserRouter>

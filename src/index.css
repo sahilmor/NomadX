@@ -78,6 +78,17 @@
   h1, h2, h3, h4, h5, h6 {
     @apply tracking-tight;
   }
+
+  /* Clear of notches and rounded corners when the app runs edge to edge; zero
+     elsewhere. On #root because open dialogs reset the body's padding. */
+  #root {
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+  }
+}
+
+/* iPhones zoom the page into any field with text under 16px and stay there. */
+@media (pointer: coarse) {
+  :is(input, textarea, select):not(.text-lg) { font-size: 16px !important; }
 }
 
 @layer components {

@@ -37,7 +37,7 @@ const TripCard: React.FC<TripCardProps> = ({ trip, canDelete, onDelete }) => {
           variant="ghost"
           size="icon"
           aria-label={`Delete ${trip.title}`}
-          className="absolute top-3 right-3 z-10 h-8 w-8 rounded-full bg-background opacity-0 transition-opacity focus:opacity-100 group-hover:opacity-100"
+          className="absolute top-3 right-3 z-10 h-8 w-8 rounded-full bg-background opacity-0 transition-opacity [@media(hover:none)]:opacity-100 focus:opacity-100 group-hover:opacity-100"
           onClick={(e) => {
             e.preventDefault();
             e.stopPropagation();

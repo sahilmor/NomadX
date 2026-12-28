@@ -22,6 +22,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import InstallApp from "@/components/InstallApp";
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useAuth } from "@/contexts/AuthContext";
 import {
@@ -158,6 +159,12 @@ const Header = () => {
     { name: "Friends", href: "/friends", icon: Users },
   ];
 
+  // On desktop these are in the avatar menu.
+  const accountLinks = [
+    { name: "Profile", href: "/profile", icon: UserIcon },
+    { name: "Settings", href: "/settings", icon: Settings },
+  ];
+
   const isActive = (href: string) => location.pathname === href;
 
   const NavLinks = ({
@@ -168,7 +175,7 @@ const Header = () => {
     isMobile?: boolean;
   }) => (
     <>
-      {navLinks.map((link) => {
+      {[...navLinks, ...(isMobile && user ? accountLinks : [])].map((link) => {
         const Icon = link.icon;
         return (
           <Link
@@ -178,7 +185,7 @@ const Header = () => {
               if (isMobile && onLinkClick) onLinkClick();
             }}
             className={cn(
-              "flex h-11 items-center space-x-2 rounded-md px-3.5 transition-colors",
+              "flex h-11 shrink-0 items-center space-x-2 rounded-md px-3.5 transition-colors",
               isMobile
                 ? "text-lg font-semibold hover:bg-secondary"
                 : "font-semibold hover:bg-foreground/5",
@@ -255,7 +262,7 @@ const Header = () => {
   return (
     <header
       className={cn(
-        "top-0 left-0 right-0 z-50",
+        "top-0 left-0 right-0 z-50 pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pt-[env(safe-area-inset-top)]",
         // The landing map runs up behind the header.
         location.pathname === "/" ? "absolute" : "fixed border-b border-border bg-card"
       )}
@@ -287,6 +294,7 @@ const Header = () => {
                   variant="ghost"
                   size="icon"
                   className="hover:bg-secondary"
+                  aria-label="Menu"
                 >
                   <Menu className="w-6 h-6" />
                 </Button>
@@ -336,6 +344,7 @@ const Header = () => {
                       isMobile
                       onLinkClick={() => setIsMobileMenuOpen(false)}
                     />
+                    <InstallApp className="!mt-4 shrink-0" />
                   </div>
 
                   {/* Bottom: Logout / Login button */}

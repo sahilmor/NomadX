@@ -792,7 +792,7 @@ const BudgetTab: React.FC<BudgetTabProps> = ({
                             {p.label[0]?.toUpperCase()}
                           </AvatarFallback>
                         </Avatar>
-                        <span className="text-sm font-medium">
+                        <span className="text-sm font-medium [overflow-wrap:anywhere]">
                           {p.label}
                           {isMe && (
                             <span className="text-xs text-muted-foreground">
@@ -803,7 +803,7 @@ const BudgetTab: React.FC<BudgetTabProps> = ({
                         </span>
                       </div>
                       <span
-                        className={`text-sm font-semibold ${
+                        className={`shrink-0 pl-3 text-sm font-semibold ${
                           isMe
                             ? "text-muted-foreground"
                             : net > 0
@@ -1271,7 +1271,7 @@ const SplitDialog: React.FC<SplitDialogProps> = ({
                         checked={isSelected}
                         onChange={() => togglePerson(p.id)}
                       />
-                      <span className="text-sm">{p.label}</span>
+                      <span className="text-sm [overflow-wrap:anywhere]">{p.label}</span>
                       {isPayer && (
                         <span className="text-xs uppercase tracking-wide text-muted-foreground">
                           paid

@@ -1,0 +1,21 @@
+{
+  "id": "/",
+  "name": "NomadX",
+  "short_name": "NomadX",
+  "description": "Plan group trips across India, see the cost per person and split it as you go.",
+  "lang": "en",
+  "start_url": "/dashboard",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FDFDFB",
+  "theme_color": "#E9F0E8",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Plan a trip", "url": "/trip/new", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "My trips", "url": "/my-trips", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

@@ -83,7 +83,7 @@ const Notifications = () => {
   return (
     <div className="min-h-screen bg-background">
       <main className="pt-10 sm:pt-12 max-w-2xl mx-auto px-4 sm:px-6 py-6 sm:py-8 pb-16">
-        <div className="flex items-center justify-between mb-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
           <div>
             <h1 className="title">
               Notifications

@@ -332,7 +332,7 @@ const TripDetail = () => {
             onPlan ? "lg:pointer-events-none lg:[&>*]:pointer-events-auto" : "lg:bg-background"
           )}
         >
-          <TabsList className="max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:grid max-lg:h-auto max-lg:grid-cols-6 max-lg:rounded-none max-lg:border-t max-lg:border-border max-lg:px-2 max-lg:pb-[max(0.5rem,env(safe-area-inset-bottom))] max-lg:pt-2 lg:shadow-[0_8px_24px_hsl(var(--foreground)/0.12)]">
+          <TabsList className="max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:grid max-lg:h-auto max-lg:grid-cols-6 max-lg:rounded-none max-lg:border-t max-lg:border-border max-lg:pl-[max(0.5rem,env(safe-area-inset-left))] max-lg:pr-[max(0.5rem,env(safe-area-inset-right))] max-lg:pb-[max(0.5rem,env(safe-area-inset-bottom))] max-lg:pt-2 lg:shadow-[0_8px_24px_hsl(var(--foreground)/0.12)]">
             {TABS.map(({ value, label }) => (
               <TabsTrigger key={value} value={value} className="max-lg:px-0 max-lg:text-sm lg:px-3 xl:px-4">
                 {label}
@@ -354,7 +354,7 @@ const TripDetail = () => {
         {/* PLAN: the map. On phones it stays put while the day list slides over it. */}
         <TabsContent
           value="itinerary"
-          className="sticky top-14 z-0 mt-0 h-[44dvh] sm:top-16 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:h-[calc(100dvh-4rem)]"
+          className="sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-0 mt-0 h-[44dvh] sm:top-[calc(4rem+env(safe-area-inset-top))] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:h-[calc(100dvh-4rem)]"
         >
           <RouteMap points={points} selectedId={selectedId} onSelect={handlePinClick} />
           {points.length === 0 || (day !== "all" && !points[0].n) ? (
