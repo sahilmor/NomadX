@@ -1,3 +1,4 @@
+import { differenceInCalendarDays, startOfToday } from "date-fns";
 import { Link } from "react-router-dom";
 import { money } from "@/lib/utils";
 
@@ -15,8 +16,8 @@ type PosterTrip = {
 };
 
 const when = (trip: PosterTrip) => {
-  if (new Date(trip.endDate).getTime() < Date.now()) return "Done";
-  const d = Math.ceil((new Date(trip.startDate).getTime() - Date.now()) / 86_400_000);
+  if (new Date(trip.endDate) < startOfToday()) return "Done"; // still on during its last day
+  const d = differenceInCalendarDays(new Date(trip.startDate), new Date());
   return d > 0 ? `In ${d} ${d === 1 ? "day" : "days"}` : "On now";
 };
 

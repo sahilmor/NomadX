@@ -2,6 +2,7 @@ import { supabase } from '@/integrations/supabase/client';
 import type { Tables, TablesInsert, TablesUpdate } from '@/integrations/supabase/types';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'; 
 import { track } from '@/lib/analytics';
+import { startOfToday } from 'date-fns';
 
 type Trip = Tables<'Trip'>;
 type TripInsert = TablesInsert<'Trip'>;
@@ -233,15 +234,15 @@ export const getUserTrips = async (userId: string) => {
 
 export const getUpcomingTrips = async (userId: string) => {
   try {
-    const today = new Date().toISOString().split('T')[0];
     const { data: trips, error } = await getUserTrips(userId);
     
     if (error || !trips) {
       return { data: [], error };
     }
 
+    // Trips that are on now count too, up to and including their last day.
     const upcoming = trips
-      .filter(trip => trip.startDate >= today)
+      .filter(trip => new Date(trip.endDate) >= startOfToday())
       .sort((a, b) => (a.startDate < b.startDate ? -1 : 1));
     return { data: upcoming, error: null };
   } catch (error: any) {
