@@ -43,6 +43,7 @@ supabase functions deploy public-trip
 
 - Never put the service-role key in `.env`. Edge functions get it from Supabase automatically.
 - `generate-trip-plan` only lets the trip owner or an editor generate, and caps each user's AI plans per day (`AiGeneration` table).
+- Supabase pauses Free projects after a quiet week. `api/keep-alive.js` queries the database four times a day (Vercel cron, set in `vercel.json`) to prevent that.
 - Clients can't read other users' emails. User search goes through the `search_users` RPC (exact match on email).
 
 ### Edge functions
