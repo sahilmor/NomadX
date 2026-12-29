@@ -57,6 +57,10 @@ const TripCreator = () => {
   const { toast } = useToast();
 
   const [currentStep, setCurrentStep] = useState(1);
+  // On phones the button is below the form, so start each step at its top.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [currentStep]);
   const [creating, setCreating] = useState(false);
   const [generatingPlan, setGeneratingPlan] = useState(false);
   const [useAI, setUseAI] = useState(true);

@@ -1,8 +1,8 @@
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { lazy, Suspense } from "react";
-import { BrowserRouter, Routes, Route, Outlet, useMatch, useLocation } from "react-router-dom";
+import { lazy, Suspense, useLayoutEffect } from "react";
+import { BrowserRouter, Routes, Route, Outlet, useMatch, useLocation, useNavigationType } from "react-router-dom";
 import Index from "./pages/Index";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
@@ -34,13 +34,21 @@ const Legal = lazy(() => import("./pages/Legal"));
 const queryClient = new QueryClient();
 
 // Every on-demand page needs this around it: without it, opening one blanks the app.
-const Page = () => (
-  <PageErrorBoundary path={useLocation().pathname}>
-    <Suspense fallback={<LoadingSpinner text="Loading..." />}>
-      <Outlet />
-    </Suspense>
-  </PageErrorBoundary>
-);
+const Page = () => {
+  const { pathname } = useLocation();
+  const how = useNavigationType();
+  // New pages open at the top. Going back keeps the browser's own position.
+  useLayoutEffect(() => {
+    if (how !== "POP") window.scrollTo(0, 0);
+  }, [pathname, how]);
+  return (
+    <PageErrorBoundary path={pathname}>
+      <Suspense fallback={<LoadingSpinner text="Loading..." />}>
+        <Outlet />
+      </Suspense>
+    </PageErrorBoundary>
+  );
+};
 
 // Create a layout component to wrap pages with the header
 const MainLayout = () => {
